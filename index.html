@@ -1,0 +1,1389 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0F7A4A">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="시원이 축구일지">
+  <title>시원이 축구일지</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <style>
+    :root {
+      --bg: #F4F7F5;
+      --surface: #FFFFFF;
+      --surface-2: #ECF2EE;
+      --text: #14211A;
+      --text-muted: #5A6B62;
+      --line: #DCE5DF;
+      --brand: #0F7A4A;
+      --brand-dark: #0A5E38;
+      --brand-soft: #E3F3EB;
+      --accent: #E67E22;
+      --accent-soft: #FDF0E4;
+      --danger: #C93A3A;
+      --danger-soft: #FDECEC;
+      --radius: 16px;
+      --shadow: 0 2px 10px rgba(16, 42, 30, 0.05);
+      --tab-h: 66px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0E1511;
+        --surface: #17221C;
+        --surface-2: #1F2E26;
+        --text: #EFF5F1;
+        --text-muted: #98AEA2;
+        --line: #293A31;
+        --brand: #27AE6E;
+        --brand-dark: #1E915B;
+        --brand-soft: #173426;
+        --accent: #F39C48;
+        --accent-soft: #362517;
+        --danger: #F06A6A;
+        --danger-soft: #361C1C;
+        --shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+      }
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Segoe UI", sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+    }
+
+    .app {
+      max-width: 600px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      padding-bottom: calc(var(--tab-h) + env(safe-area-inset-bottom) + 20px);
+    }
+
+    header.topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      flex: 0 0 auto;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 11px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .sync-pill.connected {
+      background: var(--brand-soft);
+      color: var(--brand);
+    }
+
+    .sync-pill.error {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    main {
+      padding: 16px;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin: 0 0 10px;
+    }
+
+    .field { margin-bottom: 14px; }
+    .field:last-child { margin-bottom: 0; }
+
+    label.lbl {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    input[type="date"],
+    input[type="text"],
+    input[type="url"],
+    textarea {
+      width: 100%;
+      min-height: 46px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--bg);
+      color: var(--text);
+      padding: 10px 12px;
+      font: inherit;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--brand);
+      background: var(--surface);
+    }
+
+    textarea {
+      min-height: 74px;
+      resize: vertical;
+    }
+
+    .chip-row {
+      display: grid;
+      gap: 8px;
+    }
+    .chip-row.cols-3 { grid-template-columns: repeat(3, 1fr); }
+    .chip-row.cols-4 { grid-template-columns: repeat(4, 1fr); }
+
+    button.chip {
+      min-height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--bg);
+      color: var(--text);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 8px 6px;
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    button.chip:active { transform: scale(0.97); }
+    button.chip.selected {
+      background: var(--brand);
+      color: #FFFFFF;
+      border-color: var(--brand);
+    }
+
+    .counter-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .counter-box {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .counter-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .counter-ctrl {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .counter-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 20px;
+      font-weight: 700;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .counter-btn:active { background: var(--surface-2); transform: scale(0.95); }
+
+    .counter-val {
+      font-size: 22px;
+      font-weight: 800;
+      min-width: 28px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn-primary {
+      width: 100%;
+      min-height: 50px;
+      border: 0;
+      border-radius: 14px;
+      background: var(--brand);
+      color: #FFFFFF;
+      font: inherit;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(15, 122, 74, 0.24);
+    }
+
+    .btn-primary:active { background: var(--brand-dark); transform: scale(0.99); }
+
+    .btn-secondary {
+      min-height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 0 14px;
+      cursor: pointer;
+    }
+
+    .btn-danger {
+      min-height: 44px;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      background: var(--danger-soft);
+      color: var(--danger);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 0 14px;
+      cursor: pointer;
+    }
+
+    .editing-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .editing-banner.show { display: flex; }
+
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .filter-btn {
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--text-muted);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .filter-btn.active {
+      background: var(--text);
+      color: var(--surface);
+      border-color: var(--text);
+    }
+
+    .entry-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow);
+    }
+
+    .entry-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .entry-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .entry-date {
+      font-size: 15px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--surface-2);
+      color: var(--text-muted);
+    }
+
+    .badge.match { background: var(--accent-soft); color: var(--accent); }
+    .badge.train { background: var(--brand-soft); color: var(--brand); }
+
+    .entry-stats {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .entry-note {
+      font-size: 14px;
+      color: var(--text);
+      margin: 4px 0 0;
+      white-space: pre-wrap;
+    }
+
+    .entry-note strong {
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-right: 4px;
+    }
+
+    .entry-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+    }
+
+    .entry-actions button {
+      min-height: 36px;
+      padding: 0 12px;
+      font-size: 13px;
+    }
+
+    .month-heading {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin: 14px 2px 8px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .kpi-val {
+      font-size: 26px;
+      font-weight: 800;
+      margin-top: 4px;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .bar-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .bar-row:last-child { margin-bottom: 0; }
+    .bar-name { width: 40px; }
+    .bar-track {
+      flex: 1;
+      height: 10px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: var(--brand);
+      border-radius: 999px;
+    }
+    .bar-num {
+      width: 34px;
+      text-align: right;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-muted);
+    }
+
+    .empty-icon { font-size: 38px; margin-bottom: 8px; }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .hint {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin: 6px 0 0;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--tab-h) + env(safe-area-inset-bottom) + 14px);
+      transform: translateX(-50%) translateY(16px);
+      background: #14211A;
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      z-index: 50;
+      white-space: nowrap;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    nav.tabbar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      background: var(--surface);
+      border-top: 1px solid var(--line);
+      padding-bottom: env(safe-area-inset-bottom);
+      display: flex;
+      justify-content: center;
+    }
+
+    .tabbar-inner {
+      width: 100%;
+      max-width: 600px;
+      height: var(--tab-h);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .tab-btn {
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+
+    .tab-btn .ico { font-size: 20px; line-height: 1; }
+    .tab-btn.active { color: var(--brand); }
+
+    .hidden-input { display: none; }
+    .confirm-bar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-top: 8px;
+      font-size: 13px;
+      color: var(--danger);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand-row">
+        <img src="icon-192.png" alt="아이콘" class="brand-logo">
+        <div class="brand-title">김시원 축구일지</div>
+      </div>
+      <button type="button" id="syncBtn" class="sync-pill" aria-label="동기화 상태">
+        <span class="dot"></span>
+        <span id="syncText">로컬 저장</span>
+      </button>
+    </header>
+
+    <main>
+      <!-- 기록 쓰기 -->
+      <section id="view-write" class="view active">
+        <div id="editingBanner" class="editing-banner">
+          <span id="editingText">기록 수정 중</span>
+          <button type="button" class="btn-secondary" id="cancelEditBtn" style="min-height:34px;padding:0 10px;">취소</button>
+        </div>
+
+        <form id="diaryForm" class="card">
+          <div class="field">
+            <label class="lbl" for="f-date">날짜</label>
+            <input type="date" id="f-date" required>
+          </div>
+
+          <div class="field">
+            <label class="lbl">구분</label>
+            <div class="chip-row cols-3" id="typeChips">
+              <button type="button" class="chip selected" data-val="훈련">훈련</button>
+              <button type="button" class="chip" data-val="연습경기">연습경기</button>
+              <button type="button" class="chip" data-val="공식경기">공식경기</button>
+            </div>
+          </div>
+
+          <div class="field" id="opponentField" style="display:none;">
+            <label class="lbl" for="f-opponent">상대팀</label>
+            <input type="text" id="f-opponent" placeholder="예: 부평FC, 학교 대표팀">
+          </div>
+
+          <div class="field">
+            <label class="lbl">포지션</label>
+            <div class="chip-row cols-4" id="posChips">
+              <button type="button" class="chip" data-val="FW">FW</button>
+              <button type="button" class="chip selected" data-val="MF">MF</button>
+              <button type="button" class="chip" data-val="DF">DF</button>
+              <button type="button" class="chip" data-val="GK">GK</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="counter-grid">
+              <div class="counter-box">
+                <div class="counter-label">골</div>
+                <div class="counter-ctrl">
+                  <button type="button" class="counter-btn" data-target="goals" data-step="-1">−</button>
+                  <span class="counter-val" id="val-goals">0</span>
+                  <button type="button" class="counter-btn" data-target="goals" data-step="1">+</button>
+                </div>
+              </div>
+              <div class="counter-box">
+                <div class="counter-label">어시스트</div>
+                <div class="counter-ctrl">
+                  <button type="button" class="counter-btn" data-target="assists" data-step="-1">−</button>
+                  <span class="counter-val" id="val-assists">0</span>
+                  <button type="button" class="counter-btn" data-target="assists" data-step="1">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="lbl">오늘 컨디션</label>
+            <div class="chip-row cols-4" id="condChips">
+              <button type="button" class="chip" data-val="4">최고</button>
+              <button type="button" class="chip selected" data-val="3">좋음</button>
+              <button type="button" class="chip" data-val="2">보통</button>
+              <button type="button" class="chip" data-val="1">피곤</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="lbl" for="f-good">잘한 점</label>
+            <textarea id="f-good" placeholder="오늘 잘된 플레이나 뿌듯했던 순간"></textarea>
+          </div>
+
+          <div class="field">
+            <label class="lbl" for="f-improve">아쉬운 점</label>
+            <textarea id="f-improve" placeholder="다음엔 더 잘해보고 싶은 부분"></textarea>
+          </div>
+
+          <div class="field">
+            <label class="lbl" for="f-next">다음 목표</label>
+            <input type="text" id="f-next" placeholder="예: 왼발 트래핑 연습, 수비 복귀 빠르게">
+          </div>
+
+          <button type="submit" class="btn-primary" id="submitBtn">일지 저장하기</button>
+        </form>
+      </section>
+
+      <!-- 일지 보기 -->
+      <section id="view-list" class="view">
+        <div class="filter-bar" id="filterBar">
+          <button type="button" class="filter-btn active" data-filter="전체">전체</button>
+          <button type="button" class="filter-btn" data-filter="훈련">훈련</button>
+          <button type="button" class="filter-btn" data-filter="연습경기">연습경기</button>
+          <button type="button" class="filter-btn" data-filter="공식경기">공식경기</button>
+        </div>
+        <div id="entryList"></div>
+      </section>
+
+      <!-- 통계 -->
+      <section id="view-stats" class="view">
+        <div class="filter-bar" id="statsRangeBar">
+          <button type="button" class="filter-btn active" data-range="month">이번 달</button>
+          <button type="button" class="filter-btn" data-range="all">전체</button>
+        </div>
+        <div class="kpi-grid" id="kpiGrid"></div>
+        <div class="card">
+          <div class="section-title">포지션별 기록</div>
+          <div id="posBars"></div>
+        </div>
+      </section>
+
+      <!-- 설정 -->
+      <section id="view-settings" class="view">
+        <div class="card" id="installCard" style="display:none;">
+          <div class="section-title">앱처럼 설치하기</div>
+          <button type="button" class="btn-primary" id="installBtn">홈 화면에 추가</button>
+          <p class="hint">안드로이드 크롬에서 바탕화면 아이콘으로 추가됩니다.</p>
+        </div>
+
+        <div class="card">
+          <div class="section-title">구글 시트 자동 동기화</div>
+          <div class="field">
+            <label class="lbl" for="syncUrlInput">Apps Script 웹 앱 URL</label>
+            <input type="url" id="syncUrlInput" placeholder="https://script.google.com/macros/s/.../exec">
+            <p class="hint">같은 URL을 시원이 폰과 아빠 폰에 한 번씩 넣어 두면, 기록이 자동으로 양쪽에 동기화돼요.</p>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn-primary" id="saveSyncUrlBtn" style="flex:1;min-height:44px;font-size:14px;">연결 &amp; 동기화</button>
+            <button type="button" class="btn-secondary" id="clearSyncUrlBtn">해제</button>
+          </div>
+          <p class="hint" id="syncDetailHint"></p>
+        </div>
+
+        <div class="card">
+          <div class="section-title">백업 / 복원</div>
+          <div class="btn-row">
+            <button type="button" class="btn-secondary" id="exportBtn">파일로 저장 (JSON)</button>
+            <button type="button" class="btn-secondary" id="importBtn">백업 불러오기</button>
+          </div>
+          <input type="file" id="importFile" class="hidden-input" accept=".json,application/json">
+          <p class="hint">동기화 연결 전에도 언제든 파일로 백업하거나 옮길 수 있어요.</p>
+        </div>
+      </section>
+    </main>
+
+    <nav class="tabbar" aria-label="하단 메뉴">
+      <div class="tabbar-inner">
+        <button type="button" class="tab-btn active" data-tab="write"><span class="ico">✍️</span><span>기록 쓰기</span></button>
+        <button type="button" class="tab-btn" data-tab="list"><span class="ico">📒</span><span>일지</span></button>
+        <button type="button" class="tab-btn" data-tab="stats"><span class="ico">📊</span><span>통계</span></button>
+        <button type="button" class="tab-btn" data-tab="settings"><span class="ico">⚙️</span><span>설정</span></button>
+      </div>
+    </nav>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'siwon_soccer_records_v1';
+      const DELETED_KEY = 'siwon_soccer_deleted_v1';
+      const SYNC_URL_KEY = 'siwon_soccer_sync_url_v1';
+      const DEFAULT_SYNC_URL = '';
+
+      const COND_TEXT = { 4: '최고', 3: '좋음', 2: '보통', 1: '피곤' };
+
+      let records = loadJson(STORAGE_KEY, []);
+      let deletedIds = loadJson(DELETED_KEY, []);
+      let syncUrl = localStorage.getItem(SYNC_URL_KEY) || DEFAULT_SYNC_URL;
+
+      let state = {
+        type: '훈련',
+        position: 'MF',
+        goals: 0,
+        assists: 0,
+        condition: 3,
+        editingId: null,
+        listFilter: '전체',
+        statsRange: 'month',
+        confirmDeleteId: null
+      };
+
+      let deferredPrompt = null;
+
+      function loadJson(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function saveLocal() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+        localStorage.setItem(DELETED_KEY, JSON.stringify(deletedIds));
+      }
+
+      function todayStr() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function genId() {
+        return 'r_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+      }
+
+      let toastTimer = null;
+      function toast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+      }
+
+      function setSyncPill(mode, text) {
+        const pill = document.getElementById('syncBtn');
+        const label = document.getElementById('syncText');
+        pill.classList.remove('connected', 'error');
+        if (mode === 'connected') pill.classList.add('connected');
+        if (mode === 'error') pill.classList.add('error');
+        label.textContent = text;
+      }
+
+      function mergeRecords(remoteList) {
+        const map = new Map();
+        const delSet = new Set(deletedIds);
+
+        records.forEach((r) => {
+          if (r && r.id && !delSet.has(r.id)) map.set(r.id, r);
+        });
+
+        remoteList.forEach((r) => {
+          if (!r || !r.id || delSet.has(r.id)) return;
+          const prev = map.get(r.id);
+          if (!prev || String(r.updatedAt || '') >= String(prev.updatedAt || '')) {
+            map.set(r.id, {
+              id: String(r.id),
+              date: String(r.date || ''),
+              type: String(r.type || '훈련'),
+              opponent: String(r.opponent || ''),
+              position: String(r.position || 'MF'),
+              goals: Number(r.goals) || 0,
+              assists: Number(r.assists) || 0,
+              condition: Number(r.condition) || 3,
+              good: String(r.good || ''),
+              improve: String(r.improve || ''),
+              nextGoal: String(r.nextGoal || ''),
+              updatedAt: String(r.updatedAt || new Date().toISOString())
+            });
+          }
+        });
+
+        records = Array.from(map.values()).sort((a, b) => {
+          if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+          return (a.updatedAt || '') < (b.updatedAt || '') ? 1 : -1;
+        });
+        saveLocal();
+      }
+
+      async function pullSync(silent) {
+        if (!syncUrl) {
+          setSyncPill('local', '로컬 저장');
+          return;
+        }
+        setSyncPill('connected', '동기화 중…');
+        try {
+          const res = await fetch(syncUrl, { method: 'GET', cache: 'no-store' });
+          const data = await res.json();
+          if (data && data.ok && Array.isArray(data.records)) {
+            mergeRecords(data.records);
+            renderList();
+            renderStats();
+            setSyncPill('connected', '자동 동기화');
+            document.getElementById('syncDetailHint').textContent = '마지막 동기화: ' + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+            if (!silent) toast('최신 일지를 불러왔어요');
+          } else {
+            throw new Error('invalid');
+          }
+        } catch (err) {
+          setSyncPill('error', '동기화 확인');
+          document.getElementById('syncDetailHint').textContent = '연결에 실패했어요. URL과 배포 권한(모든 사용자)을 확인해 주세요.';
+          if (!silent) toast('동기화 연결을 확인해 주세요');
+        }
+      }
+
+      async function pushRecord(record) {
+        if (!syncUrl) return;
+        setSyncPill('connected', '저장 중…');
+        try {
+          const res = await fetch(syncUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'upsert', record })
+          });
+          const data = await res.json();
+          if (data && data.ok) {
+            if (Array.isArray(data.records)) {
+              mergeRecords(data.records);
+              renderList();
+              renderStats();
+            }
+            setSyncPill('connected', '자동 동기화');
+            document.getElementById('syncDetailHint').textContent = '마지막 동기화: ' + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+          } else {
+            throw new Error('save_failed');
+          }
+        } catch (err) {
+          setSyncPill('error', '오프라인 저장');
+          toast('폰에 먼저 저장했어요 (나중에 동기화)');
+        }
+      }
+
+      async function pushFullSync() {
+        if (!syncUrl) return;
+        try {
+          const res = await fetch(syncUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'sync', records })
+          });
+          const data = await res.json();
+          if (data && data.ok && Array.isArray(data.records)) {
+            mergeRecords(data.records);
+            renderList();
+            renderStats();
+            setSyncPill('connected', '자동 동기화');
+            document.getElementById('syncDetailHint').textContent = '마지막 동기화: ' + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+            toast('구글 시트와 동기화 완료!');
+          } else {
+            throw new Error('sync_failed');
+          }
+        } catch (err) {
+          await pullSync(false);
+        }
+      }
+
+      async function pushDelete(id) {
+        if (!syncUrl) return;
+        try {
+          await fetch(syncUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'delete', id })
+          });
+          setSyncPill('connected', '자동 동기화');
+        } catch (err) {
+          setSyncPill('error', '오프라인 저장');
+        }
+      }
+
+      function selectChip(containerId, val) {
+        const box = document.getElementById(containerId);
+        box.querySelectorAll('.chip').forEach((btn) => {
+          btn.classList.toggle('selected', String(btn.dataset.val) === String(val));
+        });
+      }
+
+      function syncOpponentVisibility() {
+        const show = state.type === '연습경기' || state.type === '공식경기';
+        document.getElementById('opponentField').style.display = show ? 'block' : 'none';
+      }
+
+      function resetForm() {
+        state.editingId = null;
+        state.type = '훈련';
+        state.position = 'MF';
+        state.goals = 0;
+        state.assists = 0;
+        state.condition = 3;
+        document.getElementById('f-date').value = todayStr();
+        document.getElementById('f-opponent').value = '';
+        document.getElementById('f-good').value = '';
+        document.getElementById('f-improve').value = '';
+        document.getElementById('f-next').value = '';
+        document.getElementById('val-goals').textContent = '0';
+        document.getElementById('val-assists').textContent = '0';
+        selectChip('typeChips', '훈련');
+        selectChip('posChips', 'MF');
+        selectChip('condChips', '3');
+        syncOpponentVisibility();
+        document.getElementById('editingBanner').classList.remove('show');
+        document.getElementById('submitBtn').textContent = '일지 저장하기';
+      }
+
+      function startEdit(rec) {
+        state.editingId = rec.id;
+        state.type = rec.type || '훈련';
+        state.position = rec.position || 'MF';
+        state.goals = Number(rec.goals) || 0;
+        state.assists = Number(rec.assists) || 0;
+        state.condition = Number(rec.condition) || 3;
+        document.getElementById('f-date').value = rec.date || todayStr();
+        document.getElementById('f-opponent').value = rec.opponent || '';
+        document.getElementById('f-good').value = rec.good || '';
+        document.getElementById('f-improve').value = rec.improve || '';
+        document.getElementById('f-next').value = rec.nextGoal || '';
+        document.getElementById('val-goals').textContent = String(state.goals);
+        document.getElementById('val-assists').textContent = String(state.assists);
+        selectChip('typeChips', state.type);
+        selectChip('posChips', state.position);
+        selectChip('condChips', state.condition);
+        syncOpponentVisibility();
+        document.getElementById('editingText').textContent = (rec.date || '') + ' 기록 수정 중';
+        document.getElementById('editingBanner').classList.add('show');
+        document.getElementById('submitBtn').textContent = '수정 내용 저장하기';
+        switchTab('write');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function switchTab(tab) {
+        document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
+        document.getElementById('view-' + tab).classList.add('active');
+        document.querySelectorAll('.tab-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.tab === tab);
+        });
+        if (tab === 'list') renderList();
+        if (tab === 'stats') renderStats();
+      }
+
+      function makeEl(tag, cls, text) {
+        const el = document.createElement(tag);
+        if (cls) el.className = cls;
+        if (text != null) el.textContent = text;
+        return el;
+      }
+
+      function renderList() {
+        const box = document.getElementById('entryList');
+        box.innerHTML = '';
+
+        const filtered = records.filter((r) => state.listFilter === '전체' || r.type === state.listFilter);
+        if (filtered.length === 0) {
+          const empty = makeEl('div', 'empty');
+          empty.appendChild(makeEl('div', 'empty-icon', '⚽'));
+          empty.appendChild(makeEl('div', '', state.listFilter === '전체'
+            ? '아직 기록된 축구일지가 없어요.\n첫 훈련이나 경기 기록을 남겨 보세요!'
+            : '이 분류의 기록이 아직 없어요.'));
+          box.appendChild(empty);
+          return;
+        }
+
+        let lastMonth = '';
+        filtered.forEach((rec) => {
+          const ym = (rec.date || '').slice(0, 7);
+          if (ym && ym !== lastMonth) {
+            lastMonth = ym;
+            const parts = ym.split('-');
+            box.appendChild(makeEl('div', 'month-heading', `${parts[0]}년 ${Number(parts[1])}월`));
+          }
+
+          const card = makeEl('article', 'entry-card');
+          const head = makeEl('div', 'entry-head');
+          const meta = makeEl('div', 'entry-meta');
+          meta.appendChild(makeEl('span', 'entry-date', rec.date || '날짜 미상'));
+
+          const typeBadge = makeEl('span', 'badge ' + (rec.type === '훈련' ? 'train' : 'match'), rec.type || '훈련');
+          meta.appendChild(typeBadge);
+          if (rec.position) meta.appendChild(makeEl('span', 'badge', rec.position));
+          if (rec.opponent) meta.appendChild(makeEl('span', 'badge', 'vs ' + rec.opponent));
+
+          head.appendChild(meta);
+          card.appendChild(head);
+
+          const stats = makeEl('div', 'entry-stats');
+          stats.appendChild(makeEl('span', '', `골 ${rec.goals || 0}`));
+          stats.appendChild(makeEl('span', '', `어시 ${rec.assists || 0}`));
+          stats.appendChild(makeEl('span', '', `컨디션 ${COND_TEXT[rec.condition] || '보통'}`));
+          card.appendChild(stats);
+
+          if (rec.good) {
+            const p = makeEl('p', 'entry-note');
+            p.appendChild(makeEl('strong', '', '잘한 점'));
+            p.appendChild(document.createTextNode(rec.good));
+            card.appendChild(p);
+          }
+          if (rec.improve) {
+            const p = makeEl('p', 'entry-note');
+            p.appendChild(makeEl('strong', '', '아쉬운 점'));
+            p.appendChild(document.createTextNode(rec.improve));
+            card.appendChild(p);
+          }
+          if (rec.nextGoal) {
+            const p = makeEl('p', 'entry-note');
+            p.appendChild(makeEl('strong', '', '다음 목표'));
+            p.appendChild(document.createTextNode(rec.nextGoal));
+            card.appendChild(p);
+          }
+
+          const actions = makeEl('div', 'entry-actions');
+          const editBtn = makeEl('button', 'btn-secondary', '수정');
+          editBtn.type = 'button';
+          editBtn.addEventListener('click', () => startEdit(rec));
+          actions.appendChild(editBtn);
+
+          if (state.confirmDeleteId === rec.id) {
+            const cancelBtn = makeEl('button', 'btn-secondary', '취소');
+            cancelBtn.type = 'button';
+            cancelBtn.addEventListener('click', () => {
+              state.confirmDeleteId = null;
+              renderList();
+            });
+            const delConfirmBtn = makeEl('button', 'btn-danger', '삭제 확인');
+            delConfirmBtn.type = 'button';
+            delConfirmBtn.addEventListener('click', () => {
+              records = records.filter((x) => x.id !== rec.id);
+              deletedIds.push(rec.id);
+              state.confirmDeleteId = null;
+              saveLocal();
+              renderList();
+              renderStats();
+              pushDelete(rec.id);
+              toast('기록을 삭제했어요');
+            });
+            actions.appendChild(cancelBtn);
+            actions.appendChild(delConfirmBtn);
+          } else {
+            const delBtn = makeEl('button', 'btn-danger', '삭제');
+            delBtn.type = 'button';
+            delBtn.addEventListener('click', () => {
+              state.confirmDeleteId = rec.id;
+              renderList();
+            });
+            actions.appendChild(delBtn);
+          }
+
+          card.appendChild(actions);
+          box.appendChild(card);
+        });
+      }
+
+      function renderStats() {
+        const currentMonth = todayStr().slice(0, 7);
+        const list = state.statsRange === 'month'
+          ? records.filter((r) => (r.date || '').startsWith(currentMonth))
+          : records;
+
+        const total = list.length;
+        const matchCount = list.filter((r) => r.type === '연습경기' || r.type === '공식경기').length;
+        const trainCount = list.filter((r) => r.type === '훈련').length;
+        const goals = list.reduce((s, r) => s + (Number(r.goals) || 0), 0);
+        const assists = list.reduce((s, r) => s + (Number(r.assists) || 0), 0);
+        const avgCond = total ? (list.reduce((s, r) => s + (Number(r.condition) || 0), 0) / total).toFixed(1) : '-';
+
+        const grid = document.getElementById('kpiGrid');
+        grid.innerHTML = '';
+        const items = [
+          { label: '총 기록', val: total + '회', sub: `훈련 ${trainCount} · 경기 ${matchCount}` },
+          { label: '공격 포인트', val: (goals + assists) + '개', sub: `골 ${goals} · 어시 ${assists}` },
+          { label: '평균 컨디션', val: avgCond, sub: '4점 만점' },
+          { label: '득점', val: goals + '골', sub: matchCount ? `경기당 ${(goals / matchCount).toFixed(1)}골` : '경기 기록 전' }
+        ];
+        items.forEach((it) => {
+          const card = makeEl('div', 'kpi');
+          card.appendChild(makeEl('div', 'kpi-label', it.label));
+          card.appendChild(makeEl('div', 'kpi-val', String(it.val)));
+          card.appendChild(makeEl('div', 'kpi-sub', it.sub));
+          grid.appendChild(card);
+        });
+
+        const posBox = document.getElementById('posBars');
+        posBox.innerHTML = '';
+        const counts = { FW: 0, MF: 0, DF: 0, GK: 0 };
+        list.forEach((r) => {
+          if (counts[r.position] != null) counts[r.position]++;
+        });
+        const maxC = Math.max(1, ...Object.values(counts));
+        Object.entries(counts).forEach(([pos, cnt]) => {
+          const row = makeEl('div', 'bar-row');
+          row.appendChild(makeEl('div', 'bar-name', pos));
+          const track = makeEl('div', 'bar-track');
+          const fill = makeEl('div', 'bar-fill');
+          fill.style.width = `${(cnt / maxC) * 100}%`;
+          track.appendChild(fill);
+          row.appendChild(track);
+          row.appendChild(makeEl('div', 'bar-num', cnt + '회'));
+          posBox.appendChild(row);
+        });
+      }
+
+      // Event bindings
+      document.getElementById('f-date').value = todayStr();
+
+      document.getElementById('typeChips').addEventListener('click', (e) => {
+        const btn = e.target.closest('.chip');
+        if (!btn) return;
+        state.type = btn.dataset.val;
+        selectChip('typeChips', state.type);
+        syncOpponentVisibility();
+      });
+
+      document.getElementById('posChips').addEventListener('click', (e) => {
+        const btn = e.target.closest('.chip');
+        if (!btn) return;
+        state.position = btn.dataset.val;
+        selectChip('posChips', state.position);
+      });
+
+      document.getElementById('condChips').addEventListener('click', (e) => {
+        const btn = e.target.closest('.chip');
+        if (!btn) return;
+        state.condition = Number(btn.dataset.val);
+        selectChip('condChips', state.condition);
+      });
+
+      document.querySelectorAll('.counter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.target;
+          const step = Number(btn.dataset.step);
+          state[target] = Math.max(0, state[target] + step);
+          document.getElementById('val-' + target).textContent = String(state[target]);
+        });
+      });
+
+      document.getElementById('cancelEditBtn').addEventListener('click', resetForm);
+
+      document.getElementById('diaryForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const rec = {
+          id: state.editingId || genId(),
+          date: document.getElementById('f-date').value || todayStr(),
+          type: state.type,
+          opponent: (state.type === '연습경기' || state.type === '공식경기') ? document.getElementById('f-opponent').value.trim() : '',
+          position: state.position,
+          goals: state.goals,
+          assists: state.assists,
+          condition: state.condition,
+          good: document.getElementById('f-good').value.trim(),
+          improve: document.getElementById('f-improve').value.trim(),
+          nextGoal: document.getElementById('f-next').value.trim(),
+          updatedAt: new Date().toISOString()
+        };
+
+        const idx = records.findIndex((r) => r.id === rec.id);
+        if (idx >= 0) records[idx] = rec;
+        else records.unshift(rec);
+
+        records.sort((a, b) => {
+          if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+          return (a.updatedAt || '') < (b.updatedAt || '') ? 1 : -1;
+        });
+
+        saveLocal();
+        toast(idx >= 0 ? '수정 내용을 저장했어요!' : '오늘의 축구일지를 저장했어요!');
+        pushRecord(rec);
+        resetForm();
+        switchTab('list');
+      });
+
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById('filterBar').addEventListener('click', (e) => {
+        const btn = e.target.closest('.filter-btn');
+        if (!btn) return;
+        state.listFilter = btn.dataset.filter;
+        document.querySelectorAll('#filterBar .filter-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        renderList();
+      });
+
+      document.getElementById('statsRangeBar').addEventListener('click', (e) => {
+        const btn = e.target.closest('.filter-btn');
+        if (!btn) return;
+        state.statsRange = btn.dataset.range;
+        document.querySelectorAll('#statsRangeBar .filter-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        renderStats();
+      });
+
+      document.getElementById('syncBtn').addEventListener('click', () => {
+        if (!syncUrl) switchTab('settings');
+        else pullSync(false);
+      });
+
+      const syncInput = document.getElementById('syncUrlInput');
+      syncInput.value = syncUrl;
+
+      document.getElementById('saveSyncUrlBtn').addEventListener('click', () => {
+        const val = syncInput.value.trim();
+        if (!val || !val.startsWith('https://')) {
+          toast('올바른 https:// 웹 앱 URL을 넣어 주세요');
+          return;
+        }
+        syncUrl = val;
+        localStorage.setItem(SYNC_URL_KEY, val);
+        pushFullSync();
+      });
+
+      document.getElementById('clearSyncUrlBtn').addEventListener('click', () => {
+        syncUrl = '';
+        syncInput.value = '';
+        localStorage.removeItem(SYNC_URL_KEY);
+        setSyncPill('local', '로컬 저장');
+        document.getElementById('syncDetailHint').textContent = '동기화가 해제됐어요. 현재 폰에만 저장됩니다.';
+        toast('동기화를 해제했어요');
+      });
+
+      document.getElementById('exportBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), records }, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `시원이_축구일지_${todayStr()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+        toast('백업 파일을 저장했어요');
+      });
+
+      document.getElementById('importBtn').addEventListener('click', () => {
+        document.getElementById('importFile').click();
+      });
+
+      document.getElementById('importFile').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || '{}'));
+            const list = Array.isArray(parsed) ? parsed : parsed.records;
+            if (!Array.isArray(list)) throw new Error('bad');
+            mergeRecords(list);
+            renderList();
+            renderStats();
+            toast(`${list.length}개 기록을 불러왔어요`);
+            if (syncUrl) pushFullSync();
+          } catch (err) {
+            toast('백업 파일 형식을 확인해 주세요');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        document.getElementById('installCard').style.display = 'block';
+      });
+
+      document.getElementById('installBtn').addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        document.getElementById('installCard').style.display = 'none';
+      });
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+
+      renderList();
+      renderStats();
+      if (syncUrl) pullSync(true);
+    })();
+  </script>
+</body>
+</html>

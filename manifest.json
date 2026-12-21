@@ -1,0 +1,25 @@
+{
+  "name": "시원이 축구일지",
+  "short_name": "축구일지",
+  "description": "김시원 선수의 훈련·경기 기록과 성장 일지",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F4F7F5",
+  "theme_color": "#0F7A4A",
+  "orientation": "portrait",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
