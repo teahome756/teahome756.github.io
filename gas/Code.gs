@@ -32,7 +32,8 @@ const HEADERS = [
   'formationSpot',
   'trainingContent',
   'rating',
-  'result'
+  'result',
+  'movement'
 ];
 
 function getSheet_() {
@@ -43,7 +44,30 @@ function getSheet_() {
     sheet.appendRow(HEADERS);
     sheet.setFrozenRows(1);
   }
+  ensureHeaders_(sheet);
   return sheet;
+}
+
+// 기존 시트(A:R)는 건드리지 않고, 뒤에 새로 추가된 헤더(S열 movement 등)만 이어서 채운다.
+function ensureHeaders_(sheet) {
+  const lastCol = Math.max(sheet.getLastColumn(), 1);
+  const head = sheet.getRange(1, 1, 1, lastCol).getValues()[0] || [];
+  for (let i = 0; i < HEADERS.length; i++) {
+    const cur = String(head[i] == null ? '' : head[i]).trim();
+    if (cur !== '') continue;
+    const cell = sheet.getRange(1, i + 1);
+    cell.setNumberFormat('@');
+    cell.setValue(HEADERS[i]);
+  }
+  // '3-2-2' 포메이션·movement JSON이 날짜·숫자로 바뀌지 않도록 N~S열을 텍스트 서식으로 유지
+  const textCol = HEADERS.indexOf('formation') + 1;
+  const maxRows = sheet.getMaxRows();
+  if (textCol > 0 && maxRows > 1) {
+    const probe = sheet.getRange(2, textCol).getNumberFormat();
+    if (probe !== '@') {
+      sheet.getRange(2, textCol, maxRows - 1, HEADERS.length - textCol + 1).setNumberFormat('@');
+    }
+  }
 }
 
 function readAll_() {
@@ -154,7 +178,8 @@ function doPost(e) {
           formationSpot: '',
           trainingContent: '',
           rating: 0,
-          result: ''
+          result: '',
+          movement: ''
         });
       } finally {
         lock.releaseLock();

@@ -1044,6 +1044,869 @@
       color: var(--danger);
       font-weight: 700;
     }
+
+    /* ===== 훈련 "움직임" 칸 (＋ 움직임 그리기 · 재생 전용 미니 미리보기) ===== */
+    #movementBox { min-width: 0; }
+    .mv-add-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      width: 100%;
+      min-height: 40px;
+      padding: 0 10px;
+      border: 1.5px dashed var(--brand);
+      border-radius: 11px;
+      background: var(--brand-soft);
+      color: var(--brand);
+      font-family: var(--font-family);
+      font-size: var(--fs-control);
+      font-weight: var(--fw-control);
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.08s ease;
+    }
+    .mv-add-btn:active { transform: scale(0.98); }
+
+    .mv-mini {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+      padding: 6px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      min-width: 0;
+    }
+    .mv-mini-pitch {
+      position: relative;
+      flex: 0 0 104px;
+      width: 104px;
+      height: 125px;
+      border-radius: 9px;
+      overflow: hidden;
+      background: #196B3A;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22), 0 2px 6px rgba(10, 60, 32, 0.22);
+      cursor: pointer;
+    }
+    .mv-mini-pitch canvas { display: block; width: 100%; height: 100%; }
+    .mv-mini-side {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 5px;
+    }
+    .mv-mini-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      min-width: 0;
+    }
+    .mv-mini-meta {
+      font-family: var(--font-family);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .mv-mini-x {
+      flex: 0 0 auto;
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: var(--danger-soft);
+      color: var(--danger);
+      font-family: var(--font-family);
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .mv-mini-x:active { transform: scale(0.94); }
+    .mv-mini-btn {
+      min-height: 32px;
+      padding: 0 8px;
+      border-radius: 9px;
+      font-family: var(--font-family);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+    .mv-mini-btn:active { transform: scale(0.97); }
+    .mv-mini-btn.play {
+      background: var(--brand);
+      border: 1px solid var(--brand);
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(15, 122, 74, 0.22);
+    }
+    .mv-mini-btn.play.playing {
+      background: var(--accent);
+      border-color: var(--accent);
+      box-shadow: 0 2px 6px rgba(230, 126, 34, 0.22);
+    }
+    .mv-mini-btn.edit {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--text);
+    }
+
+    /* 일지 목록 — 훈련 기록의 재생 전용 미니 운동장 */
+    .entry-move {
+      display: flex;
+      align-items: stretch;
+      gap: 10px;
+      margin-top: 10px;
+      padding: 8px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+    .entry-move-pitch {
+      position: relative;
+      flex: 0 0 126px;
+      width: 126px;
+      height: 151px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #196B3A;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22), 0 2px 8px rgba(10, 60, 32, 0.22);
+      cursor: pointer;
+    }
+    .entry-move-pitch canvas { display: block; width: 100%; height: 100%; }
+    .entry-move-side {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 5px;
+    }
+    .entry-move-title {
+      font-family: var(--font-family);
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+    .entry-move-meta {
+      font-family: var(--font-family);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: -0.01em;
+    }
+    .entry-move-side .mv-mini-btn { width: 100%; min-height: 34px; }
+
+
+
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    /* ===== 움직임 편집기 전체 화면 오버레이 (move-demo.html 74a7be1 기반) ===== */
+    #mvEditor {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      display: none;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-family);
+      font-size: 15px;
+      line-height: 1.45;
+      overflow: hidden;
+      overscroll-behavior: none;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+    #mvEditor.open { display: block; }
+    body.mv-open { overflow: hidden; }
+    #mvEditor button { font-family: var(--font-family); }
+    #mvEditor button:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+    /* 편집기 상단바: 취소 · 제목 · 훈련/경기 토글 · 완료 */
+    #mvEditor header.mv-top {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      flex: 0 0 auto;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      padding: calc(6px + env(safe-area-inset-top)) 12px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .mv-head-mid {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      flex: 1 1 auto;
+      justify-content: center;
+    }
+    .mv-brand {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      flex: 0 0 auto;
+      background: var(--brand);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      line-height: 1;
+    }
+    .mv-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .mv-top-btn {
+      flex: 0 0 auto;
+      min-height: 32px;
+      padding: 0 12px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      white-space: nowrap;
+      touch-action: manipulation;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+    .mv-top-btn:active { transform: scale(0.96); }
+    .mv-cancel {
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--text);
+    }
+    .mv-done {
+      border: 1px solid var(--brand);
+      background: var(--brand);
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(15, 122, 74, 0.24);
+    }
+
+    /* 한 화면 고정 셸 — iPhone Safari 주소창이 떠 있어도(≈664px) 페이지 전체가 스크롤 없이 한 화면에 들어온다 */
+    .mv-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      height: 100vh;
+      height: 100svh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+
+
+    .mv-main {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 5px 12px 6px;
+      overflow: hidden;
+    }
+
+
+    .mv-card {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 8px 10px;
+      box-shadow: var(--shadow);
+    }
+
+    /* ---------- 훈련 / 경기 선택 (상단바 안의 작은 토글) ---------- */
+    .scene-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 2px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      flex: 0 0 auto;
+    }
+    .scene-btn {
+      min-height: 26px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      padding: 0 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      touch-action: manipulation;
+      transition: background 0.15s ease, color 0.15s ease, transform 0.08s ease;
+    }
+    .scene-btn:active { transform: scale(0.96); }
+    .scene-btn.selected {
+      background: var(--brand);
+      color: #FFFFFF;
+    }
+
+    /* ---------- 운동장 밖 대기조 (★·GK·2~7 8명 + 콘/상대 + 공) ---------- */
+    .tray {
+      flex: 0 0 auto;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 3px 3px 2px;
+      margin-bottom: 4px;
+    }
+    .tray-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 4px 1px;
+    }
+    .tray-title {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-muted);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+    .tray-sub {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tray-row {
+      display: flex;
+      align-items: stretch;
+      min-width: 0;
+    }
+    .tray-slot {
+      position: relative;
+      flex: 1 1 0;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+    }
+    .slot-ghost {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 24px;
+      height: 24px;
+      margin: -12px 0 0 -12px;
+      border-radius: 50%;
+      border: 1.5px dashed var(--line);
+      display: none;
+    }
+    .tray-slot.is-empty .slot-ghost { display: block; }
+    .tray-slot.is-empty .tray-token { visibility: hidden; pointer-events: none; }
+
+    .tray-token {
+      width: 100%;
+      height: 44px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+      touch-action: none;
+      -webkit-user-drag: none;
+    }
+    .token-face {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      line-height: 1;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22);
+      transition: transform 0.1s ease, box-shadow 0.15s ease;
+    }
+    .tray-token:active .token-face { transform: scale(0.93); }
+    .tray-token.armed .token-face,
+    .tray-add.armed .token-face {
+      transform: scale(1.08);
+      box-shadow: 0 0 0 3px rgba(15, 122, 74, 0.55), 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+    .tray-token.dragging .token-face { opacity: 0.35; }
+
+    .face-star { background: #F59E0B; color: #3B2A00; border: 2px solid #FFFFFF; }
+    .face-gk { background: #EA580C; color: #FFFFFF; border: 2px solid #FFFFFF; }
+    .face-num { background: #2563EB; color: #FFFFFF; border: 2px solid #FFFFFF; }
+    .face-ball { background: #FFFFFF; color: #14211A; border: 2px solid #14211A; }
+    .face-opp { background: #DC2626; color: #FFFFFF; border: 2px solid #FFFFFF; }
+    .face-cone { background: #FFF3D6; color: #B45309; border: 2px solid #FF8A00; padding: 0; }
+    .face-cone svg { display: block; width: 21px; height: 21px; }
+    .token-face.face-star { font-size: 15px; }
+    .token-face.face-num { font-size: 12.5px; }
+    .token-face.face-ball { font-size: 15px; }
+    .token-face.face-gk,
+    .token-face.face-opp { font-size: 10px; letter-spacing: -0.02em; }
+
+    .tray-add {
+      width: 100%;
+      height: 44px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+      touch-action: none;
+      -webkit-user-drag: none;
+    }
+    .tray-add .add-face {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.8px dashed var(--brand);
+      background: var(--brand-soft);
+      color: var(--brand);
+      font-size: 19px;
+      font-weight: 800;
+      line-height: 1;
+      transition: transform 0.1s ease;
+    }
+    .tray-add:active .add-face { transform: scale(0.93); }
+
+    .drag-ghost {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      transform: translate(-50%, -50%) scale(1.05);
+      pointer-events: none;
+      z-index: 100;
+      font-family: var(--font-family);
+      font-weight: 800;
+      line-height: 1;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+      opacity: 0.94;
+    }
+    .drag-ghost.show { display: flex; }
+    .drag-ghost.face-star { font-size: 25px; }
+    .drag-ghost.face-num { font-size: 19px; }
+    .drag-ghost.face-ball { font-size: 23px; }
+    .drag-ghost.face-gk,
+    .drag-ghost.face-opp { font-size: 16px; }
+    .drag-ghost.face-cone { background: #FFF3D6; border: 2px solid #FF8A00; }
+    .drag-ghost.face-cone svg { display: block; width: 34px; height: 34px; }
+
+    /* ---------- 순서(단계) 선택 바 ---------- */
+    .step-bar {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+      padding: 2px 5px 2px 9px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      min-height: 38px;
+    }
+    .step-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-muted);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      flex: 0 0 auto;
+    }
+    .step-pills {
+      display: flex;
+      gap: 5px;
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 1px 0;
+    }
+    .step-pills::-webkit-scrollbar { display: none; }
+    .step-pill {
+      position: relative;
+      flex: 1 0 34px;
+      min-width: 34px;
+      max-width: 46px;
+      height: 32px;
+      padding: 0;
+      border: 1.5px solid var(--line);
+      border-radius: 9px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 30px;
+      text-align: center;
+      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+      touch-action: manipulation;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+    }
+    .step-pill:active { transform: scale(0.95); }
+    .step-pill.has-strokes::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      bottom: 3px;
+      width: 4px;
+      height: 4px;
+      margin-left: -2px;
+      border-radius: 50%;
+      background: var(--brand);
+    }
+    .step-pill.active { background: var(--brand); border-color: var(--brand); color: #FFFFFF; }
+    .step-pill.active.has-strokes::after { background: #FFFFFF; }
+    .step-pill.playing { background: var(--accent); border-color: var(--accent); color: #FFFFFF; }
+    .step-pill.playing.has-strokes::after { background: #FFFFFF; }
+    .step-pills.playback .step-pill.active:not(.playing) {
+      background: var(--surface);
+      border-color: var(--line);
+      color: var(--text);
+    }
+    .step-pills.playback .step-pill.active:not(.playing).has-strokes::after { background: var(--brand); }
+    .step-pill.step-add {
+      flex: 0 0 auto;
+      width: 38px;
+      max-width: none;
+      border-style: dashed;
+      border-color: var(--brand);
+      background: var(--brand-soft);
+      color: var(--brand);
+      font-size: 15px;
+    }
+
+    /* ---------- 운동장 ---------- */
+    /* 남는 세로 공간을 채우는 스테이지 — 캔버스는 JS가 이 안에서 5:6 비율을 지키는 최대 크기로 맞춘다 */
+    .pitch-stage {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pitch-wrap {
+      position: relative;
+      flex: 0 0 auto;
+      width: 100%;
+      height: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #196B3A;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22), 0 4px 12px rgba(10, 60, 32, 0.25);
+    }
+
+    #mvPitchCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: crosshair;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    /* 운동장 바로 아래 한 줄 상태 바 — 캔버스를 한 픽셀도 가리지 않는다 (높이를 늘 잡아둬 레이아웃이 튀지 않음) */
+    .pitch-hint {
+      position: relative;
+      flex: 0 0 auto;
+      display: block;
+      min-height: 28px;
+      margin-top: 4px;
+      padding: 5px 8px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      color: var(--text);
+      font-size: 11px;
+      line-height: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+    .pitch-hint.show { opacity: 1; }
+    .hint-text {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    /* 선택한 토큰의 이 단계 동선을 바로 삭제하는 인라인 필 — 힌트 바 높이를 늘리지 않게 절대 배치 */
+    .pitch-hint.has-del {
+      text-align: left;
+      padding-right: 98px;
+    }
+    .pitch-hint.has-del .hint-text { font-size: 10px; letter-spacing: -0.02em; }
+    .pitch-hint.has-del.show { pointer-events: auto; }
+    .hint-del {
+      position: absolute;
+      right: 4px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      height: 20px;
+      padding: 0 8px;
+      border: 1.5px solid #E5484D;
+      border-radius: 999px;
+      background: #FEE9E9;
+      color: #B42318;
+      font-family: var(--font-family);
+      font-size: 10.5px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .hint-del:active { transform: translateY(-50%) scale(0.95); }
+    .pitch-hint.has-del .hint-del { display: inline-flex; }
+    @media (prefers-color-scheme: dark) {
+      .hint-del { background: #3B1818; color: #FFB4B4; }
+    }
+
+    /* ---------- 한 줄 3분할 모드 바 (✋ 배치 · 🏃 이동 · ⚡ 드리블) ---------- */
+    .mode-row {
+      flex: 0 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 2px;
+      margin-top: 5px;
+      padding: 2px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+
+    .mode-btn {
+      min-height: 30px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      padding: 0 4px;
+      cursor: pointer;
+      white-space: nowrap;
+      touch-action: manipulation;
+      transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease, transform 0.08s ease;
+    }
+    .mode-btn:active { transform: scale(0.97); }
+    .mode-btn.selected {
+      background: var(--brand);
+      color: #FFFFFF;
+      box-shadow: 0 2px 5px rgba(15, 122, 74, 0.24);
+    }
+    .mode-btn[data-act="dribble"].selected {
+      background: var(--gold-soft);
+      color: var(--gold);
+      box-shadow: inset 0 0 0 1.5px #D9A514;
+    }
+    /* ⚡ 드리블 불가(공이 멀 때) — 흐리고 커서 금지, 탭하면 이유를 힌트 바에 보여준다 */
+    .mode-btn.disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .ctrl-row {
+      flex: 0 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.15fr;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .ctrl-btn {
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      padding: 0 4px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease, opacity 0.15s ease;
+    }
+    .ctrl-btn:active:not(:disabled) { transform: scale(0.97); }
+    .ctrl-btn:disabled { opacity: 0.4; cursor: default; }
+    .ctrl-btn.play {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #FFFFFF;
+      box-shadow: 0 3px 10px rgba(15, 122, 74, 0.24);
+    }
+    .ctrl-btn.play.playing {
+      background: var(--accent);
+      border-color: var(--accent);
+      box-shadow: 0 3px 10px rgba(230, 126, 34, 0.25);
+    }
+
+    .foot-row {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .sample-btn {
+      min-height: 36px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px dashed var(--brand);
+      background: var(--brand-soft);
+      color: var(--brand);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.08s ease;
+    }
+    .sample-btn:active { transform: scale(0.97); }
+
+    .size-info {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .mv-toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(18px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(14px);
+      max-width: calc(100vw - 32px);
+      text-align: center;
+      line-height: 1.35;
+      background: #14211A;
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: 16px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      z-index: 50;
+    }
+    .mv-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ---------- 짧은 화면(iPhone Safari 주소창이 떠 있는 ≈664px) 압축 레이아웃 ---------- */
+    @media (max-height: 720px) {
+      #mvEditor header.mv-top { padding-top: calc(3px + env(safe-area-inset-top)); padding-bottom: 3px; }
+      .mv-brand { width: 21px; height: 21px; border-radius: 6px; font-size: 12px; }
+      .mv-title { font-size: 13.5px; }
+      .mv-top-btn { min-height: 28px; padding: 0 10px; font-size: 12.5px; }
+      .scene-btn { min-height: 22px; font-size: 11.5px; padding: 0 7px; }
+      .mv-main { padding: 3px 10px 4px; }
+      .mv-card { padding: 5px 8px; border-radius: 12px; }
+      .tray { padding: 2px 3px 1px; margin-bottom: 3px; border-radius: 10px; }
+      .tray-head { padding: 0 4px; }
+      .tray-title { font-size: 9.5px; }
+      .tray-sub { font-size: 9.5px; }
+      .tray-slot { min-height: 38px; }
+      .tray-token, .tray-add { height: 38px; }
+      .step-bar { min-height: 32px; margin-bottom: 4px; padding: 1px 5px 1px 8px; border-radius: 10px; }
+      .step-label { font-size: 10px; }
+      .step-pill { height: 26px; line-height: 24px; font-size: 12.5px; border-radius: 8px; }
+      .step-pill.step-add { width: 32px; }
+      .pitch-hint { min-height: 22px; margin-top: 3px; padding: 3px 6px; font-size: 10px; line-height: 14px; border-radius: 8px; }
+      .pitch-hint.has-del { padding-right: 86px; }
+      .hint-del { right: 2px; height: 18px; padding: 0 6px; font-size: 9.5px; }
+      .mode-row { gap: 2px; margin-top: 4px; padding: 2px; border-radius: 10px; }
+      .mode-btn { min-height: 28px; font-size: 12px; border-radius: 8px; }
+      .ctrl-row { gap: 6px; margin-top: 3px; }
+      .ctrl-btn { min-height: 40px; font-size: 13px; border-radius: 10px; }
+      .foot-row { margin-top: 3px; }
+      .sample-btn { min-height: 32px; font-size: 12px; padding: 0 10px; }
+      .size-info { font-size: 10.5px; }
+    }
+
+    /* ---------- 편집기 미세 조정 ---------- */
+    #mvEditor .scene-row { margin: 0; }
+    #mvEditor .pitch-wrap { touch-action: none; }
+
   </style>
 </head>
 <body>
@@ -1202,6 +2065,11 @@
             <textarea id="f-training" rows="2" placeholder="예: 드리블 연습, 패스·트래핑, 슈팅, 미니게임 등"></textarea>
           </div>
 
+          <div class="field row top" id="movementField" style="display:none;">
+            <label class="lbl">움직임</label>
+            <div id="movementBox"></div>
+          </div>
+
           <div class="field row top">
             <label class="lbl" for="f-good">잘한 점</label>
             <textarea id="f-good" rows="2" placeholder="오늘 잘된 플레이나 뿌듯했던 순간"></textarea>
@@ -1277,7 +2145,7 @@
           <p class="hint">동기화 연결 전에도 언제든 파일로 백업하거나 옮길 수 있어요.</p>
         </div>
 
-        <p class="app-version" id="appVersion">시원이 축구일지 v0.9</p>
+        <p class="app-version" id="appVersion">시원이 축구일지 v1.0</p>
       </section>
     </main>
 
@@ -1289,6 +2157,68 @@
         <button type="button" class="tab-btn" data-tab="settings"><span class="ico">⚙️</span><span>설정</span></button>
       </div>
     </nav>
+  </div>
+
+  <!-- ===== 움직임 편집기 (전체 화면 오버레이) ===== -->
+  <div id="mvEditor" aria-hidden="true">
+    <div class="mv-shell">
+      <header class="mv-top">
+        <button type="button" class="mv-top-btn mv-cancel" id="mvCancel">취소</button>
+        <div class="mv-head-mid">
+          <span class="mv-brand" aria-hidden="true">⚽</span>
+          <div class="mv-title">움직임 그리기</div>
+        </div>
+        <div class="scene-row" id="mvSceneRow" role="group" aria-label="훈련 · 경기 선택">
+          <button type="button" class="scene-btn" data-scene="train" aria-pressed="false">훈련</button>
+          <button type="button" class="scene-btn" data-scene="match" aria-pressed="false">경기</button>
+        </div>
+        <button type="button" class="mv-top-btn mv-done" id="mvDone">완료</button>
+      </header>
+
+      <div class="mv-main">
+        <section class="mv-card">
+          <div class="tray" id="mvTray">
+            <div class="tray-head">
+              <span class="tray-title">운동장 밖</span>
+              <span class="tray-sub" id="mvTraySub">끌어다 놓기 · 탭 후 운동장 탭</span>
+            </div>
+            <div class="tray-row" id="mvTrayRow" role="group" aria-label="운동장 밖 선수와 공"></div>
+          </div>
+
+          <div class="step-bar" id="mvStepBar">
+            <span class="step-label">순서</span>
+            <div class="step-pills" id="mvStepPills" role="group" aria-label="재생 순서 선택"></div>
+          </div>
+
+          <div class="pitch-stage" id="mvPitchStage">
+            <div class="pitch-wrap" id="mvPitchWrap">
+              <canvas id="mvPitchCanvas" aria-label="움직임 그리기 운동장"></canvas>
+            </div>
+          </div>
+          <div class="pitch-hint" id="mvPitchHint"><span class="hint-text" id="mvPitchHintText" aria-live="polite"></span><button type="button" class="hint-del" id="mvHintDelBtn" aria-label="이 동선 삭제"></button></div>
+
+          <div class="mode-row" id="mvModeRow" role="group" aria-label="배치 · 이동 · 드리블 선택">
+            <button type="button" class="mode-btn selected" data-act="place" aria-pressed="true">✋ 배치</button>
+            <button type="button" class="mode-btn" data-act="move" aria-pressed="false">🏃 이동</button>
+            <button type="button" class="mode-btn disabled" data-act="dribble" aria-pressed="false" aria-disabled="true">⚡ 드리블</button>
+          </div>
+
+          <div class="ctrl-row">
+            <button type="button" class="ctrl-btn" id="mvUndoBtn" disabled>↩ 되돌리기</button>
+            <button type="button" class="ctrl-btn" id="mvClearBtn" disabled>🗑 지우기</button>
+            <button type="button" class="ctrl-btn play" id="mvPlayBtn" disabled>▶ 전체 재생</button>
+          </div>
+
+          <div class="foot-row">
+            <button type="button" class="sample-btn" id="mvSampleBtn">✨ 예시 불러오기</button>
+            <span class="size-info" id="mvSizeInfo">저장 용량: 0B</span>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div id="mvDragGhost" class="drag-ghost" aria-hidden="true"></div>
+    <div id="mvToast" class="mv-toast" role="status" aria-live="polite"></div>
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -1316,6 +2246,7 @@
         assists: 0,
         condition: 3,
         rating: 0,
+        movement: '',
         editingId: null,
         listFilter: '전체',
         statsRange: 'month',
@@ -1397,6 +2328,7 @@
               improve: String(r.improve || ''),
               nextGoal: String(r.nextGoal || ''),
               result: String(r.result || ''),
+              movement: String(r.movement || ''),
               updatedAt: String(r.updatedAt || new Date().toISOString())
             });
           }
@@ -1751,6 +2683,10 @@
         document.getElementById('counterField').style.display = show ? 'block' : 'none';
         document.getElementById('trainingField').style.display = state.type === '훈련' ? 'grid' : 'none';
         document.getElementById('ratingField').style.display = show ? 'grid' : 'none';
+        // 움직임 칸은 지금은 훈련 탭에만 보여준다 (연습경기·공식경기는 다음 단계)
+        const showMovement = state.type === '훈련';
+        document.getElementById('movementField').style.display = showMovement ? 'grid' : 'none';
+        if (showMovement) renderMovementBox();
         autoGrowAll();
       }
 
@@ -1795,6 +2731,7 @@
         state.assists = 0;
         state.condition = 3;
         state.rating = 0;
+        state.movement = '';
         document.getElementById('f-date').value = todayStr();
         document.getElementById('f-opponent').value = '';
         syncOpponentScoreTag();
@@ -1830,6 +2767,7 @@
         state.assists = Number(rec.assists) || 0;
         state.condition = Number(rec.condition) || 3;
         state.rating = Number(rec.rating) || 0;
+        state.movement = rec.movement || '';
         document.getElementById('f-date').value = rec.date || todayStr();
         document.getElementById('f-opponent').value = rec.opponent || '';
         syncOpponentScoreTag();
@@ -1861,6 +2799,7 @@
       }
 
       function switchTab(tab) {
+        stopMvPlayers();
         document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
         document.getElementById('view-' + tab).classList.add('active');
         document.querySelectorAll('.tab-btn').forEach((b) => {
@@ -1868,6 +2807,7 @@
         });
         if (tab === 'list') renderList();
         if (tab === 'stats') renderStats();
+        if (tab === 'write' && state.type === '훈련') renderMovementBox();
       }
 
       function makeEl(tag, cls, text) {
@@ -1878,7 +2818,9 @@
       }
 
       function renderList() {
+        stopMvPlayers();
         const box = document.getElementById('entryList');
+        const listActive = document.getElementById('view-list').classList.contains('active');
         box.innerHTML = '';
 
         const filtered = records.filter((r) => state.listFilter === '전체' || r.type === state.listFilter);
@@ -1953,6 +2895,11 @@
             p.appendChild(makeEl('strong', '', '다음 목표'));
             p.appendChild(document.createTextNode(rec.nextGoal));
             card.appendChild(p);
+          }
+
+          if (rec.type === '훈련' && rec.movement) {
+            const viewer = buildEntryMovement(rec.movement, listActive);
+            if (viewer) card.appendChild(viewer);
           }
 
           const actions = makeEl('div', 'entry-actions');
@@ -2067,6 +3014,130 @@
           row.appendChild(track);
           row.appendChild(makeEl('div', 'bar-num', cnt + '회'));
           posBox.appendChild(row);
+        });
+      }
+
+      // ===== 움직임 미리보기 · 재생 (편집 기능 없는 재생 전용 뷰어) =====
+      let mvPlayers = [];
+
+      function stopMvPlayers() {
+        for (let i = 0; i < mvPlayers.length; i++) {
+          try { mvPlayers[i].destroy(); } catch (err) { /* noop */ }
+        }
+        mvPlayers = [];
+      }
+
+      function movementMetaText(json) {
+        const s = window.SiwonMoveView && window.SiwonMoveView.summarize(json);
+        if (!s) return '움직임';
+        if (s.strokes > 0) return s.steps + '단계 · 동선 ' + s.strokes + '개';
+        if (s.placed > 0) return '선수 ' + s.placed + '명 배치';
+        return '움직임';
+      }
+
+      function attachMvPlayer(canvas, json, btn) {
+        if (!window.SiwonMoveView) return null;
+        const setBtn = (playing) => {
+          if (!btn) return;
+          btn.textContent = playing ? '⏸ 정지' : '▶ 재생';
+          btn.classList.toggle('playing', !!playing);
+          btn.setAttribute('aria-pressed', playing ? 'true' : 'false');
+        };
+        const player = window.SiwonMoveView.createPlayer(canvas, json, { onState: setBtn });
+        if (!player) return null;
+        mvPlayers.push(player);
+        setBtn(false);
+        if (btn) btn.addEventListener('click', () => player.toggle());
+        canvas.addEventListener('click', () => player.toggle());
+        return player;
+      }
+
+      function buildEntryMovement(json, withPlayer) {
+        if (!json || !window.SiwonMoveView) return null;
+        const meta = window.SiwonMoveView.summarize(json);
+        if (!meta) return null;
+        const wrap = makeEl('div', 'entry-move');
+        const pitchBox = makeEl('div', 'entry-move-pitch');
+        const canvas = document.createElement('canvas');
+        canvas.setAttribute('aria-label', '훈련 움직임 미리보기');
+        pitchBox.appendChild(canvas);
+        const side = makeEl('div', 'entry-move-side');
+        side.appendChild(makeEl('div', 'entry-move-title', '움직임'));
+        side.appendChild(makeEl('div', 'entry-move-meta', movementMetaText(json)));
+        const playBtn = makeEl('button', 'mv-mini-btn play', '▶ 재생');
+        playBtn.type = 'button';
+        playBtn.setAttribute('aria-pressed', 'false');
+        side.appendChild(playBtn);
+        wrap.appendChild(pitchBox);
+        wrap.appendChild(side);
+        if (withPlayer) attachMvPlayer(canvas, json, playBtn);
+        return wrap;
+      }
+
+      function renderMovementBox() {
+        const box = document.getElementById('movementBox');
+        if (!box) return;
+        stopMvPlayers();
+        box.innerHTML = '';
+        const mv = state.movement || '';
+        if (!mv) {
+          const addBtn = makeEl('button', 'mv-add-btn', '＋ 움직임 그리기');
+          addBtn.type = 'button';
+          addBtn.id = 'addMovementBtn';
+          addBtn.addEventListener('click', openMovementEditor);
+          box.appendChild(addBtn);
+          return;
+        }
+        const meta = window.SiwonMoveView && window.SiwonMoveView.summarize(mv);
+        if (!meta) {
+          state.movement = '';
+          renderMovementBox();
+          return;
+        }
+        const wrap = makeEl('div', 'mv-mini');
+        const pitchBox = makeEl('div', 'mv-mini-pitch');
+        const canvas = document.createElement('canvas');
+        canvas.setAttribute('aria-label', '움직임 미리보기');
+        pitchBox.appendChild(canvas);
+        const side = makeEl('div', 'mv-mini-side');
+        const head = makeEl('div', 'mv-mini-head');
+        head.appendChild(makeEl('span', 'mv-mini-meta', movementMetaText(mv)));
+        const xBtn = makeEl('button', 'mv-mini-x', '✕');
+        xBtn.type = 'button';
+        xBtn.setAttribute('aria-label', '움직임 삭제');
+        xBtn.addEventListener('click', () => {
+          stopMvPlayers();
+          state.movement = '';
+          renderMovementBox();
+          toast('움직임을 지웠어요');
+        });
+        head.appendChild(xBtn);
+        side.appendChild(head);
+        const playBtn = makeEl('button', 'mv-mini-btn play', '▶ 재생');
+        playBtn.type = 'button';
+        playBtn.setAttribute('aria-pressed', 'false');
+        const editBtn = makeEl('button', 'mv-mini-btn edit', '✎ 수정');
+        editBtn.type = 'button';
+        editBtn.addEventListener('click', openMovementEditor);
+        side.appendChild(playBtn);
+        side.appendChild(editBtn);
+        wrap.appendChild(pitchBox);
+        wrap.appendChild(side);
+        box.appendChild(wrap);
+        attachMvPlayer(canvas, mv, playBtn);
+      }
+
+      function openMovementEditor() {
+        if (!window.SiwonMoveEditor) return;
+        stopMvPlayers();
+        window.SiwonMoveEditor.open(state.movement || '', function (payload) {
+          if (payload != null) {
+            const prev = state.movement || '';
+            state.movement = payload;
+            if (payload && payload !== prev) toast('움직임을 저장했어요');
+            else if (!payload && prev) toast('움직임을 지웠어요');
+          }
+          if (state.type === '훈련') renderMovementBox();
         });
       }
 
@@ -2231,6 +3302,7 @@
           rating: isMatch ? (Number(state.rating) || 0) : 0,
           result: isMatch ? composeResult() : '',
           trainingContent: isMatch ? '' : document.getElementById('f-training').value.trim(),
+          movement: isMatch ? '' : (state.movement || ''),
           good: document.getElementById('f-good').value.trim(),
           improve: document.getElementById('f-improve').value.trim(),
           nextGoal: document.getElementById('f-next').value.trim(),
@@ -2365,6 +3437,3117 @@
       syncOpponentVisibility();
       if (syncUrl) pullSync(true);
     })();
+  </script>
+  <script>
+  // =====================================================================
+  //  움직임 재생 전용 뷰어 (일지 목록·훈련 폼의 미니 운동장 — 편집 기능 없음)
+  //  move-demo.html 의 그리기·드리블·재생 로직을 축소해 옮긴 것.
+  // =====================================================================
+  window.SiwonMoveView = (function () {
+    'use strict';
+
+    const Y_SCALE = 6 / 5;              // 운동장 비율 5:6 → 세로/가로 = 6/5
+    const REF_W = 230;                  // 이 폭 기준으로 그린 픽셀 상수를 미니 캔버스 폭에 맞춰 줄인다
+    const TOKEN_R = 15;                 // 토큰 반지름(기준 px)
+    const HALO_COLOR = 'rgba(7, 36, 19, 0.55)';
+
+    const STEP_SPEED_MS = 26;
+    const STEP_MIN_MS = 650;
+    const STEP_MAX_MS = 1500;
+    const STEP_GAP_MS = 220;
+    const END_PAUSE_MS = 850;
+
+    const DRIBBLE_LEAD_PX = 17;
+    const DRIBBLE_BOBBLE_PX = 2.4;
+    const DRIBBLE_WAVE_LEN_PX = 15;
+    const DRIBBLE_WAVE_AMP_PX = 3.4;
+    const DRIBBLE_WAVE_SEGS = 12;
+    const DRIBBLE_BLEND = 0.14;
+    const PASS_BEFORE_DRIBBLE = 0.4;
+
+    const ALL_PLAYERS = [
+      { id: 'p1', kind: 'star', glyph: '★', name: '⭐ 시원' },
+      { id: 'gk', kind: 'gk', glyph: 'GK', name: '🧤 골키퍼' },
+      { id: 'p2', kind: 'num', glyph: '2', name: '2번' },
+      { id: 'p3', kind: 'num', glyph: '3', name: '3번' },
+      { id: 'p4', kind: 'num', glyph: '4', name: '4번' },
+      { id: 'p5', kind: 'num', glyph: '5', name: '5번' },
+      { id: 'p6', kind: 'num', glyph: '6', name: '6번' },
+      { id: 'p7', kind: 'num', glyph: '7', name: '7번' }
+    ];
+    const BALL_TOKEN = { id: 'ball', kind: 'ball', glyph: '⚽', name: '⚽ 공' };
+
+    const PATH_STYLES = {
+      star: { color: '#FACC15', width: 3.8, dash: null },
+      gk: { color: '#FF922B', width: 3.5, dash: null },
+      num: { color: '#8CC1FF', width: 3.5, dash: null },
+      opp: { color: '#FF6B6B', width: 3.5, dash: null },
+      cone: { color: '#FFB020', width: 3.5, dash: null },
+      ball: { color: '#FFFFFF', width: 3.0, dash: [8, 6] }
+    };
+
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+    function tokenFor(id) {
+      if (id === 'ball') return BALL_TOKEN;
+      for (let i = 0; i < ALL_PLAYERS.length; i++) if (ALL_PLAYERS[i].id === id) return ALL_PLAYERS[i];
+      let m = /^c(\d+)$/.exec(id);
+      if (m) return { id: id, kind: 'cone', glyph: '▲', name: '콘 ' + m[1] };
+      m = /^o(\d+)$/.exec(id);
+      if (m) return { id: id, kind: 'opp', glyph: '상', name: '상대 ' + m[1] };
+      return null;
+    }
+
+    function tokenVisible(id, scene) {
+      const tk = tokenFor(id);
+      if (!tk) return false;
+      if (tk.kind === 'cone') return scene === 'train';
+      if (tk.kind === 'opp') return scene === 'match';
+      return true;
+    }
+
+    function parse(json) {
+      let o = json;
+      if (typeof json === 'string') {
+        try { o = JSON.parse(json); } catch (e) { return null; }
+      }
+      if (!o || typeof o !== 'object' || !o.t || !Array.isArray(o.s)) return null;
+      const placed = {};
+      Object.keys(o.t).forEach((id) => {
+        if (!tokenFor(id)) return;
+        const p = o.t[id];
+        if (!Array.isArray(p) || p.length < 2) return;
+        const x = Number(p[0]), y = Number(p[1]);
+        if (isFinite(x) && isFinite(y)) placed[id] = { x: x, y: y };
+      });
+      const scene = o.sc === 'match' ? 'match' : 'train';
+      const raw = [];
+      o.s.forEach((row) => {
+        if (!Array.isArray(row) || row.length < 3) return;
+        const id = row[0], step = Number(row[1]) || 1;
+        if (!tokenFor(id) || !Array.isArray(row[2])) return;
+        const pts = row[2]
+          .filter((p) => Array.isArray(p) && p.length >= 2 && isFinite(Number(p[0])) && isFinite(Number(p[1])))
+          .map((p) => [Number(p[0]), Number(p[1])]);
+        if (pts.length < 2) return;
+        raw.push({ id: id, step: clamp(step, 1, 99), pts: pts, dribble: !!row[3] && id !== 'ball' });
+      });
+      return { placed: placed, scene: scene, raw: raw };
+    }
+
+    function summarize(json) {
+      const m = parse(json);
+      if (!m) return null;
+      const steps = {};
+      let strokes = 0;
+      m.raw.forEach((s) => {
+        if (!tokenVisible(s.id, m.scene)) return;
+        steps[s.step] = 1;
+        strokes += 1;
+      });
+      let placed = 0;
+      Object.keys(m.placed).forEach((id) => { if (tokenVisible(id, m.scene)) placed += 1; });
+      return { steps: Object.keys(steps).length, strokes: strokes, placed: placed, scene: m.scene };
+    }
+
+    // ---------- 좌표·기하 ----------
+    function densify(pts) {
+      if (pts.length < 3) return pts.map((p) => [p[0], p[1]]);
+      const out = [];
+      const n = pts.length;
+      const SAMPLES = 10;
+      for (let i = 0; i < n - 1; i++) {
+        const p0 = pts[Math.max(0, i - 1)];
+        const p1 = pts[i];
+        const p2 = pts[i + 1];
+        const p3 = pts[Math.min(n - 1, i + 2)];
+        for (let k = 0; k < SAMPLES; k++) {
+          const t = k / SAMPLES, t2 = t * t, t3 = t2 * t;
+          out.push([
+            0.5 * (2 * p1[0] + (-p0[0] + p2[0]) * t + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3),
+            0.5 * (2 * p1[1] + (-p0[1] + p2[1]) * t + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3)
+          ]);
+        }
+      }
+      out.push([pts[n - 1][0], pts[n - 1][1]]);
+      return out;
+    }
+
+    function pointAt(s, t) {
+      const target = clamp(t, 0, 1) * s.total;
+      const cum = s.cum, dense = s.dense;
+      if (target <= 0) return dense[0];
+      if (target >= s.total) return dense[dense.length - 1];
+      let lo = 1, hi = cum.length - 1;
+      while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        if (cum[mid] < target) lo = mid + 1; else hi = mid;
+      }
+      const i = lo;
+      const seg = cum[i] - cum[i - 1];
+      const f = seg > 0 ? (target - cum[i - 1]) / seg : 0;
+      const a = dense[i - 1], b = dense[i];
+      return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+    }
+
+    function traceUpTo(s, t) {
+      const target = clamp(t, 0, 1) * s.total;
+      const out = [s.dense[0]];
+      for (let i = 1; i < s.dense.length; i++) {
+        if (s.cum[i] <= target) out.push(s.dense[i]);
+        else break;
+      }
+      const end = pointAt(s, t);
+      const last = out[out.length - 1];
+      if (Math.hypot(end[0] - last[0], end[1] - last[1]) > 1e-6) out.push(end);
+      return out;
+    }
+
+    // ---------- 미니 운동장 하나 = Player ----------
+    function createPlayer(canvas, json, opts) {
+      const model = parse(json);
+      if (!model || !canvas) return null;
+      opts = opts || {};
+      const ctx = canvas.getContext('2d');
+      const pitchLayer = document.createElement('canvas');
+      const pitchCtx = pitchLayer.getContext('2d');
+
+      let W = 0, H = 0, DPR = 1, K = 1;
+      let strokes = [];
+      let playTimeline = null;
+      let playing = false;
+      let rafId = 0;
+      let playStart = 0;
+      let destroyed = false;
+
+      const toPxX = (x) => (x / 100) * W;
+      const toPxY = (y) => (y / 100) * H;
+      const pxUnit = () => (W > 0 ? W / 100 : 1.32);
+
+      function buildWavy(s) {
+        const L = s.total;
+        const unit = pxUnit();
+        const target = Math.max(0.01, (DRIBBLE_WAVE_LEN_PX * K) / unit);
+        s.waveCount = Math.max(1, Math.round(L / target));
+        s.waveLen = L / s.waveCount;
+        const M = s.waveCount * DRIBBLE_WAVE_SEGS;
+        const out = [];
+        for (let i = 0; i <= M; i++) out.push(wavyPointAt(s, (L * i) / M));
+        s.wavy = out;
+        s.wavySegs = M;
+      }
+
+      function wavyPointAt(s, d) {
+        const L = s.total;
+        const unit = pxUnit();
+        const t = L > 0 ? clamp(d / L, 0, 1) : 0;
+        const p = pointAt(s, t);
+        const eps = clamp(6 / Math.max(1, L * unit), 0.002, 0.06);
+        const a = pointAt(s, Math.max(0, t - eps));
+        const b = pointAt(s, Math.min(1, t + eps));
+        let tx = b[0] - a[0], ty = (b[1] - a[1]) * Y_SCALE;
+        const tl = Math.hypot(tx, ty);
+        if (tl > 1e-9) { tx /= tl; ty /= tl; } else { tx = 1; ty = 0; }
+        const nWaves = s.waveCount || 1;
+        const amp = (DRIBBLE_WAVE_AMP_PX * K) / unit;
+        const taper = Math.min((s.waveLen || L) * 0.85, L * 0.18);
+        const env = taper > 0 ? Math.min(1, d / taper, (L - d) / taper) : 1;
+        const off = amp * env * Math.sin((2 * Math.PI * nWaves * d) / Math.max(L, 1e-6));
+        const mx = p[0] + (-ty) * off;
+        const my = p[1] * Y_SCALE + tx * off;
+        return [mx, my / Y_SCALE];
+      }
+
+      function wavyUpTo(s, p) {
+        if (!s.wavy) return [];
+        const tt = clamp(p, 0, 1);
+        if (tt <= 0) return [];
+        const L = s.total;
+        const target = tt * L;
+        const M = s.wavySegs;
+        const out = [s.wavy[0]];
+        for (let i = 1; i <= M; i++) {
+          const d = (L * i) / M;
+          if (d < target - 1e-9) out.push(s.wavy[i]);
+          else break;
+        }
+        out.push(wavyPointAt(s, target));
+        return out;
+      }
+
+      function dribbleBallPoint(s, t, bobblePx) {
+        const tt = clamp(t, 0, 1);
+        const unit = pxUnit();
+        const p = pointAt(s, tt);
+        const eps = clamp(6 / Math.max(1, s.total * unit), 0.002, 0.06);
+        const a = pointAt(s, Math.max(0, tt - eps));
+        const b = pointAt(s, Math.min(1, tt + eps));
+        let tx = b[0] - a[0], ty = (b[1] - a[1]) * Y_SCALE;
+        const tl = Math.hypot(tx, ty);
+        if (tl > 1e-9) { tx /= tl; ty /= tl; } else { tx = 1; ty = 0; }
+        const lead = (DRIBBLE_LEAD_PX * K) / unit;
+        const bob = ((bobblePx || 0) * K) / unit;
+        const mx = p[0] + tx * lead + (-ty) * bob;
+        const my = p[1] * Y_SCALE + ty * lead + tx * bob;
+        let nx = mx;
+        let ny = my / Y_SCALE;
+        if (W > 0 && H > 0) {
+          const rx = ((TOKEN_R * K) / W) * 100, ry = ((TOKEN_R * K) / H) * 100;
+          nx = clamp(nx, rx, 100 - rx);
+          ny = clamp(ny, ry, 100 - ry);
+        }
+        return { x: nx, y: ny };
+      }
+
+      function prepare() {
+        const unit = pxUnit();
+        strokes = model.raw.map((s) => {
+          const st = { id: s.id, step: s.step, dribble: s.dribble, pts: s.pts };
+          st.dense = densify(s.pts);
+          st.cum = [0];
+          let total = 0;
+          for (let i = 1; i < st.dense.length; i++) {
+            const a = st.dense[i - 1], b = st.dense[i];
+            total += Math.hypot(b[0] - a[0], (b[1] - a[1]) * Y_SCALE);
+            st.cum.push(total);
+          }
+          st.total = total;
+          if (st.dribble) buildWavy(st);
+          else { st.wavy = null; st.wavySegs = 0; st.waveCount = 0; st.waveLen = 0; }
+          return st;
+        });
+        playTimeline = buildTimeline();
+      }
+
+      function visibleStrokes() {
+        return strokes.filter((s) => tokenVisible(s.id, model.scene));
+      }
+
+      function strokesAtStep(step) {
+        return strokes.filter((s) => s.step === step && tokenVisible(s.id, model.scene));
+      }
+
+      function visibleIds() {
+        const ids = [];
+        ALL_PLAYERS.forEach((p) => { if (model.placed[p.id]) ids.push(p.id); });
+        const dyn = Object.keys(model.placed).filter((id) => {
+          const tk = tokenFor(id);
+          return tk && (tk.kind === 'cone' || tk.kind === 'opp') && tokenVisible(id, model.scene);
+        }).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+        dyn.forEach((id) => ids.push(id));
+        if (model.placed.ball) ids.push('ball');
+        return ids;
+      }
+
+      function buildTimeline() {
+        const stepsUsed = [];
+        for (const s of visibleStrokes()) if (stepsUsed.indexOf(s.step) === -1) stepsUsed.push(s.step);
+        stepsUsed.sort((a, b) => a - b);
+        const segs = [];
+        let t = 0;
+        stepsUsed.forEach((k, i) => {
+          let dur = STEP_MIN_MS;
+          let hasBall = false, hasDrib = false;
+          for (const s of strokesAtStep(k)) {
+            dur = Math.max(dur, clamp(s.total * STEP_SPEED_MS, STEP_MIN_MS, STEP_MAX_MS));
+            if (s.id === 'ball') hasBall = true;
+            if (s.dribble) hasDrib = true;
+          }
+          if (hasBall && hasDrib) dur = Math.min(Math.round(STEP_MAX_MS * 1.6), Math.round(dur * 1.6));
+          segs.push({ step: k, start: t, dur: dur, end: t + dur });
+          t += dur;
+          if (i < stepsUsed.length - 1) t += STEP_GAP_MS;
+        });
+        return { segs: segs, cycle: t + END_PAUSE_MS };
+      }
+
+      // ---------- 그리기 ----------
+      function paintPitch(g) {
+        const bands = 8;
+        for (let i = 0; i < bands; i++) {
+          g.fillStyle = i % 2 === 0 ? '#1E7C44' : '#196B3A';
+          g.fillRect(0, (H * i) / bands, W, H / bands + 0.5);
+        }
+        const grad = g.createRadialGradient(W / 2, H / 2, W * 0.1, W / 2, H / 2, H * 0.72);
+        grad.addColorStop(0, 'rgba(255,255,255,0.06)');
+        grad.addColorStop(1, 'rgba(0,0,0,0.10)');
+        g.fillStyle = grad;
+        g.fillRect(0, 0, W, H);
+
+        g.save();
+        g.strokeStyle = 'rgba(255,255,255,0.92)';
+        g.fillStyle = 'rgba(255,255,255,0.92)';
+        g.lineWidth = Math.max(1, 2 * K);
+        g.lineJoin = 'miter';
+
+        const m = Math.max(3, W * 0.022);
+        const L = m, T = m, R = W - m, B = H - m;
+        const PW = R - L, PH = B - T;
+        const cx = W / 2, cy = H / 2;
+
+        g.strokeRect(L, T, PW, PH);
+        g.beginPath(); g.moveTo(L, cy); g.lineTo(R, cy); g.stroke();
+        g.beginPath(); g.arc(cx, cy, PW * 0.15, 0, Math.PI * 2); g.stroke();
+        g.beginPath(); g.arc(cx, cy, Math.max(1.2, 2.4 * K), 0, Math.PI * 2); g.fill();
+
+        const boxW = PW * 0.56, boxH = PH * 0.155;
+        const gaW = PW * 0.28, gaH = PH * 0.062;
+        const goalW = PW * 0.20, goalD = Math.max(1.5, m * 0.65);
+
+        g.strokeRect(cx - boxW / 2, T, boxW, boxH);
+        g.strokeRect(cx - boxW / 2, B - boxH, boxW, boxH);
+        g.strokeRect(cx - gaW / 2, T, gaW, gaH);
+        g.strokeRect(cx - gaW / 2, B - gaH, gaW, gaH);
+        g.strokeRect(cx - goalW / 2, T - goalD, goalW, goalD);
+        g.strokeRect(cx - goalW / 2, B, goalW, goalD);
+
+        const spotT = T + boxH * 0.68, spotB = B - boxH * 0.68;
+        g.beginPath(); g.arc(cx, spotT, Math.max(1.1, 2.2 * K), 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(cx, spotB, Math.max(1.1, 2.2 * K), 0, Math.PI * 2); g.fill();
+        const arcR = PW * 0.11;
+        g.save();
+        g.beginPath(); g.rect(L, T + boxH, PW, B - (T + boxH)); g.clip();
+        g.beginPath(); g.arc(cx, spotT, arcR, 0, Math.PI * 2); g.stroke();
+        g.restore();
+        g.save();
+        g.beginPath(); g.rect(L, T, PW, (B - boxH) - T); g.clip();
+        g.beginPath(); g.arc(cx, spotB, arcR, 0, Math.PI * 2); g.stroke();
+        g.restore();
+
+        const cr = PW * 0.032;
+        g.beginPath(); g.arc(L, T, cr, 0, Math.PI / 2); g.stroke();
+        g.beginPath(); g.arc(R, T, cr, Math.PI / 2, Math.PI); g.stroke();
+        g.beginPath(); g.arc(L, B, cr, -Math.PI / 2, 0); g.stroke();
+        g.beginPath(); g.arc(R, B, cr, Math.PI, Math.PI * 1.5); g.stroke();
+        g.restore();
+      }
+
+      function tracePath(g, ptsNorm) {
+        g.beginPath();
+        for (let i = 0; i < ptsNorm.length; i++) {
+          const x = toPxX(ptsNorm[i][0]), y = toPxY(ptsNorm[i][1]);
+          if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+        }
+      }
+
+      function drawLine(g, ptsNorm, style, alpha, widthOverride) {
+        if (!ptsNorm || ptsNorm.length < 2) return;
+        const width = (widthOverride || style.width) * K;
+        g.save();
+        g.globalAlpha = alpha;
+        g.lineJoin = 'round';
+        g.lineCap = 'round';
+        tracePath(g, ptsNorm);
+        g.strokeStyle = HALO_COLOR;
+        g.lineWidth = width + 2.4 * K;
+        g.setLineDash((style.dash || []).map((d) => d * K));
+        g.stroke();
+        tracePath(g, ptsNorm);
+        g.strokeStyle = style.color;
+        g.lineWidth = width;
+        g.setLineDash((style.dash || []).map((d) => d * K));
+        g.stroke();
+        g.restore();
+      }
+
+      function drawArrowHead(g, s, style, alpha) {
+        const endN = s.dense[s.dense.length - 1];
+        const backT = s.total > 14 ? (s.total - 14) / s.total : 0;
+        const backN = pointAt(s, backT);
+        const ex = toPxX(endN[0]), ey = toPxY(endN[1]);
+        const bx = toPxX(backN[0]), by = toPxY(backN[1]);
+        let ang = Math.atan2(ey - by, ex - bx);
+        if (!isFinite(ang)) ang = 0;
+        const size = (style === PATH_STYLES.ball ? 10.5 : 12) * K;
+        g.save();
+        g.translate(ex - Math.cos(ang) * size * 0.45, ey - Math.sin(ang) * size * 0.45);
+        g.rotate(ang);
+        g.globalAlpha = alpha;
+        g.beginPath();
+        g.moveTo(size * 0.62, 0);
+        g.lineTo(-size * 0.5, size * 0.56);
+        g.lineTo(-size * 0.2, 0);
+        g.lineTo(-size * 0.5, -size * 0.56);
+        g.closePath();
+        g.lineJoin = 'round';
+        g.strokeStyle = HALO_COLOR;
+        g.lineWidth = 2.4 * K;
+        g.stroke();
+        g.fillStyle = style.color;
+        g.fill();
+        g.restore();
+      }
+
+      function drawTokenAt(g, id, nx, ny) {
+        const t = tokenFor(id);
+        if (!t) return;
+        const x = toPxX(nx), y = toPxY(ny);
+        const r = TOKEN_R * K;
+        g.save();
+        if (t.kind === 'cone') {
+          g.shadowColor = 'rgba(0, 0, 0, 0.35)';
+          g.shadowBlur = 5 * K;
+          g.shadowOffsetY = 2 * K;
+          g.beginPath();
+          g.ellipse(x, y + 10.5 * K, 12.5 * K, 3.4 * K, 0, 0, Math.PI * 2);
+          g.fillStyle = '#FF8A00';
+          g.fill();
+          g.shadowColor = 'transparent';
+          g.shadowBlur = 0;
+          g.shadowOffsetY = 0;
+          g.beginPath();
+          g.moveTo(x, y - 13 * K);
+          g.lineTo(x + 9.5 * K, y + 10 * K);
+          g.lineTo(x - 9.5 * K, y + 10 * K);
+          g.closePath();
+          g.fillStyle = '#FF9F1C';
+          g.fill();
+          g.lineWidth = Math.max(1, 2 * K);
+          g.lineJoin = 'round';
+          g.strokeStyle = '#FFFFFF';
+          g.stroke();
+          g.beginPath();
+          g.moveTo(x - 5.4 * K, y - 1.5 * K);
+          g.lineTo(x + 5.4 * K, y - 1.5 * K);
+          g.lineWidth = Math.max(1, 2.4 * K);
+          g.lineCap = 'round';
+          g.strokeStyle = '#FFFFFF';
+          g.stroke();
+          g.restore();
+          return;
+        }
+        g.shadowColor = 'rgba(0, 0, 0, 0.35)';
+        g.shadowBlur = 5 * K;
+        g.shadowOffsetY = 2 * K;
+        g.beginPath();
+        g.arc(x, y, r, 0, Math.PI * 2);
+        if (t.kind === 'star') g.fillStyle = '#F59E0B';
+        else if (t.kind === 'gk') g.fillStyle = '#EA580C';
+        else if (t.kind === 'opp') g.fillStyle = '#DC2626';
+        else if (t.kind === 'ball') g.fillStyle = '#FFFFFF';
+        else g.fillStyle = '#2563EB';
+        g.fill();
+        g.shadowColor = 'transparent';
+        g.shadowBlur = 0;
+        g.shadowOffsetY = 0;
+        g.lineWidth = Math.max(1, (t.kind === 'ball' ? 1.8 : 2) * K);
+        g.strokeStyle = t.kind === 'ball' ? '#14211A' : '#FFFFFF';
+        g.stroke();
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        if (t.kind === 'star') {
+          g.fillStyle = '#3B2A00';
+          g.font = '800 ' + Math.round(18 * K * 10) / 10 + 'px "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+          g.fillText('★', x, y + 1 * K);
+        } else if (t.kind === 'gk' || t.kind === 'opp') {
+          g.fillStyle = '#FFFFFF';
+          g.font = '800 ' + Math.round(11.5 * K * 10) / 10 + 'px "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+          g.fillText(t.glyph, x, y + 0.5 * K);
+        } else if (t.kind === 'ball') {
+          g.font = Math.round(19 * K * 10) / 10 + 'px "Apple Color Emoji", "Noto Color Emoji", "Segoe UI Emoji", sans-serif';
+          g.fillText('⚽', x, y + 1 * K);
+        } else {
+          g.fillStyle = '#FFFFFF';
+          g.font = '800 ' + Math.round(15 * K * 10) / 10 + 'px "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+          g.fillText(t.glyph, x, y + 1 * K);
+        }
+        g.restore();
+      }
+
+      function drawFrame(e) {
+        if (!W || !H) return;
+        ctx.clearRect(0, 0, W, H);
+        ctx.drawImage(pitchLayer, 0, 0, W, H);
+
+        const ids = visibleIds();
+        const vis = visibleStrokes();
+        const tl = playTimeline;
+        let showBall = !!model.placed.ball;
+
+        // 1) 모든 동선을 흐리게
+        for (const s of vis) {
+          const style = PATH_STYLES[tokenFor(s.id).kind];
+          const line = (s.dribble && s.wavy) ? s.wavy : s.dense;
+          drawLine(ctx, line, style, 0.2, Math.max(1.6, style.width - 1.2));
+          drawArrowHead(ctx, s, style, 0.28);
+        }
+
+        const pos = {};
+        ids.forEach((id) => { pos[id] = { x: model.placed[id].x, y: model.placed[id].y }; });
+        if (tl && e > 0) {
+          for (const seg of tl.segs) {
+            if (e >= seg.end) {
+              const done = strokesAtStep(seg.step);
+              for (const s of done) {
+                const style = PATH_STYLES[tokenFor(s.id).kind];
+                const line = (s.dribble && s.wavy) ? s.wavy : s.dense;
+                drawLine(ctx, line, style, 1, 0);
+                drawArrowHead(ctx, s, style, 1);
+                const end = s.dense[s.dense.length - 1];
+                pos[s.id] = { x: end[0], y: end[1] };
+                if (s.id === 'ball') showBall = true;
+              }
+              for (const s of done) {
+                if (!s.dribble) continue;
+                const bp = dribbleBallPoint(s, 1, 0);
+                pos.ball = { x: bp.x, y: bp.y };
+                showBall = true;
+              }
+            } else if (e >= seg.start) {
+              const p = clamp((e - seg.start) / seg.dur, 0, 1);
+              const stepStrokes = strokesAtStep(seg.step);
+              const hasBallStroke = stepStrokes.some((s) => s.id === 'ball');
+              const hasDribble = stepStrokes.some((s) => s.dribble);
+              const sequential = hasBallStroke && hasDribble;
+              const pBallPass = sequential ? clamp(p / PASS_BEFORE_DRIBBLE, 0, 1) : p;
+              const pDrib = sequential ? clamp((p - PASS_BEFORE_DRIBBLE) / (1 - PASS_BEFORE_DRIBBLE), 0, 1) : p;
+              const prevBall = pos.ball ? { x: pos.ball.x, y: pos.ball.y } : null;
+              for (const s of stepStrokes) {
+                if (s.id !== 'ball') continue;
+                const style = PATH_STYLES[tokenFor(s.id).kind];
+                if (pBallPass > 0) {
+                  const part = traceUpTo(s, pBallPass);
+                  if (part.length >= 2) drawLine(ctx, part, style, 1, 0);
+                }
+                const pt = pointAt(s, pBallPass);
+                pos[s.id] = { x: pt[0], y: pt[1] };
+                showBall = true;
+              }
+              const ballArrived = pos.ball ? { x: pos.ball.x, y: pos.ball.y } : prevBall;
+              for (const s of stepStrokes) {
+                if (s.id === 'ball') continue;
+                const style = PATH_STYLES[tokenFor(s.id).kind];
+                if (s.dribble) {
+                  if (pDrib > 0) {
+                    const part = wavyUpTo(s, pDrib);
+                    if (part.length >= 2) drawLine(ctx, part, style, 1, 0);
+                  }
+                  const pt = pointAt(s, pDrib);
+                  pos[s.id] = { x: pt[0], y: pt[1] };
+                  const bob = Math.sin(e * 0.018) * DRIBBLE_BOBBLE_PX * Math.sin(Math.PI * pDrib);
+                  const raw = dribbleBallPoint(s, pDrib, bob);
+                  let bx = raw.x, by = raw.y;
+                  if (ballArrived) {
+                    const raw0 = dribbleBallPoint(s, 0, 0);
+                    const dx = ballArrived.x - raw0.x, dy = ballArrived.y - raw0.y;
+                    if (Math.abs(dx) > 0.005 || Math.abs(dy) > 0.005) {
+                      const kk = clamp(pDrib / DRIBBLE_BLEND, 0, 1);
+                      const keep = 1 - kk * kk * (3 - 2 * kk);
+                      bx += dx * keep;
+                      by += dy * keep;
+                    }
+                  }
+                  pos.ball = { x: bx, y: by };
+                  showBall = true;
+                } else {
+                  if (p > 0) {
+                    const part = traceUpTo(s, p);
+                    if (part.length >= 2) drawLine(ctx, part, style, 1, 0);
+                  }
+                  const pt = pointAt(s, p);
+                  pos[s.id] = { x: pt[0], y: pt[1] };
+                }
+              }
+              break;
+            } else {
+              break;
+            }
+          }
+        }
+
+        for (const id of ids) {
+          if (id === 'ball' && !showBall) continue;
+          const pt = pos[id];
+          if (!pt) continue;
+          drawTokenAt(ctx, id, pt.x, pt.y);
+        }
+        if (showBall && ids.indexOf('ball') === -1 && pos.ball) drawTokenAt(ctx, 'ball', pos.ball.x, pos.ball.y);
+      }
+
+      function resize() {
+        const rect = canvas.getBoundingClientRect();
+        const w = Math.round(rect.width);
+        const h = Math.round(rect.height);
+        if (!w || !h) return false;
+        const dpr = Math.min(window.devicePixelRatio || 1, 3);
+        if (w === W && h === H && dpr === DPR) return true;
+        W = w; H = h; DPR = dpr;
+        K = Math.max(0.34, Math.min(1, W / REF_W));
+        canvas.width = Math.round(W * DPR);
+        canvas.height = Math.round(H * DPR);
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+        pitchLayer.width = canvas.width;
+        pitchLayer.height = canvas.height;
+        pitchCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
+        paintPitch(pitchCtx);
+        prepare();
+        return true;
+      }
+
+      function notify() {
+        if (typeof opts.onState === 'function') opts.onState(playing);
+      }
+
+      function tick(now) {
+        if (!playing || destroyed) return;
+        if (!W || !H) resize();
+        if (W && H && playTimeline) drawFrame((now - playStart) % playTimeline.cycle);
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function play() {
+        if (destroyed) return;
+        if (!W || !H) { if (!resize()) return; }
+        if (!playTimeline || !playTimeline.segs.length) return;
+        playing = true;
+        playStart = performance.now();
+        cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(tick);
+        notify();
+      }
+
+      function stop() {
+        if (!playing) return;
+        playing = false;
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+        if (W && H) drawFrame(0);
+        notify();
+      }
+
+      function toggle() {
+        if (playing) stop(); else play();
+      }
+
+      function destroy() {
+        stop();
+        destroyed = true;
+        cancelAnimationFrame(rafId);
+        if (ro && ro.disconnect) ro.disconnect();
+      }
+
+      let ro = null;
+      if (window.ResizeObserver) {
+        ro = new ResizeObserver(() => {
+          const had = W > 0 && H > 0;
+          const ok = resize();
+          if (ok && !playing) drawFrame(0);
+          if (!had && ok && !playing) drawFrame(0);
+        });
+        ro.observe(canvas);
+      }
+      if (resize() && !playing) drawFrame(0);
+
+      return {
+        toggle: toggle,
+        play: play,
+        stop: stop,
+        destroy: destroy,
+        hasPlayback: function () { return !!(playTimeline && playTimeline.segs.length); },
+        isPlaying: function () { return playing; }
+      };
+    }
+
+    return { createPlayer: createPlayer, summarize: summarize, parse: parse };
+  })();
+
+
+  // =====================================================================
+  //  움직임 편집기 (전체 화면 오버레이 · move-demo.html 74a7be1 기능 그대로)
+  // =====================================================================
+  (function () {
+    (function () {
+      'use strict';
+
+      // ---------- 엘리먼트 ----------
+      const canvas = document.getElementById('mvPitchCanvas');
+      const ctx = canvas.getContext('2d');
+      const pitchLayer = document.createElement('canvas');
+      const pitchCtx = pitchLayer.getContext('2d');
+      const trayRow = document.getElementById('mvTrayRow');
+      const traySub = document.getElementById('mvTraySub');
+      const hintEl = document.getElementById('mvPitchHint');
+      const hintTextEl = document.getElementById('mvPitchHintText');
+      const hintDelBtn = document.getElementById('mvHintDelBtn');
+      const undoBtn = document.getElementById('mvUndoBtn');
+      const clearBtn = document.getElementById('mvClearBtn');
+      const playBtn = document.getElementById('mvPlayBtn');
+      const sampleBtn = document.getElementById('mvSampleBtn');
+      const sizeInfoEl = document.getElementById('mvSizeInfo');
+      const dragGhost = document.getElementById('mvDragGhost');
+      const toastEl = document.getElementById('mvToast');
+      const stepPills = document.getElementById('mvStepPills');
+      const modeRow = document.getElementById('mvModeRow');
+      const sceneRow = document.getElementById('mvSceneRow');
+      const pitchStage = document.getElementById('mvPitchStage');
+      const pitchWrap = document.getElementById('mvPitchWrap');
+
+      // ---------- 선수 8명 (★ 시원 · GK · 2~7) + 공 ----------
+      const ALL_PLAYERS = [
+        { id: 'p1', kind: 'star', glyph: '★', name: '⭐ 시원' },
+        { id: 'gk', kind: 'gk', glyph: 'GK', name: '🧤 골키퍼' },
+        { id: 'p2', kind: 'num', glyph: '2', name: '2번' },
+        { id: 'p3', kind: 'num', glyph: '3', name: '3번' },
+        { id: 'p4', kind: 'num', glyph: '4', name: '4번' },
+        { id: 'p5', kind: 'num', glyph: '5', name: '5번' },
+        { id: 'p6', kind: 'num', glyph: '6', name: '6번' },
+        { id: 'p7', kind: 'num', glyph: '7', name: '7번' }
+      ];
+      const BALL_TOKEN = { id: 'ball', kind: 'ball', glyph: '⚽', name: '⚽ 공' };
+      const MAX_PLAYERS = ALL_PLAYERS.length;   // 8명 (★, GK, 2~7)
+      const DEFAULT_PLAYERS = MAX_PLAYERS;      // 처음부터 8명 전부 트레이에 표시 → 전부 바로 끌어다 놓기
+      const DEFAULT_STEP_COUNT = 4;             // 1 2 3 4 +＋
+      const MAX_STEPS = 8;
+
+      const TOKEN_BY_ID = {};
+      const ROSTER_INDEX = {};
+      ALL_PLAYERS.forEach((t, i) => { TOKEN_BY_ID[t.id] = t; ROSTER_INDEX[t.id] = i; });
+      TOKEN_BY_ID.ball = BALL_TOKEN;
+      ROSTER_INDEX.ball = 100;
+
+      // ---------- 훈련(콘) · 경기(상대 선수) — 여러 개 놓을 수 있는 동적 토큰 ----------
+      const CONE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6 19.4 20H4.6Z" fill="#FF8A00" stroke="#FFFFFF" stroke-width="1.6" stroke-linejoin="round"/><path d="M8.6 13.2h6.8" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round"/><path d="M3 20.4h18" stroke="#7A3D00" stroke-width="2.2" stroke-linecap="round"/></svg>';
+      const coneTokens = [];   // 콘 인스턴스 (훈련 모드 · 동선 없음)
+      const oppTokens = [];    // 상대 선수 인스턴스 (경기 모드)
+      let coneSeq = 0, oppSeq = 0;
+
+      // ---------- 재생 시간 ----------
+      const STEP_SPEED_MS = 26;   // 동선 길이 1단위당 재생 ms
+      const STEP_MIN_MS = 650;    // 단계 최소 재생 시간
+      const STEP_MAX_MS = 1500;   // 단계 최대 재생 시간
+      const STEP_GAP_MS = 220;    // 단계 사이 짧은 간격
+      const END_PAUSE_MS = 850;   // 끝에서 잠깐 멈춘 뒤 반복
+
+      const Y_SCALE = 6 / 5;      // 캔버스 aspect-ratio 5/6 → 세로/가로 = 6/5
+      const TOKEN_R = 15;         // 토큰 원 반지름(px)
+      const HIT_R = TOKEN_R + 7;  // 손가락으로 잡기 편한 판정 반경
+      const DELETE_BADGE_HIT_R = 26; // 순서 배지 × 삭제 핸들 터치 판정 반경 (토큰 히트가 항상 우선)
+      const MAX_POINTS = 28;      // 동선 하나당 최대 점 수 (JSON을 작게 유지)
+      const SIMPLIFY_EPS = 0.9;   // 0~100 좌표 기준 단순화 허용 오차
+      const MIN_STROKE_LEN = 2.5; // 너무 짧은 획 무시
+      const HALO_COLOR = 'rgba(7, 36, 19, 0.55)';
+
+      const PATH_STYLES = {
+        star: { color: '#FACC15', width: 3.8, dash: null },
+        gk: { color: '#FF922B', width: 3.5, dash: null },
+        num: { color: '#8CC1FF', width: 3.5, dash: null },
+        opp: { color: '#FF6B6B', width: 3.5, dash: null },
+        cone: { color: '#FFB020', width: 3.5, dash: null },
+        ball: { color: '#FFFFFF', width: 3.0, dash: [8, 6] }
+      };
+
+      // ---------- ⚡ 드리블 ----------
+      const DRIBBLE_LEAD_PX = 17;       // 공이 선수 발앞에 떠 있는 거리(px)
+      const DRIBBLE_BOBBLE_PX = 2.4;    // 재생 중 공이 살짝 톡톡 흔들리는 폭(px)
+      const DRIBBLE_WAVE_LEN_PX = 15;   // 물결선 한 파장 길이(px)
+      const DRIBBLE_WAVE_AMP_PX = 3.4;  // 물결선 좌우 진폭(px)
+      const DRIBBLE_WAVE_SEGS = 12;     // 파장당 샘플 수
+      const DRIBBLE_NEAR_PX = 60;       // 공이 선수 곁에 있거나, 같은 단계의 ⚽ 패스 동선이 이 거리 안으로 지나가면 드리블 가능
+      const DRIBBLE_BLEND = 0.14;       // 드리블 시작 14% 동안 이전 단계 공 위치 → 발앞으로 부드럽게 이동
+      const PASS_BEFORE_DRIBBLE = 0.4;  // 같은 단계에 ⚽ 패스 + 드리블이 함께 있으면 앞 40%는 패스 도착, 뒤 60%는 드리블
+
+      // ---------- 상태 ----------
+      let W = 0, H = 0, DPR = 1;
+      let playerCount = DEFAULT_PLAYERS; // 트레이에 보이는 선수 수 (기본 8명 전부)
+      let placed = {};       // id -> { x, y }  (운동장 위 0~100 좌표, 시작 위치)
+      let strokes = [];      // [{ id, step, pts, dense, cum, total }] — 단계별 동선
+      let activeStep = 1;    // 지금 그리는 중인 순서 번호
+      let stepCount = DEFAULT_STEP_COUNT; // 표시 중인 순서 버튼 수
+      let mode = 'place';    // 'place' | 'draw'
+      let scene = 'train';   // 'train' | 'match' (훈련: 콘 / 경기: 상대 선수) — 편집기 기본은 훈련
+      let armedNew = null;   // 'cone' | 'opp' — 새 콘·상대를 놓을 자리 대기
+      let drawTool = 'move'; // 'move' | 'dribble' (그리기 모드에서의 도구 — 🏃 이동 / ⚡ 드리블)
+      let dribbleNote = '';  // ⚡ 드리블이 막혔을 때 힌트 바에 잠깐 보여주는 안내 문구
+      let dribbleNoteTimer = 0;
+      let selectedId = null; // 운동장 위에서 선택된 토큰
+      let armedId = null;    // 트레이에서 탭해 놓기를 기다리는 토큰
+      let active = null;     // 동선 그리는 중인 획
+      let canvasDrag = null; // 운동장 위 토큰을 옮기는 중
+      let dragShift = null;  // 옮기는 중인 토큰의 이동량(동선도 같이 이동)
+      let trayDrag = null;   // 트레이에서 끌어오는 중
+      let undoStack = [];
+      let playing = false;
+      let rafId = 0;
+      let playStart = 0;
+      let playTimeline = null;
+      let playHighlightStep = null;
+      let toastTimer = 0;
+      let editorDoneCb = null;
+
+      const trayEls = {};
+
+      const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+      const round1 = (v) => Math.round(v * 10) / 10;
+      const round2 = (v) => Math.round(v * 100) / 100;
+      const toPxX = (x) => (x / 100) * W;
+      const toPxY = (y) => (y / 100) * H;
+
+      function toast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+      }
+
+      function pushUndo(snap) {
+        undoStack.push(snap);
+        if (undoStack.length > 60) undoStack.shift();
+      }
+
+      function faceClass(t) {
+        if (t.kind === 'star') return 'face-star';
+        if (t.kind === 'gk') return 'face-gk';
+        if (t.kind === 'ball') return 'face-ball';
+        if (t.kind === 'opp') return 'face-opp';
+        if (t.kind === 'cone') return 'face-cone';
+        return 'face-num';
+      }
+
+      function visibleTokens() {
+        return ALL_PLAYERS.slice(0, playerCount).concat([BALL_TOKEN]);
+      }
+
+      // 지금 장면(훈련/경기)에서 운동장에 보이는 추가 토큰 — 훈련: 콘 / 경기: 상대 선수
+      function sceneExtraTokens() {
+        return scene === 'train' ? coneTokens : oppTokens;
+      }
+
+      function tokenVisible(id) {
+        const t = TOKEN_BY_ID[id];
+        if (!t) return false;
+        if (t.kind === 'cone') return scene === 'train';
+        if (t.kind === 'opp') return scene === 'match';
+        return true;
+      }
+
+      // 지금 장면에 보이는 모든 토큰 (히트 테스트용)
+      function pitchTokenList() {
+        return ALL_PLAYERS.concat(sceneExtraTokens(), [BALL_TOKEN]);
+      }
+
+      function placedIds() {
+        return ALL_PLAYERS.concat(sceneExtraTokens(), [BALL_TOKEN]).filter((t) => placed[t.id]).map((t) => t.id);
+      }
+
+      function allKnownTokens() {
+        return ALL_PLAYERS.concat(coneTokens, oppTokens, [BALL_TOKEN]);
+      }
+
+      // 새 콘/상대 토큰 등록 (스냅샷 복원 때 없으면 다시 등록)
+      function registerDynamicToken(kind, id, n) {
+        if (TOKEN_BY_ID[id]) return TOKEN_BY_ID[id];
+        const t = kind === 'cone'
+          ? { id: id, kind: 'cone', glyph: '▲', name: '콘 ' + n }
+          : { id: id, kind: 'opp', glyph: '상', name: '상대 ' + n };
+        TOKEN_BY_ID[id] = t;
+        ROSTER_INDEX[id] = kind === 'cone' ? 60 + n : 20 + n;
+        (kind === 'cone' ? coneTokens : oppTokens).push(t);
+        return t;
+      }
+
+      function ensureDynToken(id) {
+        if (TOKEN_BY_ID[id]) return TOKEN_BY_ID[id];
+        const m = /^([co])(\d+)$/.exec(id);
+        if (!m) return null;
+        const n = parseInt(m[2], 10);
+        if (m[1] === 'c') { coneSeq = Math.max(coneSeq, n); return registerDynamicToken('cone', id, n); }
+        oppSeq = Math.max(oppSeq, n);
+        return registerDynamicToken('opp', id, n);
+      }
+
+      function createToken(kind) {
+        if (kind === 'cone') {
+          coneSeq += 1;
+          return registerDynamicToken('cone', 'c' + coneSeq, coneSeq);
+        }
+        oppSeq += 1;
+        return registerDynamicToken('opp', 'o' + oppSeq, oppSeq);
+      }
+
+      // 지금 장면에 보이는 동선만 (훈련 모드에선 상대 선수 동선, 경기 모드에선 콘 숨김)
+      function sceneStrokes() {
+        return strokes.filter((s) => tokenVisible(s.id));
+      }
+
+      // ---------- 운동장 그리기 ----------
+      function paintPitch(g) {
+        const bands = 8;
+        for (let i = 0; i < bands; i++) {
+          g.fillStyle = i % 2 === 0 ? '#1E7C44' : '#196B3A';
+          g.fillRect(0, (H * i) / bands, W, H / bands + 0.5);
+        }
+        const grad = g.createRadialGradient(W / 2, H / 2, W * 0.1, W / 2, H / 2, H * 0.72);
+        grad.addColorStop(0, 'rgba(255,255,255,0.06)');
+        grad.addColorStop(1, 'rgba(0,0,0,0.10)');
+        g.fillStyle = grad;
+        g.fillRect(0, 0, W, H);
+
+        g.save();
+        g.strokeStyle = 'rgba(255,255,255,0.92)';
+        g.fillStyle = 'rgba(255,255,255,0.92)';
+        g.lineWidth = 2;
+        g.lineJoin = 'miter';
+
+        const m = Math.max(5, W * 0.022);
+        const L = m, T = m, R = W - m, B = H - m;
+        const PW = R - L, PH = B - T;
+        const cx = W / 2, cy = H / 2;
+
+        // 터치라인 · 골라인
+        g.strokeRect(L, T, PW, PH);
+        // 하프라인
+        g.beginPath(); g.moveTo(L, cy); g.lineTo(R, cy); g.stroke();
+        // 센터서클 · 센터스팟
+        g.beginPath(); g.arc(cx, cy, PW * 0.15, 0, Math.PI * 2); g.stroke();
+        g.beginPath(); g.arc(cx, cy, 2.4, 0, Math.PI * 2); g.fill();
+
+        const boxW = PW * 0.56, boxH = PH * 0.155;
+        const gaW = PW * 0.28, gaH = PH * 0.062;
+        const goalW = PW * 0.20, goalD = Math.max(3, m * 0.65);
+
+        // 페널티박스 (위 · 아래)
+        g.strokeRect(cx - boxW / 2, T, boxW, boxH);
+        g.strokeRect(cx - boxW / 2, B - boxH, boxW, boxH);
+        // 골 에어리어
+        g.strokeRect(cx - gaW / 2, T, gaW, gaH);
+        g.strokeRect(cx - gaW / 2, B - gaH, gaW, gaH);
+        // 골대
+        g.strokeRect(cx - goalW / 2, T - goalD, goalW, goalD);
+        g.strokeRect(cx - goalW / 2, B, goalW, goalD);
+
+        // 페널티 스팟 + 아크 (박스 바깥쪽만)
+        const spotT = T + boxH * 0.68, spotB = B - boxH * 0.68;
+        g.beginPath(); g.arc(cx, spotT, 2.2, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(cx, spotB, 2.2, 0, Math.PI * 2); g.fill();
+        const arcR = PW * 0.11;
+        g.save();
+        g.beginPath(); g.rect(L, T + boxH, PW, B - (T + boxH)); g.clip();
+        g.beginPath(); g.arc(cx, spotT, arcR, 0, Math.PI * 2); g.stroke();
+        g.restore();
+        g.save();
+        g.beginPath(); g.rect(L, T, PW, (B - boxH) - T); g.clip();
+        g.beginPath(); g.arc(cx, spotB, arcR, 0, Math.PI * 2); g.stroke();
+        g.restore();
+
+        // 코너 아크
+        const cr = PW * 0.032;
+        g.beginPath(); g.arc(L, T, cr, 0, Math.PI / 2); g.stroke();
+        g.beginPath(); g.arc(R, T, cr, Math.PI / 2, Math.PI); g.stroke();
+        g.beginPath(); g.arc(L, B, cr, -Math.PI / 2, 0); g.stroke();
+        g.beginPath(); g.arc(R, B, cr, Math.PI, Math.PI * 1.5); g.stroke();
+        g.restore();
+      }
+
+      function resizeCanvas() {
+        const rect = canvas.getBoundingClientRect();
+        const w = Math.round(rect.width);
+        const h = Math.round(rect.height);
+        if (!w || !h) return;
+        W = w; H = h;
+        DPR = Math.min(window.devicePixelRatio || 1, 3);
+        canvas.width = Math.round(w * DPR);
+        canvas.height = Math.round(h * DPR);
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+        pitchLayer.width = canvas.width;
+        pitchLayer.height = canvas.height;
+        pitchCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
+        paintPitch(pitchCtx);
+
+        // 캔버스 폭이 바뀌면 px 기반 물결선을 다시 계산
+        for (const s of strokes) if (s.dribble) buildWavy(s);
+
+        if (playing && playTimeline) drawPlayback((performance.now() - playStart) % playTimeline.cycle);
+        else drawEdit();
+      }
+
+      // 남는 세로 공간(스테이지) 안에서 5:6 비율을 지키는 가장 큰 캔버스 크기로 맞춘다
+      function layoutPitch() {
+        if (!pitchStage || !pitchWrap) return;
+        const sr = pitchStage.getBoundingClientRect();
+        const availW = sr.width, availH = sr.height;
+        if (availW < 40 || availH < 48) return;
+        let w = availW;
+        let h = w * Y_SCALE;
+        if (h > availH) { h = availH; w = h / Y_SCALE; }
+        w = Math.floor(w);
+        h = Math.floor(w * Y_SCALE);
+        if (h > availH) { h = Math.floor(availH); w = Math.floor(h / Y_SCALE); }
+        if (w < 60) w = 60;
+        if (h < 72) h = 72;
+        pitchWrap.style.width = w + 'px';
+        pitchWrap.style.height = h + 'px';
+        resizeCanvas();
+      }
+
+      // ---------- 동선 데이터 (0~100 좌표) ----------
+      function densify(pts) {
+        if (pts.length < 3) return pts.map((p) => [p[0], p[1]]);
+        const out = [];
+        const n = pts.length;
+        const SAMPLES = 10;
+        for (let i = 0; i < n - 1; i++) {
+          const p0 = pts[Math.max(0, i - 1)];
+          const p1 = pts[i];
+          const p2 = pts[i + 1];
+          const p3 = pts[Math.min(n - 1, i + 2)];
+          for (let k = 0; k < SAMPLES; k++) {
+            const t = k / SAMPLES, t2 = t * t, t3 = t2 * t;
+            out.push([
+              0.5 * (2 * p1[0] + (-p0[0] + p2[0]) * t + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3),
+              0.5 * (2 * p1[1] + (-p0[1] + p2[1]) * t + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3)
+            ]);
+          }
+        }
+        out.push([pts[n - 1][0], pts[n - 1][1]]);
+        return out;
+      }
+
+      function prepStroke(s) {
+        s.dense = densify(s.pts);
+        s.cum = [0];
+        let total = 0;
+        for (let i = 1; i < s.dense.length; i++) {
+          const a = s.dense[i - 1], b = s.dense[i];
+          total += Math.hypot(b[0] - a[0], (b[1] - a[1]) * Y_SCALE);
+          s.cum.push(total);
+        }
+        s.total = total;
+        if (s.dribble) buildWavy(s);
+        else { s.wavy = null; s.wavySegs = 0; s.waveCount = 0; s.waveLen = 0; }
+        return s;
+      }
+
+      function endOf(s) {
+        const d = s.dense;
+        return d[d.length - 1];
+      }
+
+      function rdp(points, eps) {
+        if (points.length <= 2) return points.slice();
+        const first = points[0], last = points[points.length - 1];
+        const dx = last[0] - first[0], dy = last[1] - first[1];
+        const len2 = dx * dx + dy * dy;
+        let maxD = -1, idx = 0;
+        for (let i = 1; i < points.length - 1; i++) {
+          const p = points[i];
+          let t = len2 ? ((p[0] - first[0]) * dx + (p[1] - first[1]) * dy) / len2 : 0;
+          t = clamp(t, 0, 1);
+          const d = Math.hypot(p[0] - (first[0] + t * dx), p[1] - (first[1] + t * dy));
+          if (d > maxD) { maxD = d; idx = i; }
+        }
+        if (maxD > eps) {
+          const left = rdp(points.slice(0, idx + 1), eps);
+          const right = rdp(points.slice(idx), eps);
+          return left.slice(0, -1).concat(right);
+        }
+        return [first, last];
+      }
+
+      function resample(points, maxN) {
+        if (points.length <= maxN) return points;
+        const cum = [0];
+        let total = 0;
+        for (let i = 1; i < points.length; i++) {
+          total += Math.hypot(points[i][0] - points[i - 1][0], (points[i][1] - points[i - 1][1]) * Y_SCALE);
+          cum.push(total);
+        }
+        if (total <= 0) return [points[0], points[points.length - 1]];
+        const out = [points[0]];
+        const step = total / (maxN - 1);
+        let j = 1;
+        for (let k = 1; k < maxN - 1; k++) {
+          const target = step * k;
+          while (j < cum.length - 1 && cum[j] < target) j++;
+          const a = points[j - 1], b = points[j];
+          const seg = cum[j] - cum[j - 1];
+          const f = seg > 0 ? (target - cum[j - 1]) / seg : 0;
+          out.push([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]);
+        }
+        out.push(points[points.length - 1]);
+        return out;
+      }
+
+      // 손가락 원본 점 → RDP 단순화 → 최대 28점 → 소수 첫째 자리 반올림
+      function simplifyStroke(raw) {
+        const cleaned = [];
+        for (const p of raw) {
+          const last = cleaned[cleaned.length - 1];
+          if (!last || Math.hypot(p[0] - last[0], (p[1] - last[1]) * Y_SCALE) >= 0.7) cleaned.push(p);
+        }
+        if (cleaned.length < 2) return [];
+        let out = rdp(cleaned, SIMPLIFY_EPS);
+        out = resample(out, MAX_POINTS);
+        return out.map(([x, y]) => [round1(x), round1(y)]);
+      }
+
+      function pointAt(s, t) {
+        const target = clamp(t, 0, 1) * s.total;
+        const cum = s.cum, dense = s.dense;
+        if (target <= 0) return dense[0];
+        if (target >= s.total) return dense[dense.length - 1];
+        let lo = 1, hi = cum.length - 1;
+        while (lo < hi) {
+          const mid = (lo + hi) >> 1;
+          if (cum[mid] < target) lo = mid + 1; else hi = mid;
+        }
+        const i = lo;
+        const seg = cum[i] - cum[i - 1];
+        const f = seg > 0 ? (target - cum[i - 1]) / seg : 0;
+        const a = dense[i - 1], b = dense[i];
+        return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+      }
+
+      function traceUpTo(s, t) {
+        const target = clamp(t, 0, 1) * s.total;
+        const out = [s.dense[0]];
+        for (let i = 1; i < s.dense.length; i++) {
+          if (s.cum[i] <= target) out.push(s.dense[i]);
+          else break;
+        }
+        const end = pointAt(s, t);
+        const last = out[out.length - 1];
+        if (Math.hypot(end[0] - last[0], end[1] - last[1]) > 1e-6) out.push(end);
+        return out;
+      }
+
+      // ---------- ⚡ 드리블 (물결선 · 공 발앞 동행) ----------
+      function pxUnit() { return W > 0 ? W / 100 : 3.45; }   // 1단위 = W/100 px
+
+      // 동선 위 거리 d(단위) 지점의 물결선 좌표 — 양 끝은 진폭 0이라 시작·끝점이 동선과 정확히 일치
+      function wavyPointAt(s, d) {
+        const L = s.total;
+        const unit = pxUnit();
+        const t = L > 0 ? clamp(d / L, 0, 1) : 0;
+        const p = pointAt(s, t);
+        const eps = clamp(6 / Math.max(1, L * unit), 0.002, 0.06);
+        const a = pointAt(s, Math.max(0, t - eps));
+        const b = pointAt(s, Math.min(1, t + eps));
+        let tx = b[0] - a[0], ty = (b[1] - a[1]) * Y_SCALE;
+        const tl = Math.hypot(tx, ty);
+        if (tl > 1e-9) { tx /= tl; ty /= tl; } else { tx = 1; ty = 0; }
+        const nWaves = s.waveCount || 1;
+        const amp = DRIBBLE_WAVE_AMP_PX / unit;
+        const taper = Math.min((s.waveLen || L) * 0.85, L * 0.18);
+        const env = taper > 0 ? Math.min(1, d / taper, (L - d) / taper) : 1;
+        const off = amp * env * Math.sin((2 * Math.PI * nWaves * d) / Math.max(L, 1e-6));
+        const mx = p[0] + (-ty) * off;
+        const my = p[1] * Y_SCALE + tx * off;
+        return [mx, my / Y_SCALE];
+      }
+
+      function buildWavy(s) {
+        const L = s.total;
+        const unit = pxUnit();
+        const target = Math.max(0.01, DRIBBLE_WAVE_LEN_PX / unit);
+        s.waveCount = Math.max(1, Math.round(L / target));
+        s.waveLen = L / s.waveCount;
+        const M = s.waveCount * DRIBBLE_WAVE_SEGS;
+        const out = [];
+        for (let i = 0; i <= M; i++) out.push(wavyPointAt(s, (L * i) / M));
+        s.wavy = out;
+        s.wavySegs = M;
+      }
+
+      // 재생 중 p(0~1) 만큼 그려진 물결선 조각
+      function wavyUpTo(s, p) {
+        if (!s.wavy) return [];
+        const tt = clamp(p, 0, 1);
+        if (tt <= 0) return [];
+        const L = s.total;
+        const target = tt * L;
+        const M = s.wavySegs;
+        const out = [s.wavy[0]];
+        for (let i = 1; i <= M; i++) {
+          const d = (L * i) / M;
+          if (d < target - 1e-9) out.push(s.wavy[i]);
+          else break;
+        }
+        out.push(wavyPointAt(s, target));
+        return out;
+      }
+
+      // 드리블 중 공의 위치: 선수 진행 방향(접선) 17px 앞 + 살짝 톡톡(bobblePx)
+      function dribbleBallPoint(s, t, bobblePx) {
+        const tt = clamp(t, 0, 1);
+        const unit = pxUnit();
+        const p = pointAt(s, tt);
+        const eps = clamp(6 / Math.max(1, s.total * unit), 0.002, 0.06);
+        const a = pointAt(s, Math.max(0, tt - eps));
+        const b = pointAt(s, Math.min(1, tt + eps));
+        let tx = b[0] - a[0], ty = (b[1] - a[1]) * Y_SCALE;
+        const tl = Math.hypot(tx, ty);
+        if (tl > 1e-9) { tx /= tl; ty /= tl; } else { tx = 1; ty = 0; }
+        const lead = DRIBBLE_LEAD_PX / unit;
+        const bob = (bobblePx || 0) / unit;
+        const mx = p[0] + tx * lead + (-ty) * bob;
+        const my = p[1] * Y_SCALE + ty * lead + tx * bob;
+        let nx = mx;
+        let ny = my / Y_SCALE;
+        if (W > 0 && H > 0) {
+          const rx = (TOKEN_R / W) * 100, ry = (TOKEN_R / H) * 100;
+          nx = clamp(nx, rx, 100 - rx);
+          ny = clamp(ny, ry, 100 - ry);
+        }
+        return { x: nx, y: ny };
+      }
+
+      // 획이 끝난 뒤의 '공' 위치 (공 동선이면 끝점, 드리블이면 선수 발앞)
+      function ballEndOf(s) {
+        if (s.id === 'ball') { const e = endOf(s); return { x: e[0], y: e[1] }; }
+        if (s.dribble) { const b = dribbleBallPoint(s, 1, 0); return { x: b.x, y: b.y }; }
+        return null;
+      }
+
+      // ---------- 단계(stroke) 관리 ----------
+      function rosterOrder(id) {
+        const i = ROSTER_INDEX[id];
+        return typeof i === 'number' ? i : 50;
+      }
+
+      function sortStrokes() {
+        strokes.sort((a, b) => (a.step - b.step) || (rosterOrder(a.id) - rosterOrder(b.id)));
+      }
+
+      function findStroke(id, step) {
+        for (const s of strokes) if (s.id === id && s.step === step) return s;
+        return null;
+      }
+
+      function strokesAtStep(step) {
+        return strokes.filter((s) => s.step === step && tokenVisible(s.id));
+      }
+
+      function hasStepStrokes(step) {
+        for (const s of strokes) if (s.step === step && tokenVisible(s.id)) return true;
+        return false;
+      }
+
+      // 같은 단계에 ⚽ 공 이동(패스·슛) 동선이 있는지
+      function stepHasBallStroke(step) {
+        for (const s of strokes) if (s.id === 'ball' && s.step === step && tokenVisible(s.id)) return true;
+        return false;
+      }
+
+      // 같은 단계에 선수 ⚡ 드리블 동선이 있는지 (한 단계에 드리블과 공 이동은 함께 못 쓴다)
+      function stepHasDribble(step) {
+        for (const s of strokes) if (s.dribble && s.step === step && tokenVisible(s.id)) return true;
+        return false;
+      }
+
+      function maxStepUsed() {
+        let m = 0;
+        for (const s of strokes) if (s.step > m) m = s.step;
+        return m;
+      }
+
+      // 해당 단계가 시작되는 순간의 토큰 위치 (앞 단계 동선의 끝점, 없으면 처음 놓은 자리)
+      function startPosFor(id, step) {
+        if (id === 'ball') {
+          // 공은 이전 단계의 공 동선 끝, 또는 드리블 선수의 발앞에서 이어진다
+          // (같은 단계에 ⚽ 공 이동과 ⚡ 드리블은 함께 그릴 수 없다 — 다음 단계는 이전 단계 끝 위치에서 이어진다)
+          let latest = null;
+          for (const s of strokes) {
+            if (s.step >= step) continue;
+            const be = ballEndOf(s);
+            if (!be) continue;
+            const better = !latest || s.step > latest.step || (s.step === latest.step && s.dribble && !latest.drib);
+            if (better) latest = { step: s.step, pos: be, drib: !!s.dribble };
+          }
+          if (latest) return latest.pos;
+          const b0 = placed.ball;
+          return b0 ? { x: b0.x, y: b0.y } : null;
+        }
+        const base = placed[id];
+        if (!base) return null;
+        let latest = null;
+        for (const s of strokes) {
+          if (s.id === id && s.step < step && (!latest || s.step > latest.step)) latest = s;
+        }
+        if (latest) {
+          const e = endOf(latest);
+          return { x: e[0], y: e[1] };
+        }
+        return { x: base.x, y: base.y };
+      }
+
+      // 지금 화면에서 토큰이 보이는 위치 (배치 모드 = 시작 위치, 그리기 모드 = 현재 단계 시작 위치)
+      function viewPos(id) {
+        if (mode === 'draw') return startPosFor(id, activeStep) || placed[id];
+        return placed[id];
+      }
+
+      function shiftStrokesAfter(id, afterStep, dx, dy) {
+        if (Math.abs(dx) < 0.01 && Math.abs(dy) < 0.01) return;
+        for (const s of strokes) {
+          if (s.id === id && s.step > afterStep) {
+            s.pts = s.pts.map(([x, y]) => [round1(x + dx), round1(y + dy)]);
+            prepStroke(s);
+          }
+        }
+      }
+
+      function shiftAllStrokesOf(id, dx, dy) {
+        if (Math.abs(dx) < 0.01 && Math.abs(dy) < 0.01) return;
+        for (const s of strokes) {
+          if (s.id === id) {
+            s.pts = s.pts.map(([x, y]) => [round1(x + dx), round1(y + dy)]);
+            prepStroke(s);
+          }
+        }
+      }
+
+      function setStroke(id, step, pts, dribble) {
+        const old = findStroke(id, step);
+        const oldEnd = old ? endOf(old) : startPosFor(id, step);
+        // 이 단계가 끝난 뒤의 '공' 위치 (바꾸기 전 상태)
+        const oldBallAnchor = id !== 'ball' ? startPosFor('ball', step + 1) : null;
+        const st = prepStroke({ id: id, step: step, pts: pts.map(([x, y]) => [x, y]), dribble: !!dribble && id !== 'ball' });
+        const newEnd = endOf(st);
+        if (oldEnd) shiftStrokesAfter(id, step, newEnd[0] - oldEnd.x, newEnd[1] - oldEnd.y);
+        if (old) strokes[strokes.indexOf(old)] = st;
+        else strokes.push(st);
+        sortStrokes();
+        if (step > stepCount) stepCount = Math.min(MAX_STEPS, step);
+        // 이동 ↔ 드리블이 바뀌어 이 단계 끝의 공 위치가 달라지면, 뒤 단계의 패스·슛도 새 공 위치에서 이어지도록 함께 민다
+        if (id !== 'ball') {
+          const newBallAnchor = startPosFor('ball', step + 1);
+          if (oldBallAnchor && newBallAnchor) {
+            const dx = newBallAnchor.x - oldBallAnchor.x, dy = newBallAnchor.y - oldBallAnchor.y;
+            if (Math.abs(dx) > 0.01 || Math.abs(dy) > 0.01) {
+              for (const b of strokes) {
+                if (b.id === 'ball' && b.step > step) {
+                  b.pts = b.pts.map(([x, y]) => [round1(x + dx), round1(y + dy)]);
+                  prepStroke(b);
+                }
+              }
+            }
+          }
+        }
+      }
+
+      function removeStrokesOf(id) {
+        strokes = strokes.filter((s) => s.id !== id);
+      }
+
+      // 동선 하나만 삭제 — 뒤 단계에 이어지는 동선(같은 선수·공)의 시작 앵커를 setStroke처럼 부드럽게 다시 맞춘다
+      function deleteStroke(s) {
+        const idx = strokes.indexOf(s);
+        if (idx === -1) return;
+        if (playing) stopPlayback();
+        pushUndo(takeSnapshot());
+        const id = s.id, step = s.step;
+        // 삭제 전: 뒤 단계 동선들의 시작 앵커(앞 단계 끝 · 드리블 발앞 · 패스 도착점)를 기억
+        const tail = strokes.filter((x) => x !== s && x.step > step)
+          .sort((a, b) => (a.step - b.step) || (rosterOrder(a.id) - rosterOrder(b.id)));
+        const oldAnchors = tail.map((x) => startPosFor(x.id, x.step));
+        strokes.splice(idx, 1);
+        // 오름차순으로 새 앵커에 맞춰 밀기 — 앞 동선을 민 결과가 다음 동선의 새 앵커로 이어진다
+        for (let i = 0; i < tail.length; i++) {
+          const x = tail[i], oldA = oldAnchors[i];
+          const newA = startPosFor(x.id, x.step);
+          if (!oldA || !newA) continue;
+          const dx = newA.x - oldA.x, dy = newA.y - oldA.y;
+          if (Math.abs(dx) > 0.01 || Math.abs(dy) > 0.01) {
+            x.pts = x.pts.map(([px, py]) => [round1(px + dx), round1(py + dy)]);
+            prepStroke(x);
+          }
+        }
+        clearDribbleNote();
+        syncUI();
+        drawEdit();
+        toast(step + '단계 ' + tokenName(id) + ' 동선 삭제됨!');
+      }
+
+      // ---------- 그리기 ----------
+      function tracePath(g, ptsNorm, ox, oy) {
+        g.beginPath();
+        for (let i = 0; i < ptsNorm.length; i++) {
+          const x = toPxX(ptsNorm[i][0] + (ox || 0)), y = toPxY(ptsNorm[i][1] + (oy || 0));
+          if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+        }
+      }
+
+      function drawLine(g, ptsNorm, style, alpha, widthOverride, ox, oy) {
+        if (!ptsNorm || ptsNorm.length < 2) return;
+        const width = widthOverride || style.width;
+        g.save();
+        g.globalAlpha = alpha;
+        g.lineJoin = 'round';
+        g.lineCap = 'round';
+        // 어두운 테두리 (잔디 위에서도 또렷하게)
+        tracePath(g, ptsNorm, ox, oy);
+        g.strokeStyle = HALO_COLOR;
+        g.lineWidth = width + 2.4;
+        g.setLineDash(style.dash || []);
+        g.stroke();
+        // 본선
+        tracePath(g, ptsNorm, ox, oy);
+        g.strokeStyle = style.color;
+        g.lineWidth = width;
+        g.setLineDash(style.dash || []);
+        g.stroke();
+        g.restore();
+      }
+
+      function drawArrowHead(g, s, style, alpha, ox, oy) {
+        const dx = ox || 0, dy = oy || 0;
+        const endN = s.dense[s.dense.length - 1];
+        const backT = s.total > 14 ? (s.total - 14) / s.total : 0;
+        const backN = pointAt(s, backT);
+        const ex = toPxX(endN[0] + dx), ey = toPxY(endN[1] + dy);
+        const bx = toPxX(backN[0] + dx), by = toPxY(backN[1] + dy);
+        let ang = Math.atan2(ey - by, ex - bx);
+        if (!isFinite(ang)) ang = 0;
+        // 화살표 머리도 가늘게 (기존 대비 약 30% 축소)
+        const size = style === PATH_STYLES.ball ? 10.5 : 12;
+        g.save();
+        g.translate(ex - Math.cos(ang) * size * 0.45, ey - Math.sin(ang) * size * 0.45);
+        g.rotate(ang);
+        g.globalAlpha = alpha;
+        g.beginPath();
+        g.moveTo(size * 0.62, 0);
+        g.lineTo(-size * 0.5, size * 0.56);
+        g.lineTo(-size * 0.2, 0);
+        g.lineTo(-size * 0.5, -size * 0.56);
+        g.closePath();
+        g.lineJoin = 'round';
+        g.strokeStyle = HALO_COLOR;
+        g.lineWidth = 2.4;
+        g.stroke();
+        g.fillStyle = style.color;
+        g.fill();
+        g.restore();
+      }
+
+      function drawTokenAt(g, id, nx, ny, opts) {
+        const t = TOKEN_BY_ID[id];
+        if (!t) return;
+        const x = toPxX(nx), y = toPxY(ny);
+        const r = TOKEN_R;
+        g.save();
+        if (opts && opts.selected) {
+          g.beginPath();
+          g.arc(x, y, r + 4.5, 0, Math.PI * 2);
+          g.strokeStyle = 'rgba(255, 255, 255, 0.95)';
+          g.lineWidth = 2.5;
+          g.stroke();
+          g.beginPath();
+          g.arc(x, y, r + 8, 0, Math.PI * 2);
+          g.strokeStyle = t.kind === 'star' ? 'rgba(245, 158, 11, 0.9)'
+            : t.kind === 'gk' ? 'rgba(234, 88, 12, 0.9)'
+            : t.kind === 'ball' ? 'rgba(255, 255, 255, 0.55)'
+            : t.kind === 'opp' ? 'rgba(248, 113, 113, 0.95)'
+            : t.kind === 'cone' ? 'rgba(255, 159, 28, 0.95)'
+            : 'rgba(140, 193, 255, 0.85)';
+          g.lineWidth = 2;
+          g.stroke();
+        }
+        if (t.kind === 'cone') {
+          // 콘: 밝은 주황 삼각콘 + 흰 줄무늬 + 밑판 (움직임 동선 없음)
+          g.shadowColor = 'rgba(0, 0, 0, 0.35)';
+          g.shadowBlur = 5;
+          g.shadowOffsetY = 2;
+          g.beginPath();
+          g.ellipse(x, y + 10.5, 12.5, 3.4, 0, 0, Math.PI * 2);
+          g.fillStyle = '#FF8A00';
+          g.fill();
+          g.shadowColor = 'transparent';
+          g.shadowBlur = 0;
+          g.shadowOffsetY = 0;
+          g.beginPath();
+          g.moveTo(x, y - 13);
+          g.lineTo(x + 9.5, y + 10);
+          g.lineTo(x - 9.5, y + 10);
+          g.closePath();
+          g.fillStyle = '#FF9F1C';
+          g.fill();
+          g.lineWidth = 2;
+          g.lineJoin = 'round';
+          g.strokeStyle = '#FFFFFF';
+          g.stroke();
+          g.beginPath();
+          g.moveTo(x - 5.4, y - 1.5);
+          g.lineTo(x + 5.4, y - 1.5);
+          g.lineWidth = 2.4;
+          g.lineCap = 'round';
+          g.strokeStyle = '#FFFFFF';
+          g.stroke();
+          g.restore();
+          return;
+        }
+        // 그림자 있는 원
+        g.shadowColor = 'rgba(0, 0, 0, 0.35)';
+        g.shadowBlur = 5;
+        g.shadowOffsetY = 2;
+        g.beginPath();
+        g.arc(x, y, r, 0, Math.PI * 2);
+        if (t.kind === 'star') g.fillStyle = '#F59E0B';
+        else if (t.kind === 'gk') g.fillStyle = '#EA580C';
+        else if (t.kind === 'opp') g.fillStyle = '#DC2626';
+        else if (t.kind === 'ball') g.fillStyle = '#FFFFFF';
+        else g.fillStyle = '#2563EB';
+        g.fill();
+        // 테두리
+        g.shadowColor = 'transparent';
+        g.shadowBlur = 0;
+        g.shadowOffsetY = 0;
+        g.lineWidth = t.kind === 'ball' ? 1.8 : 2;
+        g.strokeStyle = t.kind === 'ball' ? '#14211A' : '#FFFFFF';
+        g.stroke();
+        // 글자 · 이모지
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        if (t.kind === 'star') {
+          g.fillStyle = '#3B2A00';
+          g.font = '800 18px "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+          g.fillText('★', x, y + 1);
+        } else if (t.kind === 'gk' || t.kind === 'opp') {
+          g.fillStyle = '#FFFFFF';
+          g.font = '800 11.5px "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+          g.fillText(t.glyph, x, y + 0.5);
+        } else if (t.kind === 'ball') {
+          g.font = '19px "Apple Color Emoji", "Noto Color Emoji", "Segoe UI Emoji", sans-serif';
+          g.fillText('⚽', x, y + 1);
+        } else {
+          g.fillStyle = '#FFFFFF';
+          g.font = '800 15px "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+          g.fillText(t.glyph, x, y + 1);
+        }
+        g.restore();
+      }
+
+      function drawFingerDot(g, ptNorm, color) {
+        const x = toPxX(ptNorm[0]), y = toPxY(ptNorm[1]);
+        g.save();
+        g.beginPath();
+        g.arc(x, y, 5.5, 0, Math.PI * 2);
+        g.fillStyle = color;
+        g.fill();
+        g.lineWidth = 2;
+        g.strokeStyle = HALO_COLOR;
+        g.stroke();
+        g.restore();
+      }
+
+      // 동선 중간 옆에 붙는 순서 번호 배지 (1, 2, 3 …) — 선에서 살짝 비껴서 토큰을 가리지 않음
+      function stepBadgePos(s, ox, oy) {
+        const mid = pointAt(s, 0.5);
+        const a = pointAt(s, 0.46), b = pointAt(s, 0.54);
+        let tx = toPxX(b[0]) - toPxX(a[0]), ty = toPxY(b[1]) - toPxY(a[1]);
+        const tl = Math.hypot(tx, ty);
+        if (tl > 0.001) { tx /= tl; ty /= tl; } else { tx = 0; ty = -1; }
+        const off = 26;
+        return {
+          x: clamp(toPxX(mid[0] + (ox || 0)) + (-ty) * off, 14, W - 14),
+          y: clamp(toPxY(mid[1] + (oy || 0)) + (tx) * off, 14, H - 14)
+        };
+      }
+
+      function drawStepBadge(g, s, alpha, fillColor, ox, oy) {
+        const bp = stepBadgePos(s, ox, oy);
+        const x = bp.x, y = bp.y;
+        const r = 9.5;
+        g.save();
+        g.globalAlpha = alpha;
+        g.beginPath();
+        g.arc(x, y, r + 2, 0, Math.PI * 2);
+        g.fillStyle = 'rgba(7, 36, 19, 0.78)';
+        g.fill();
+        g.beginPath();
+        g.arc(x, y, r, 0, Math.PI * 2);
+        g.fillStyle = fillColor || '#14211A';
+        g.fill();
+        g.lineWidth = 1.6;
+        g.strokeStyle = '#FFFFFF';
+        g.stroke();
+        g.fillStyle = '#FFFFFF';
+        g.font = '800 11px "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.fillText(String(s.step), x, y + 0.5);
+        g.restore();
+      }
+
+      // 지금 단계 동선 배지 옆에 붙는 작은 × 삭제 핸들 — 탭하면 그 동선 하나만 삭제
+      function drawPathDeleteKnob(g, s, alpha, ox, oy) {
+        const b = stepBadgePos(s, ox, oy);
+        const kx = clamp(b.x + 7.5, 9, W - 9);
+        const ky = clamp(b.y - 7.5, 9, H - 9);
+        const kr = 6.4;
+        g.save();
+        g.globalAlpha = alpha;
+        g.beginPath();
+        g.arc(kx, ky, kr + 1.6, 0, Math.PI * 2);
+        g.fillStyle = 'rgba(7, 36, 19, 0.78)';
+        g.fill();
+        g.beginPath();
+        g.arc(kx, ky, kr, 0, Math.PI * 2);
+        g.fillStyle = '#E5484D';
+        g.fill();
+        g.lineWidth = 1.4;
+        g.strokeStyle = '#FFFFFF';
+        g.stroke();
+        g.lineWidth = 1.8;
+        g.lineCap = 'round';
+        g.strokeStyle = '#FFFFFF';
+        g.beginPath();
+        g.moveTo(kx - 2.5, ky - 2.5); g.lineTo(kx + 2.5, ky + 2.5);
+        g.moveTo(kx + 2.5, ky - 2.5); g.lineTo(kx - 2.5, ky + 2.5);
+        g.stroke();
+        g.restore();
+      }
+
+      // 지금 단계(activeStep)에서 보이는 동선 배지 근처를 탭했는지 (반경 26px, 토큰 히트가 항상 우선)
+      function hitDeleteStrokePx(px, py) {
+        let best = null, bestD = Infinity;
+        for (const s of strokesAtStep(activeStep)) {
+          if (active && s.id === active.id && s.step === activeStep) continue;
+          const b = stepBadgePos(s, 0, 0);
+          const d = Math.hypot(px - b.x, py - b.y);
+          if (d <= DELETE_BADGE_HIT_R && d < bestD) { best = s; bestD = d; }
+        }
+        return best;
+      }
+
+      function badgePointPx(id) {
+        const tp = placed[id];
+        if (!tp) return null;
+        const x = toPxX(tp.x), y = toPxY(tp.y);
+        const ox = x > W * 0.72 ? -14 : 14;
+        const oy = y < H * 0.1 ? 14 : -14;
+        return { x: x + ox, y: y + oy };
+      }
+
+      function drawBadge(g, id) {
+        const b = badgePointPx(id);
+        if (!b) return;
+        g.save();
+        g.beginPath();
+        g.arc(b.x, b.y, 10, 0, Math.PI * 2);
+        g.fillStyle = '#14211A';
+        g.fill();
+        g.lineWidth = 1.6;
+        g.strokeStyle = '#FFFFFF';
+        g.stroke();
+        g.strokeStyle = '#FFFFFF';
+        g.lineWidth = 2;
+        g.lineCap = 'round';
+        g.beginPath();
+        g.moveTo(b.x - 3.5, b.y - 3.5); g.lineTo(b.x + 3.5, b.y + 3.5);
+        g.moveTo(b.x + 3.5, b.y - 3.5); g.lineTo(b.x - 3.5, b.y + 3.5);
+        g.stroke();
+        g.restore();
+      }
+
+      // ---------- 편집 화면 그리기 ----------
+      function editStrokeStyle(s) {
+        if (mode === 'place') return { alpha: 0.5, badgeAlpha: 0.85, badgeColor: '#14211A' };
+        if (s.step === activeStep) return { alpha: 1, badgeAlpha: 1, badgeColor: '#0F7A4A' };
+        if (s.step < activeStep) return { alpha: 0.3, badgeAlpha: 0.55, badgeColor: '#14211A' };
+        return { alpha: 0.15, badgeAlpha: 0.35, badgeColor: '#14211A' };
+      }
+
+      function drawEdit() {
+        if (!W || !H) return;
+        ctx.clearRect(0, 0, W, H);
+        ctx.drawImage(pitchLayer, 0, 0, W, H);
+
+        const ids = placedIds();
+        const visStrokes = sceneStrokes();
+        const dragOf = (s) => ((mode === 'place' && dragShift && dragShift.id === s.id) ? dragShift : null);
+
+        // 1) 동선 — 선택한 단계는 진하게, 다른 단계는 흐리게
+        for (const s of visStrokes) {
+          if (active && s.id === active.id && s.step === activeStep) continue;
+          const style = PATH_STYLES[TOKEN_BY_ID[s.id].kind];
+          const sh = dragOf(s);
+          const ox = sh ? sh.dx : 0, oy = sh ? sh.dy : 0;
+          const alpha = editStrokeStyle(s).alpha;
+          drawLine(ctx, (s.dribble && s.wavy) ? s.wavy : s.dense, style, alpha, 0, ox, oy);
+          drawArrowHead(ctx, s, style, alpha, ox, oy);
+        }
+        // 1-2) 순서 번호 배지 (토큰 아래에 깔리도록 먼저)
+        for (const s of visStrokes) {
+          if (active && s.id === active.id && s.step === activeStep) continue;
+          const sh = dragOf(s);
+          const st2 = editStrokeStyle(s);
+          drawStepBadge(ctx, s, st2.badgeAlpha, st2.badgeColor, sh ? sh.dx : 0, sh ? sh.dy : 0);
+        }
+        // 1-3) 지금 단계 동선의 × 삭제 핸들 (배지 오른쪽 위, 토큰 아래)
+        for (const s of visStrokes) {
+          if (s.step !== activeStep) continue;
+          if (active && s.id === active.id && s.step === activeStep) continue;
+          const sh = dragOf(s);
+          const st2 = editStrokeStyle(s);
+          drawPathDeleteKnob(ctx, s, st2.badgeAlpha, sh ? sh.dx : 0, sh ? sh.dy : 0);
+        }
+
+        // 2) 토큰 — 그리기 모드에서는 지금 단계가 시작되는 위치에 표시
+        for (const id of ids) {
+          const p = (mode === 'draw') ? (startPosFor(id, activeStep) || placed[id]) : placed[id];
+          const isSel = id === selectedId && !(dragShift && dragShift.id === id);
+          drawTokenAt(ctx, id, p.x, p.y, { selected: isSel });
+        }
+
+        // 3) 그리는 중인 동선 미리보기
+        if (active && active.pts.length >= 2) {
+          const tmp = prepStroke({ id: active.id, step: active.step, pts: active.pts, dribble: active.dribble });
+          const style = PATH_STYLES[TOKEN_BY_ID[active.id].kind];
+          drawLine(ctx, (tmp.dribble && tmp.wavy) ? tmp.wavy : tmp.dense, style, 0.96, 0, 0, 0);
+          if (tmp.total > 1.5) {
+            drawArrowHead(ctx, tmp, style, 0.96, 0, 0);
+            drawStepBadge(ctx, tmp, 1, '#0F7A4A', 0, 0);
+          }
+          drawFingerDot(ctx, active.pts[active.pts.length - 1], style.color);
+          if (tmp.dribble) {
+            // 그리는 중에도 ⚽가 발앞에 미리 붙어 따라온다
+            const bp = dribbleBallPoint(tmp, 1, 0);
+            drawTokenAt(ctx, 'ball', bp.x, bp.y, { selected: false });
+          }
+        }
+
+        // 4) × 배지 (✋ 배치 모드에서 선택된 토큰)
+        if (mode === 'place' && selectedId && placed[selectedId] && !(dragShift && dragShift.id === selectedId)) {
+          drawBadge(ctx, selectedId);
+        }
+      }
+
+      // ---------- 재생 타임라인 ----------
+      function buildTimeline() {
+        const stepsUsed = [];
+        for (const s of sceneStrokes()) if (stepsUsed.indexOf(s.step) === -1) stepsUsed.push(s.step);
+        stepsUsed.sort((a, b) => a - b);
+        const segs = [];
+        let t = 0;
+        stepsUsed.forEach((k, i) => {
+          let dur = STEP_MIN_MS;
+          let hasBall = false, hasDrib = false;
+          for (const s of strokesAtStep(k)) {
+            dur = Math.max(dur, clamp(s.total * STEP_SPEED_MS, STEP_MIN_MS, STEP_MAX_MS));
+            if (s.id === 'ball') hasBall = true;
+            if (s.dribble) hasDrib = true;
+          }
+          // 같은 단계에 ⚽ 패스와 드리블이 함께 있으면 패스(앞 40%) → 드리블(뒤 60%) 순서라 시간을 조금 더 준다
+          if (hasBall && hasDrib) dur = Math.min(Math.round(STEP_MAX_MS * 1.6), Math.round(dur * 1.6));
+          segs.push({ step: k, start: t, dur: dur, end: t + dur });
+          t += dur;
+          if (i < stepsUsed.length - 1) t += STEP_GAP_MS;
+        });
+        return { segs: segs, cycle: t + END_PAUSE_MS };
+      }
+
+      function setPlayHighlight(k) {
+        if (k === playHighlightStep) return;
+        playHighlightStep = k;
+        const btns = stepPills.querySelectorAll('.step-pill[data-step]');
+        for (let i = 0; i < btns.length; i++) {
+          btns[i].classList.toggle('playing', k !== null && Number(btns[i].dataset.step) === k);
+        }
+      }
+
+      function clearPlayHighlight() {
+        playHighlightStep = null;
+        const btns = stepPills.querySelectorAll('.step-pill.playing');
+        for (let i = 0; i < btns.length; i++) btns[i].classList.remove('playing');
+      }
+
+      // ---------- 재생 화면 그리기 (단계별 순차 + 같은 단계는 동시) ----------
+      function drawPlayback(e) {
+        const tl = playTimeline;
+        if (!tl || !W || !H) return;
+        ctx.clearRect(0, 0, W, H);
+        ctx.drawImage(pitchLayer, 0, 0, W, H);
+
+        const ids = placedIds();
+        const visStrokes = sceneStrokes();
+        let showBall = !!placed.ball;
+
+        // 1) 고스트: 모든 단계의 동선을 흐리게
+        for (const s of visStrokes) {
+          const style = PATH_STYLES[TOKEN_BY_ID[s.id].kind];
+          const line = (s.dribble && s.wavy) ? s.wavy : s.dense;
+          drawLine(ctx, line, style, 0.2, Math.max(1.6, style.width - 1.2), 0, 0);
+          drawArrowHead(ctx, s, style, 0.28, 0, 0);
+        }
+
+        // 2) 지나간 단계는 진하게 + 토큰 위치 갱신
+        const pos = {};
+        for (const id of ids) pos[id] = { x: placed[id].x, y: placed[id].y };
+        if (!pos.ball && placed.ball) pos.ball = { x: placed.ball.x, y: placed.ball.y };
+
+        let playStep = null;
+        for (const seg of tl.segs) {
+          if (e >= seg.end) {
+            playStep = seg.step;
+            const done = strokesAtStep(seg.step);
+            for (const s of done) {
+              const style = PATH_STYLES[TOKEN_BY_ID[s.id].kind];
+              const line = (s.dribble && s.wavy) ? s.wavy : s.dense;
+              drawLine(ctx, line, style, 1, 0, 0, 0);
+              drawArrowHead(ctx, s, style, 1, 0, 0);
+              const end = endOf(s);
+              pos[s.id] = { x: end[0], y: end[1] };
+              if (s.id === 'ball') showBall = true;
+            }
+            // 드리블이 끝나면 공은 선수 발앞에 그대로 놓인다 (같은 단계에 ⚽ 패스가 있어도 드리블 끝 발앞이 최종 공 위치)
+            for (const s of done) {
+              if (!s.dribble) continue;
+              const bp = dribbleBallPoint(s, 1, 0);
+              pos.ball = { x: bp.x, y: bp.y };
+              showBall = true;
+            }
+          } else if (e >= seg.start) {
+            playStep = seg.step;
+            const p = clamp((e - seg.start) / seg.dur, 0, 1);
+            const stepStrokes = strokesAtStep(seg.step);
+            // 같은 단계에 ⚽ 패스·슛과 드리블이 함께 있으면: 앞 40% 동안 공이 패스로 도착하고, 뒤 60% 동안 선수가 이어서 드리블한다
+            const hasBallStroke = stepStrokes.some((s) => s.id === 'ball');
+            const hasDribble = stepStrokes.some((s) => s.dribble);
+            const sequential = hasBallStroke && hasDribble;
+            const pBallPass = sequential ? clamp(p / PASS_BEFORE_DRIBBLE, 0, 1) : p;
+            const pDrib = sequential ? clamp((p - PASS_BEFORE_DRIBBLE) / (1 - PASS_BEFORE_DRIBBLE), 0, 1) : p;
+            // 이 단계가 시작되는 순간의 공 위치 (앞 단계가 끝난 실제 자리)
+            const prevBall = pos.ball ? { x: pos.ball.x, y: pos.ball.y } : null;
+            // 2-1) 공 동선(패스·슛) 먼저 — 공이 도착한 자리를 구한다
+            for (const s of stepStrokes) {
+              if (s.id !== 'ball') continue;
+              const style = PATH_STYLES[TOKEN_BY_ID[s.id].kind];
+              if (pBallPass > 0) {
+                const part = traceUpTo(s, pBallPass);
+                if (part.length >= 2) drawLine(ctx, part, style, 1, 0, 0, 0);
+              }
+              const pt = pointAt(s, pBallPass);
+              pos[s.id] = { x: pt[0], y: pt[1] };
+              showBall = true;
+            }
+            const ballArrived = pos.ball ? { x: pos.ball.x, y: pos.ball.y } : prevBall;
+            // 2-2) 선수 동선 — 드리블이면 '공이 도착한 자리'에서 발앞으로 부드럽게 이어받는다
+            for (const s of stepStrokes) {
+              if (s.id === 'ball') continue;
+              const style = PATH_STYLES[TOKEN_BY_ID[s.id].kind];
+              if (s.dribble) {
+                if (pDrib > 0) {
+                  const part = wavyUpTo(s, pDrib);
+                  if (part.length >= 2) drawLine(ctx, part, style, 1, 0, 0, 0);
+                }
+                const pt = pointAt(s, pDrib);
+                pos[s.id] = { x: pt[0], y: pt[1] };
+                // ⚽는 선수 발앞에서 살짝 톡톡(보블) — 시작·끝에서는 진폭 0
+                const bob = Math.sin(e * 0.018) * DRIBBLE_BOBBLE_PX * Math.sin(Math.PI * pDrib);
+                const raw = dribbleBallPoint(s, pDrib, bob);
+                // 공이 발앞 위치와 다르면, 드리블 시작 14% 동안 그 차이를 부드럽게 줄여 이어준다 (순간이동 없음)
+                let bx = raw.x, by = raw.y;
+                if (ballArrived) {
+                  const raw0 = dribbleBallPoint(s, 0, 0);
+                  const dx = ballArrived.x - raw0.x, dy = ballArrived.y - raw0.y;
+                  if (Math.abs(dx) > 0.005 || Math.abs(dy) > 0.005) {
+                    const k = clamp(pDrib / DRIBBLE_BLEND, 0, 1);
+                    const keep = 1 - k * k * (3 - 2 * k);
+                    bx += dx * keep;
+                    by += dy * keep;
+                  }
+                }
+                pos.ball = { x: bx, y: by };
+                showBall = true;
+              } else {
+                if (p > 0) {
+                  const part = traceUpTo(s, p);
+                  if (part.length >= 2) drawLine(ctx, part, style, 1, 0, 0, 0);
+                }
+                const pt = pointAt(s, p);
+                pos[s.id] = { x: pt[0], y: pt[1] };
+              }
+            }
+            break;
+          } else {
+            break;
+          }
+        }
+
+        // 3) 순서 번호 배지 (지금 재생 중인 단계는 주황색으로 강조, 토큰 아래에 깔림)
+        for (const s of visStrokes) {
+          const on = playStep === s.step;
+          drawStepBadge(ctx, s, on ? 1 : 0.75, on ? '#E67E22' : '#14211A', 0, 0);
+        }
+
+        // 4) 토큰 (완료된 단계 끝 위치에 머무름) — 공은 선수들 위에 마지막으로
+        for (const id of ids) {
+          if (id === 'ball' && !showBall) continue;
+          drawTokenAt(ctx, id, pos[id].x, pos[id].y, { selected: false });
+        }
+        if (showBall && ids.indexOf('ball') === -1) drawTokenAt(ctx, 'ball', pos.ball.x, pos.ball.y, { selected: false });
+
+        setPlayHighlight(playStep);
+      }
+
+      // ---------- 재생(반복) ----------
+      function tick(now) {
+        if (!playing || !playTimeline) return;
+        const e = (now - playStart) % playTimeline.cycle;
+        drawPlayback(e);
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function startPlayback() {
+        if (!strokes.length) {
+          toast('먼저 🏃 이동에서 동선을 그려보세요!');
+          return;
+        }
+        playTimeline = buildTimeline();
+        if (!playTimeline.segs.length) return;
+        playing = true;
+        clearDribbleNote();
+        playStart = performance.now();
+        active = null;
+        canvasDrag = null;
+        dragShift = null;
+        armedId = null;
+        playHighlightStep = null;
+        stepPills.classList.add('playback');
+        updatePlayButton();
+        updateHint();
+        cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function stopPlayback() {
+        if (!playing) return;
+        playing = false;
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+        stepPills.classList.remove('playback');
+        clearPlayHighlight();
+        updatePlayButton();
+        updateHint();
+        drawEdit();
+      }
+
+      function updatePlayButton() {
+        playBtn.textContent = playing ? '⏸ 정지' : '▶ 전체 재생';
+        playBtn.classList.toggle('playing', playing);
+        playBtn.setAttribute('aria-pressed', playing ? 'true' : 'false');
+      }
+
+      // ---------- 순서 선택 바 ----------
+      function renderStepBar() {
+        stepPills.innerHTML = '';
+        for (let k = 1; k <= stepCount; k++) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'step-pill';
+          b.dataset.step = String(k);
+          b.textContent = String(k);
+          b.setAttribute('aria-label', k + '단계 선택');
+          if (k === activeStep) {
+            b.classList.add('active');
+            b.setAttribute('aria-pressed', 'true');
+          } else {
+            b.setAttribute('aria-pressed', 'false');
+          }
+          if (hasStepStrokes(k)) b.classList.add('has-strokes');
+          if (playing && playHighlightStep === k) b.classList.add('playing');
+          stepPills.appendChild(b);
+        }
+        if (stepCount < MAX_STEPS) {
+          const add = document.createElement('button');
+          add.type = 'button';
+          add.className = 'step-pill step-add';
+          add.dataset.add = '1';
+          add.textContent = '＋';
+          add.setAttribute('aria-label', '다음 단계 추가');
+          stepPills.appendChild(add);
+        }
+      }
+
+      // ---------- 트레이 ----------
+      function buildTrayToken(t) {
+        const slot = document.createElement('div');
+        slot.className = 'tray-slot';
+        const ghost = document.createElement('span');
+        ghost.className = 'slot-ghost';
+        ghost.setAttribute('aria-hidden', 'true');
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'tray-token';
+        btn.dataset.id = t.id;
+        btn.setAttribute('aria-label', t.name + ' 운동장에 놓기');
+        btn.setAttribute('aria-pressed', 'false');
+        const face = document.createElement('span');
+        face.className = 'token-face ' + faceClass(t);
+        face.textContent = t.glyph;
+        btn.appendChild(face);
+        btn.addEventListener('pointerdown', onTrayPointerDown);
+        btn.addEventListener('click', (e) => {
+          if (e.detail === 0) toggleArm(t.id); // 키보드 Enter/Space
+        });
+        slot.appendChild(ghost);
+        slot.appendChild(btn);
+        trayRow.appendChild(slot);
+        trayEls[t.id] = { slot, btn };
+      }
+
+      function renderTray() {
+        trayRow.innerHTML = '';
+        Object.keys(trayEls).forEach((k) => delete trayEls[k]);
+        const players = ALL_PLAYERS.slice(0, playerCount);
+        players.forEach((t) => buildTrayToken(t));
+        if (playerCount < MAX_PLAYERS) {
+          const slot = document.createElement('div');
+          slot.className = 'tray-slot tray-add-slot';
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'tray-add';
+          btn.id = 'mvAddPlayerBtn';
+          btn.setAttribute('aria-label', '선수 추가 (' + ALL_PLAYERS[playerCount].name + ')');
+          const face = document.createElement('span');
+          face.className = 'add-face';
+          face.textContent = '+';
+          btn.appendChild(face);
+          btn.addEventListener('click', addPlayer);
+          slot.appendChild(btn);
+          trayRow.appendChild(slot);
+        }
+        buildSpecialSlot();
+        buildTrayToken(BALL_TOKEN);
+      }
+
+      // 재사용 버튼 — 훈련: 콘 추가 / 경기: 상대 선수 추가 (누르거나 끌어서 여러 개 놓는다)
+      function buildSpecialSlot() {
+        const kind = scene === 'train' ? 'cone' : 'opp';
+        const slot = document.createElement('div');
+        slot.className = 'tray-slot tray-add-slot';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'tray-add tray-special';
+        btn.id = kind === 'cone' ? 'mvAddConeBtn' : 'mvAddOppBtn';
+        btn.dataset.new = kind;
+        btn.setAttribute('aria-label', (kind === 'cone' ? '콘' : '상대 선수') + ' 추가 (운동장에 놓기)');
+        btn.setAttribute('aria-pressed', 'false');
+        const face = document.createElement('span');
+        if (kind === 'cone') {
+          face.className = 'token-face face-cone';
+          face.innerHTML = CONE_SVG;
+        } else {
+          face.className = 'token-face face-opp';
+          face.textContent = '상';
+        }
+        face.setAttribute('aria-hidden', 'true');
+        btn.appendChild(face);
+        btn.addEventListener('pointerdown', onTrayPointerDown);
+        btn.addEventListener('click', (e) => {
+          if (e.detail === 0) toggleArmNew(kind); // 키보드 Enter/Space
+        });
+        slot.appendChild(btn);
+        trayRow.appendChild(slot);
+      }
+
+      function addPlayer() {
+        if (playerCount >= MAX_PLAYERS) return;
+        if (playing) stopPlayback();
+        if (mode !== 'place') setMode('place');
+        pushUndo(takeSnapshot());
+        playerCount += 1;
+        renderTray();
+        syncUI();
+        drawEdit();
+        const added = ALL_PLAYERS[playerCount - 1];
+        toast(added.name + ' 추가 · 선수 ' + playerCount + '명');
+      }
+
+      function updateTray() {
+        let remaining = 0;
+        visibleTokens().forEach((t) => {
+          const e = trayEls[t.id];
+          if (!e) return;
+          const onPitch = !!placed[t.id];
+          e.slot.classList.toggle('is-empty', onPitch);
+          e.btn.classList.toggle('armed', armedId === t.id);
+          e.btn.setAttribute('aria-pressed', armedId === t.id ? 'true' : 'false');
+          if (!onPitch) remaining++;
+        });
+        const special = trayRow.querySelector('.tray-special');
+        if (special) {
+          const on = armedNew === special.dataset.new && mode === 'place';
+          special.classList.toggle('armed', on);
+          special.setAttribute('aria-pressed', on ? 'true' : 'false');
+        }
+        traySub.textContent = remaining === 0 ? '모두 운동장 위에 있어요!' : '끌어다 놓기 · 탭 후 운동장 탭';
+      }
+
+      function toggleArm(id) {
+        if (placed[id]) return;
+        if (mode !== 'place') setMode('place');
+        armedNew = null;
+        armedId = (armedId === id) ? null : id;
+        if (armedId) selectedId = null;
+        if (playing) stopPlayback();
+        syncUI();
+        drawEdit();
+      }
+
+      // 새 콘/상대를 '놓을 자리 대기'로 토글
+      function toggleArmNew(kind) {
+        if (playing) stopPlayback();
+        if (mode !== 'place') setMode('place');
+        armedNew = (armedNew === kind) ? null : kind;
+        if (armedNew) { armedId = null; selectedId = null; }
+        syncUI();
+        drawEdit();
+      }
+
+      function addNewTokenAt(kind, nx, ny) {
+        const t = createToken(kind);
+        armedNew = null;
+        placeTokenAt(t.id, nx, ny);
+      }
+
+      function showGhost(idOrNew) {
+        if (idOrNew === 'new:cone') {
+          dragGhost.className = 'drag-ghost show face-cone';
+          dragGhost.innerHTML = CONE_SVG;
+          return;
+        }
+        if (idOrNew === 'new:opp') {
+          dragGhost.className = 'drag-ghost show face-opp';
+          dragGhost.textContent = '상';
+          return;
+        }
+        const t = TOKEN_BY_ID[idOrNew];
+        dragGhost.className = 'drag-ghost show ' + faceClass(t);
+        dragGhost.textContent = t.glyph;
+      }
+
+      function positionGhost(clientX, clientY) {
+        dragGhost.style.left = clientX + 'px';
+        dragGhost.style.top = clientY + 'px';
+      }
+
+      function onTrayPointerDown(e) {
+        if (trayDrag) return;
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        const btn = e.currentTarget;
+        const newKind = btn.dataset.new || null;
+        const id = btn.dataset.id || null;
+        if (!newKind && (!id || placed[id])) return;
+        e.preventDefault();
+        if (playing) stopPlayback();
+        // 모드와 상관없이 바로 끌어서 놓을 수 있다 (🏃 이동 · ⚡ 드리블 중에도 그대로 배치되고 그리기 흐름 유지)
+        trayDrag = { id, newKind, pointerId: e.pointerId, sx: e.clientX, sy: e.clientY, moved: false, btn: btn };
+        try { btn.setPointerCapture(e.pointerId); } catch (err) { /* noop */ }
+        window.addEventListener('pointermove', onTrayPointerMove, { passive: false });
+        window.addEventListener('pointerup', onTrayPointerUp);
+        window.addEventListener('pointercancel', onTrayPointerCancel);
+      }
+
+      function onTrayPointerMove(e) {
+        if (!trayDrag || e.pointerId !== trayDrag.pointerId) return;
+        const dx = e.clientX - trayDrag.sx, dy = e.clientY - trayDrag.sy;
+        if (!trayDrag.moved && Math.hypot(dx, dy) > 7) {
+          trayDrag.moved = true;
+          if (trayDrag.newKind) armedNew = null;
+          else armedId = null;
+          updateTray();
+          updateHint();
+          showGhost(trayDrag.newKind ? ('new:' + trayDrag.newKind) : trayDrag.id);
+          positionGhost(e.clientX, e.clientY);
+          trayDrag.btn.classList.add('dragging');
+        }
+        if (trayDrag.moved) {
+          e.preventDefault();
+          positionGhost(e.clientX, e.clientY);
+        }
+      }
+
+      function cleanupTrayDrag() {
+        if (!trayDrag) return;
+        window.removeEventListener('pointermove', onTrayPointerMove);
+        window.removeEventListener('pointerup', onTrayPointerUp);
+        window.removeEventListener('pointercancel', onTrayPointerCancel);
+        if (trayDrag.btn) {
+          trayDrag.btn.classList.remove('dragging');
+          try {
+            if (trayDrag.btn.hasPointerCapture && trayDrag.btn.hasPointerCapture(trayDrag.pointerId)) {
+              trayDrag.btn.releasePointerCapture(trayDrag.pointerId);
+            }
+          } catch (err) { /* noop */ }
+        }
+        dragGhost.classList.remove('show');
+        trayDrag = null;
+      }
+
+      // 터치 스크롤/제스처로 끊겼을 때: 엉뚱한 위치에 놓거나 armed로 바뀌지 않게 조용히 정리
+      function onTrayPointerCancel(e) {
+        if (!trayDrag || e.pointerId !== trayDrag.pointerId) return;
+        cleanupTrayDrag();
+      }
+
+      function onTrayPointerUp(e) {
+        if (!trayDrag || e.pointerId !== trayDrag.pointerId) return;
+        const drag = trayDrag;
+        cleanupTrayDrag();
+        if (drag.moved) {
+          if (pointInCanvasClient(e.clientX, e.clientY)) {
+            const n = clientToNorm(e.clientX, e.clientY);
+            if (drag.newKind) addNewTokenAt(drag.newKind, n.x, n.y);
+            else placeTokenAt(drag.id, n.x, n.y);
+          } else {
+            toast('운동장 안에 놓아주세요!');
+          }
+        } else if (drag.newKind) {
+          toggleArmNew(drag.newKind);
+        } else {
+          toggleArm(drag.id);
+        }
+      }
+
+      // ---------- 스냅샷 · 되돌리기 ----------
+      function takeSnapshot() {
+        return JSON.stringify({
+          placed: placed,
+          strokes: strokes.map((s) => {
+            const o = { id: s.id, step: s.step, pts: s.pts.map(([x, y]) => [x, y]) };
+            if (s.dribble) o.dribble = 1;
+            return o;
+          }),
+          activeStep: activeStep,
+          stepCount: stepCount,
+          playerCount: playerCount
+        });
+      }
+
+      function applySnapshot(str) {
+        const snap = JSON.parse(str || '{}');
+        placed = snap.placed || {};
+        Object.keys(placed).forEach((id) => ensureDynToken(id));
+        playerCount = clamp(snap.playerCount || DEFAULT_PLAYERS, DEFAULT_PLAYERS, MAX_PLAYERS);
+        stepCount = clamp(snap.stepCount || DEFAULT_STEP_COUNT, 1, MAX_STEPS);
+        activeStep = clamp(snap.activeStep || 1, 1, stepCount);
+        strokes = [];
+        (snap.strokes || []).forEach((s) => {
+          if (s && ensureDynToken(s.id) && Array.isArray(s.pts) && s.pts.length >= 2) {
+            strokes.push(prepStroke({ id: s.id, step: s.step || 1, pts: s.pts, dribble: !!(s.dribble || s.d) }));
+          }
+        });
+        sortStrokes();
+        armedNew = null;
+        if (selectedId && !placed[selectedId]) selectedId = null;
+        if (armedId && placed[armedId]) armedId = null;
+        renderTray();
+      }
+
+      function undo() {
+        if (!undoStack.length) return;
+        if (playing) stopPlayback();
+        const snap = undoStack.pop();
+        applySnapshot(snap);
+        syncUI();
+        drawEdit();
+        toast('한 단계 되돌렸어요');
+      }
+
+      function clearBoard() {
+        if (!Object.keys(placed).length && !strokes.length) return;
+        if (playing) stopPlayback();
+        pushUndo(takeSnapshot());
+        placed = {};
+        strokes = [];
+        selectedId = null;
+        armedId = null;
+        armedNew = null;
+        active = null;
+        dragShift = null;
+        activeStep = 1;
+        stepCount = DEFAULT_STEP_COUNT;
+        playerCount = DEFAULT_PLAYERS;
+        drawTool = 'move';
+        clearDribbleNote();
+        renderTray();
+        syncUI();
+        drawEdit();
+        toast('운동장을 모두 비웠어요');
+      }
+
+      // ---------- 좌표 helpers ----------
+      function pointInCanvasClient(clientX, clientY) {
+        const r = canvas.getBoundingClientRect();
+        return clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom;
+      }
+
+      function clientToNorm(clientX, clientY) {
+        const r = canvas.getBoundingClientRect();
+        return {
+          x: clamp(((clientX - r.left) / r.width) * 100, 0, 100),
+          y: clamp(((clientY - r.top) / r.height) * 100, 0, 100)
+        };
+      }
+
+      function canvasPxFromEvent(e) {
+        const r = canvas.getBoundingClientRect();
+        const px = e.clientX - r.left, py = e.clientY - r.top;
+        return {
+          px: px,
+          py: py,
+          x: clamp((px / r.width) * 100, 0, 100),
+          y: clamp((py / r.height) * 100, 0, 100)
+        };
+      }
+
+      function clampTokenPos(x, y) {
+        return { x: clamp(x, 5.5, 94.5), y: clamp(y, 4.8, 95.2) };
+      }
+
+      function placeTokenAt(id, nx, ny) {
+        if (!TOKEN_BY_ID[id]) return;
+        const pos = clampTokenPos(nx, ny);
+        pushUndo(takeSnapshot());
+        placed[id] = pos;
+        removeStrokesOf(id);
+        armedId = null;
+        armedNew = null;
+        selectedId = id;
+        syncUI();
+        drawEdit();
+      }
+
+      function returnTokenToTray(id) {
+        if (!placed[id]) return;
+        pushUndo(takeSnapshot());
+        delete placed[id];
+        removeStrokesOf(id);
+        if (selectedId === id) selectedId = null;
+        syncUI();
+        drawEdit();
+        toast(TOKEN_BY_ID[id].name + '을 운동장 밖으로 옮겼어요');
+      }
+
+      function findTokenAtPx(px, py, extra) {
+        let best = null, bestD = Infinity;
+        const hitR = TOKEN_R + (extra || 0);
+        const all = pitchTokenList();
+        for (let i = all.length - 1; i >= 0; i--) {
+          const id = all[i].id;
+          if (!placed[id]) continue;
+          const tp = viewPos(id);
+          if (!tp) continue;
+          const d = Math.hypot(px - toPxX(tp.x), py - toPxY(tp.y));
+          if (d <= hitR && d < bestD) { best = id; bestD = d; }
+        }
+        return best;
+      }
+
+      // ---------- 운동장 터치 (✋ 배치 · 🏃 이동 · ⚡ 드리블) ----------
+      function onCanvasPointerDown(e) {
+        if (canvasDrag || active) return;
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        e.preventDefault();
+        if (playing) stopPlayback();
+        const p = canvasPxFromEvent(e);
+        clearDribbleNote();
+
+        if (mode === 'place') {
+          // 1) 탭으로 고른(armed) 토큰 · 새 콘 · 새 상대를 놓기
+          if (armedNew) {
+            addNewTokenAt(armedNew, p.x, p.y);
+            return;
+          }
+          if (armedId) {
+            placeTokenAt(armedId, p.x, p.y);
+            return;
+          }
+          // 2) 선택된 토큰의 × 배지 → 운동장 밖으로
+          if (selectedId && placed[selectedId]) {
+            const b = badgePointPx(selectedId);
+            if (b && Math.hypot(p.px - b.x, p.py - b.y) <= 14) {
+              returnTokenToTray(selectedId);
+              return;
+            }
+          }
+          // 3) 운동장 위 토큰 잡기 (탭 = 선택, 끌기 = 이동)
+          const hitId = findTokenAtPx(p.px, p.py, 7);
+          if (hitId) {
+            selectedId = hitId;
+            armedId = null;
+            const tp = placed[hitId];
+            canvasDrag = {
+              id: hitId,
+              pointerId: e.pointerId,
+              grabX: p.px - toPxX(tp.x),
+              grabY: p.py - toPxY(tp.y),
+              startPlaced: { x: tp.x, y: tp.y },
+              snapshot: takeSnapshot(),
+              moved: false,
+              startCx: e.clientX,
+              startCy: e.clientY
+            };
+            try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* noop */ }
+            syncUI();
+            drawEdit();
+            return;
+          }
+          // 4) 토큰이 없는 자리에서 지금 단계 동선의 × 핸들 → 그 동선 하나만 삭제 (토큰 히트가 항상 우선)
+          const delS = hitDeleteStrokePx(p.px, p.py);
+          if (delS) {
+            deleteStroke(delS);
+            return;
+          }
+          // 5) 빈 곳 탭 → 선택 해제
+          if (selectedId) {
+            selectedId = null;
+            syncUI();
+            drawEdit();
+          }
+          return;
+        }
+
+        // ---- 🏃 이동 / ⚡ 드리블 그리기 모드 ----
+        const hitId = findTokenAtPx(p.px, p.py, 8);
+        // 콘은 움직이지 않는 장비 — 눌러도 동선을 그리지 않는다 (✋ 배치 모드에서 옮길 수 있음)
+        if (hitId && TOKEN_BY_ID[hitId] && TOKEN_BY_ID[hitId].kind === 'cone') {
+          selectedId = null;
+          syncUI();
+          toast('콘은 동선이 없어요! ✋ 배치에서 옮길 수 있어요');
+          return;
+        }
+        // 토큰을 누른 게 아니면 지금 단계 동선의 × 핸들부터 확인 (토큰 히트가 항상 우선)
+        if (!hitId) {
+          const delS = hitDeleteStrokePx(p.px, p.py);
+          if (delS) {
+            deleteStroke(delS);
+            return;
+          }
+        }
+        let targetId = null;
+        if (hitId) {
+          targetId = hitId;
+          selectedId = hitId;
+        } else if (selectedId && placed[selectedId] && TOKEN_BY_ID[selectedId] && TOKEN_BY_ID[selectedId].kind !== 'cone') {
+          targetId = selectedId;
+        }
+        if (!targetId) {
+          if (!Object.keys(placed).length) toast('먼저 ✋ 배치에서 선수를 운동장에 놓아주세요!');
+          else toast('움직일 선수를 먼저 눌러주세요!');
+          return;
+        }
+        // 같은 단계에 드리블이 있으면 ⚽ 공 이동(패스·슛)은 그릴 수 없다 — 다음 순서에서 그리도록 안내
+        if (targetId === 'ball' && stepHasDribble(activeStep)) {
+          updateModeRow();
+          clearDribbleNote();
+          flashDribbleNote('같은 단계에 드리블이 있어요! 다음 순서에서 패스·슛하세요');
+          syncUI();
+          drawEdit();
+          toast('같은 단계에 드리블이 있어요! 다음 순서에서 패스·슛하세요');
+          return;
+        }
+        const sp = startPosFor(targetId, activeStep);
+        // 선택이 바뀌었을 수 있으니 드리블 가능 여부를 먼저 갱신 (불가하면 자동으로 🏃 이동으로 복귀)
+        updateModeRow();
+        active = {
+          id: targetId,
+          step: activeStep,
+          dribble: drawTool === 'dribble' && targetId !== 'ball',
+          pointerId: e.pointerId,
+          pts: [[sp.x, sp.y]],
+          moved: false,
+          snapshot: takeSnapshot(),
+          startCx: e.clientX,
+          startCy: e.clientY
+        };
+        if (!hitId) {
+          // 선택된 선수의 현재 단계 시작 위치에서 이어 그린다 (손가락을 댄 지점부터)
+          const d = Math.hypot(p.x - sp.x, (p.y - sp.y) * Y_SCALE);
+          if (d >= 0.8) active.pts.push([round2(p.x), round2(p.y)]);
+        }
+        try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* noop */ }
+        syncUI();
+        drawEdit();
+      }
+
+      function onCanvasPointerMove(e) {
+        if (canvasDrag && canvasDrag.pointerId === e.pointerId) {
+          e.preventDefault();
+          const p = canvasPxFromEvent(e);
+          if (!canvasDrag.moved && Math.hypot(e.clientX - canvasDrag.startCx, e.clientY - canvasDrag.startCy) > 4) {
+            canvasDrag.moved = true;
+          }
+          if (canvasDrag.moved) {
+            const nx = ((p.px - canvasDrag.grabX) / W) * 100;
+            const ny = ((p.py - canvasDrag.grabY) / H) * 100;
+            const rx = (TOKEN_R / W) * 100, ry = (TOKEN_R / H) * 100;
+            const cx = clamp(nx, rx + 0.5, 100 - rx - 0.5);
+            const cy = clamp(ny, ry + 0.5, 100 - ry - 0.5);
+            placed[canvasDrag.id] = { x: round2(cx), y: round2(cy) };
+            dragShift = {
+              id: canvasDrag.id,
+              dx: placed[canvasDrag.id].x - canvasDrag.startPlaced.x,
+              dy: placed[canvasDrag.id].y - canvasDrag.startPlaced.y
+            };
+            drawEdit();
+          }
+          return;
+        }
+        if (active && active.pointerId === e.pointerId) {
+          e.preventDefault();
+          const p = canvasPxFromEvent(e);
+          if (!active.moved && Math.hypot(e.clientX - active.startCx, e.clientY - active.startCy) > 4) {
+            active.moved = true;
+          }
+          const last = active.pts[active.pts.length - 1];
+          const dist = Math.hypot(p.x - last[0], (p.y - last[1]) * Y_SCALE);
+          if (dist >= 0.9) {
+            active.pts.push([round2(p.x), round2(p.y)]);
+            drawEdit();
+          }
+          return;
+        }
+      }
+
+      function onCanvasPointerUp(e) {
+        if (canvasDrag && canvasDrag.pointerId === e.pointerId) {
+          const drag = canvasDrag;
+          canvasDrag = null;
+          try { canvas.releasePointerCapture(e.pointerId); } catch (err) { /* noop */ }
+          const shift = (dragShift && dragShift.id === drag.id) ? dragShift : null;
+          dragShift = null;
+
+          if (!drag.moved) {
+            syncUI();
+            drawEdit();
+            return;
+          }
+          if (!pointInCanvasClient(e.clientX, e.clientY)) {
+            // 운동장 밖으로 끌어냄 → 트레이로 복귀
+            pushUndo(drag.snapshot);
+            delete placed[drag.id];
+            removeStrokesOf(drag.id);
+            if (selectedId === drag.id) selectedId = null;
+            syncUI();
+            drawEdit();
+            toast(TOKEN_BY_ID[drag.id].name + '을 운동장 밖으로 옮겼어요');
+            return;
+          }
+          const dx = shift ? shift.dx : 0, dy = shift ? shift.dy : 0;
+          if (Math.abs(dx) > 0.01 || Math.abs(dy) > 0.01) {
+            pushUndo(drag.snapshot);
+            shiftAllStrokesOf(drag.id, dx, dy);
+          }
+          syncUI();
+          drawEdit();
+          return;
+        }
+
+        if (active && active.pointerId === e.pointerId) {
+          const a = active;
+          active = null;
+          try { canvas.releasePointerCapture(e.pointerId); } catch (err) { /* noop */ }
+          if (!a.moved) {
+            syncUI();
+            drawEdit();
+            return;
+          }
+          const pts = simplifyStroke(a.pts);
+          if (pts.length >= 2) {
+            const sp = startPosFor(a.id, a.step);
+            if (sp) pts[0] = [round1(sp.x), round1(sp.y)];
+            const st = prepStroke({ id: a.id, step: a.step, pts: pts, dribble: a.dribble });
+            if (st.total >= MIN_STROKE_LEN) {
+              pushUndo(a.snapshot);
+              setStroke(a.id, a.step, pts, a.dribble);
+              // ⚽가 아직 운동장에 없으면 드리블 선수 발앞에 자동으로 놓는다
+              if (a.dribble && !placed.ball) {
+                const b0 = dribbleBallPoint(st, 0, 0);
+                placed.ball = clampTokenPos(round1(b0.x), round1(b0.y));
+                toast('⚡ 드리블 · ⚽ 공도 발앞에 자동으로 놓았어요!');
+              }
+            }
+          }
+          syncUI();
+          drawEdit();
+        }
+      }
+
+      canvas.addEventListener('pointerdown', onCanvasPointerDown);
+      canvas.addEventListener('pointermove', onCanvasPointerMove);
+      canvas.addEventListener('pointerup', onCanvasPointerUp);
+      canvas.addEventListener('pointercancel', onCanvasPointerUp);
+      canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+      // ---------- 장면 전환: 🎯 훈련(콘) / 🆚 경기(상대 선수) ----------
+      function applySceneButtons() {
+        const btns = sceneRow.querySelectorAll('.scene-btn');
+        for (let i = 0; i < btns.length; i++) {
+          const on = btns[i].dataset.scene === scene;
+          btns[i].classList.toggle('selected', on);
+          btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+        }
+      }
+
+      function setScene(s) {
+        if (s !== 'train' && s !== 'match') return;
+        if (s === scene) return;
+        if (playing) stopPlayback();
+        if (active) active = null;
+        if (canvasDrag) {
+          try { canvas.releasePointerCapture(canvasDrag.pointerId); } catch (err) { /* noop */ }
+          canvasDrag = null;
+        }
+        dragShift = null;
+        cleanupTrayDrag();
+        scene = s;
+        armedId = null;
+        armedNew = null;
+        if (selectedId && !tokenVisible(selectedId)) selectedId = null;
+        applySceneButtons();
+        renderTray();
+        syncUI();
+        drawEdit();
+        toast(s === 'train' ? '🎯 훈련 모드 · 콘을 놓아보세요!' : '🆚 경기 모드 · 상대 선수를 놓아보세요!');
+      }
+
+      // ---------- 모드 · 예시 ----------
+      // ⚽가 지금 단계 시작 때(앞 단계 패스·드리블 끝) 선택한 선수 곁(화면 60px ≈ 토큰 지름 2배)에 있으면 ⚡ 드리블 선택 가능
+      // — 같은 단계에 ⚽ 공 이동(패스·슛) 동선이 있으면 드리블과 함께 쓸 수 없어 불가
+      function dribbleCanSelect() {
+        const tk = selectedId ? TOKEN_BY_ID[selectedId] : null;
+        if (!tk || tk.kind === 'ball' || tk.kind === 'cone' || tk.kind === 'opp') return false;
+        if (!placed[selectedId] || !placed.ball || !W || !H) return false;
+        // 같은 단계에 ⚽ 공 이동(패스·슛) 동선이 있으면 드리블 금지 — 다음 순서에서
+        if (stepHasBallStroke(activeStep)) return false;
+        const pp = startPosFor(selectedId, activeStep);
+        if (!pp) return false;
+        const nearPx = (nx, ny) => Math.hypot(((pp.x - nx) / 100) * W, ((pp.y - ny) / 100) * H) <= DRIBBLE_NEAR_PX;
+        // (a) 단계 시작 때의 공 위치 — 앞 단계 공 동선의 끝점(패스 도착)·드리블 발앞 포함
+        const bp = startPosFor('ball', activeStep);
+        return !!(bp && nearPx(bp.x, bp.y));
+      }
+
+      // draw 모드에서만 드리블 도구로 그릴 수 있다
+      function dribbleEligible() {
+        if (mode !== 'draw') return false;
+        return dribbleCanSelect();
+      }
+
+      function dribbleOffMsg() {
+        const selKind = selectedId && TOKEN_BY_ID[selectedId] ? TOKEN_BY_ID[selectedId].kind : null;
+        if (selKind === 'opp') return '상대 선수는 🏃 이동 동선만 그릴 수 있어요';
+        if (stepHasBallStroke(activeStep)) return '같은 단계에 공 이동이 있어요! 다음 순서에서 드리블하세요';
+        return '공이 가까이 올 때만 드리블 가능!';
+      }
+
+      function clearDribbleNote() {
+        clearTimeout(dribbleNoteTimer);
+        dribbleNoteTimer = 0;
+        dribbleNote = '';
+      }
+
+      // ⚡ 드리블이 막혔을 때의 짧은 안내 — 운동장 아래 힌트 바에 잠깐 띄운다
+      function flashDribbleNote(msg) {
+        clearTimeout(dribbleNoteTimer);
+        dribbleNote = msg || dribbleOffMsg();
+        dribbleNoteTimer = setTimeout(() => {
+          dribbleNote = '';
+          dribbleNoteTimer = 0;
+          updateHint();
+        }, 2800);
+        updateHint();
+      }
+
+      // 한 줄 3버튼(✋ 배치 · 🏃 이동 · ⚡ 드리블) 상태를 맞춘다
+      function updateModeRow() {
+        const can = dribbleCanSelect();
+        // ⚡ 드리블 중 공이 멀어졌거나 다른 선수·공을 골랐거나 단계가 바뀌면 자동으로 🏃 이동으로 복귀
+        if (mode === 'draw' && drawTool === 'dribble' && !can) {
+          drawTool = 'move';
+          flashDribbleNote(dribbleOffMsg());
+        }
+        const btns = modeRow.querySelectorAll('.mode-btn');
+        for (let i = 0; i < btns.length; i++) {
+          const act = btns[i].dataset.act;
+          const on = (act === 'place' && mode === 'place')
+            || (act === 'move' && mode === 'draw' && drawTool !== 'dribble')
+            || (act === 'dribble' && mode === 'draw' && drawTool === 'dribble');
+          btns[i].classList.toggle('selected', on);
+          btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+          if (act === 'dribble') {
+            btns[i].classList.toggle('disabled', !can);
+            btns[i].setAttribute('aria-disabled', !can ? 'true' : 'false');
+            btns[i].title = can ? '' : dribbleOffMsg();
+          }
+        }
+      }
+
+      function setDrawTool(t) {
+        drawTool = (t === 'dribble' && dribbleEligible()) ? 'dribble' : 'move';
+        updateModeRow();
+      }
+
+      function setMode(m) {
+        mode = m;
+        armedId = null;
+        armedNew = null;
+        active = null;
+        if (m === 'place') drawTool = 'move';
+        if (m === 'draw' && selectedId && TOKEN_BY_ID[selectedId] && TOKEN_BY_ID[selectedId].kind === 'cone') selectedId = null;
+        updateModeRow();
+        updateHint();
+      }
+
+      function tokenName(id) {
+        return TOKEN_BY_ID[id] ? TOKEN_BY_ID[id].name : '';
+      }
+
+      function updateHint() {
+        let text = '';
+        const anyPlaced = Object.keys(placed).length > 0;
+        const selKind = selectedId && TOKEN_BY_ID[selectedId] ? TOKEN_BY_ID[selectedId].kind : null;
+        const selIsPlayer = !!selKind && selKind !== 'ball' && selKind !== 'cone' && selKind !== 'opp';
+        if (playing) {
+          text = '';
+        } else if (active) {
+          text = '';
+        } else if (dribbleNote) {
+          text = dribbleNote;
+        } else if (mode === 'place') {
+          if (armedNew === 'cone') text = '콘이 놓일 자리를 운동장에서 눌러주세요!';
+          else if (armedNew === 'opp') text = '상대 선수가 놓일 자리를 운동장에서 눌러주세요!';
+          else if (armedId) text = tokenName(armedId) + '은 놓을 자리를 운동장에서 눌러주세요!';
+          else if (selectedId && placed[selectedId]) text = '끌어서 옮기기 · × 누르면 운동장 밖으로';
+          else if (!anyPlaced) text = '운동장 밖 선수를 끌어다 운동장에 놓아보세요!';
+          else text = '선수를 끌어다 놓거나, 운동장 위 선수를 옮겨보세요';
+        } else {
+          if (!anyPlaced) text = '먼저 ✋ 배치에서 선수를 운동장에 놓아주세요';
+          else if (selectedId === 'ball' && placed.ball) text = stepHasDribble(activeStep)
+            ? activeStep + '단계 · ⚽ 같은 단계에 드리블이 있어요! 다음 순서에서 패스·슛하세요'
+            : activeStep + '단계 · ⚽ 공은 점선 패스·슛으로 그려져요!';
+          else if (selKind === 'opp' && placed[selectedId]) text = '상대 선수는 🏃 이동 동선만 그릴 수 있어요';
+          else if (selIsPlayer && placed[selectedId] && !dribbleEligible()) text = stepHasBallStroke(activeStep)
+            ? '같은 단계에 공 이동이 있어요! 다음 순서에서 드리블하세요'
+            : '공이 가까이 올 때만 드리블 가능!';
+          else if (drawTool === 'dribble') text = (selectedId && placed[selectedId])
+            ? activeStep + '단계 ⚡ 드리블 · ' + tokenName(selectedId) + '의 물결선을 그려보세요!'
+            : activeStep + '단계 ⚡ 드리블 · 선수를 누르고 발앞으로 이어 그려보세요!';
+          else if (selectedId && placed[selectedId]) text = activeStep + '단계 · ' + tokenName(selectedId) + '의 동선을 쭉 그려보세요!';
+          else text = activeStep + '단계 · 움직일 선수를 누르고, 그 선수에서 이어 쓱 그려보세요!';
+        }
+        hintTextEl.textContent = text;
+        hintEl.classList.toggle('show', !!text);
+        // 🏃 이동 / ⚡ 드리블 모드에서 선택한 토큰이 지금 단계에 동선이 있으면 인라인 '이 동선 삭제 ×' 필
+        const selStroke = (!playing && !active && mode === 'draw' && selectedId && placed[selectedId])
+          ? findStroke(selectedId, activeStep) : null;
+        const showDel = !!(text && selStroke && tokenVisible(selStroke.id));
+        hintEl.classList.toggle('has-del', showDel);
+        // 안 보일 때는 버튼 글자도 비워 힌트 바 textContent가 안내 문구만 담도록 유지
+        hintDelBtn.textContent = showDel ? '이 동선 삭제 ×' : '';
+      }
+
+      // 예시: 2번 → ⭐ 패스(1단계) → ⭐ ⚡ 드리블 돌파(물결 금색선·⚽ 발앞 동행) + 3번 오른쪽 침투(2단계 동시) → ⚽ 골문 왼쪽 구석 슈팅(3단계)
+      const SAMPLE = {
+        placed: {
+          p2: { x: 26, y: 76 },
+          p1: { x: 44, y: 60 },
+          p3: { x: 74, y: 56 },
+          gk: { x: 50, y: 11.5 },
+          ball: { x: 28, y: 74.5 }
+        },
+        strokes: [
+          // 1단계: 2번 → ★ 쪽으로 ⚽ 패스 (끝점은 ★ 드리블 시작 발앞으로 자동 보정)
+          { id: 'ball', step: 1, pts: [[28, 74.5], [31, 70.5], [35.5, 66], [40, 61.5], [44.5, 56.5]] },
+          // 2단계: ★ ⚡ 드리블 돌파 (물결 금색 선 · ⚽가 ★ 발앞에 자동 동행)
+          { id: 'p1', step: 2, dribble: true, pts: [[44, 60], [45, 52], [43.5, 44], [39.5, 36], [34, 29], [30, 25.5], [26.5, 24]] },
+          // 2단계 동시: 3번 오른쪽 침투
+          { id: 'p3', step: 2, pts: [[74, 56], [73, 48], [70.5, 41], [67, 34], [63.5, 28], [62, 26]] },
+          // 3단계: ⚽ 골문 왼쪽 구석으로 슈팅 (시작점은 ★ 드리블 끝 발앞으로 자동 보정)
+          { id: 'ball', step: 3, pts: [[21.96, 22.38], [25.5, 19], [29.5, 15.2], [34, 11.4], [38.5, 8.4], [42.3, 4.8]] }
+        ]
+      };
+
+      function loadSample() {
+        if (playing) stopPlayback();
+        pushUndo(takeSnapshot());
+        placed = {};
+        strokes = [];
+        activeStep = 1;
+        stepCount = DEFAULT_STEP_COUNT;
+        playerCount = DEFAULT_PLAYERS;
+        // 예시가 더 높은 번호의 선수를 쓰면 자동으로 펼침
+        const refIds = Object.keys(SAMPLE.placed).concat(SAMPLE.strokes.map((s) => s.id));
+        refIds.forEach((id) => {
+          const idx = ROSTER_INDEX[id];
+          if (typeof idx === 'number' && idx < ALL_PLAYERS.length && idx + 1 > playerCount) {
+            playerCount = Math.min(MAX_PLAYERS, idx + 1);
+          }
+        });
+        Object.keys(SAMPLE.placed).forEach((id) => {
+          placed[id] = { x: SAMPLE.placed[id].x, y: SAMPLE.placed[id].y };
+        });
+        SAMPLE.strokes.forEach((s) => {
+          strokes.push(prepStroke({ id: s.id, step: s.step, pts: s.pts.map(([x, y]) => [x, y]), dribble: !!s.dribble }));
+        });
+        sortStrokes();
+        // 이어짐 자동 맞춤 ①: 드리블로 가는 패스의 도착점 = 드리블 시작 시 공(발앞) 위치
+        const sampleDrib = strokes.filter((s) => s.dribble).sort((a, b) => a.step - b.step)[0];
+        if (sampleDrib) {
+          const b0 = dribbleBallPoint(sampleDrib, 0, 0);
+          let pass = null;
+          for (const s of strokes) {
+            if (s.id === 'ball' && s.step < sampleDrib.step && (!pass || s.step > pass.step)) pass = s;
+          }
+          if (pass && pass.pts.length >= 2) {
+            pass.pts[pass.pts.length - 1] = [round1(b0.x), round1(b0.y)];
+            prepStroke(pass);
+          }
+        }
+        // 이어짐 자동 맞춤 ②: 공 동선의 시작점 = 앞 단계(패스 끝 또는 드리블 발앞)의 공 위치
+        strokes.filter((s) => s.id === 'ball').sort((a, b) => a.step - b.step).forEach((s) => {
+          const sp = startPosFor('ball', s.step);
+          if (sp) {
+            s.pts[0] = [round1(sp.x), round1(sp.y)];
+            prepStroke(s);
+          }
+        });
+        const mx = maxStepUsed();
+        if (mx > stepCount) stepCount = Math.min(MAX_STEPS, mx);
+        selectedId = null;
+        armedId = null;
+        armedNew = null;
+        active = null;
+        dragShift = null;
+        renderTray();
+        syncUI();
+        startPlayback();
+        toast('예시 플레이를 불러왔어요!');
+      }
+
+      // ---------- 저장 용량 표시 (구글 시트 저장용 압축 JSON) ----------
+      function buildCompact() {
+        const t = {};
+        allKnownTokens().forEach((tk) => {
+          if (!placed[tk.id]) return;
+          t[tk.id] = [round1(placed[tk.id].x), round1(placed[tk.id].y)];
+        });
+        const s = strokes.map((st) => {
+          const row = [st.id, st.step, st.pts.map(([x, y]) => [round1(x), round1(y)])];
+          if (st.dribble) row.push(1);   // 4번째 자리 1 = ⚡ 드리블
+          return row;
+        });
+        return { v: 2, sc: scene, t: t, s: s };
+      }
+
+      function updateSizeInfo() {
+        if (!Object.keys(placed).length) {
+          sizeInfoEl.textContent = '저장 용량: 0B';
+          sizeInfoEl.removeAttribute('title');
+          return;
+        }
+        const json = JSON.stringify(buildCompact());
+        const bytes = new TextEncoder().encode(json).length;
+        sizeInfoEl.textContent = '저장 용량: 약 ' + (bytes >= 1000 ? (bytes / 1024).toFixed(1) + 'KB' : bytes + 'B');
+        sizeInfoEl.title = json;
+      }
+
+      function syncUI() {
+        const anyPlaced = Object.keys(placed).length > 0;
+        const anyStroke = sceneStrokes().length > 0;
+        undoBtn.disabled = undoStack.length === 0;
+        clearBtn.disabled = !anyPlaced;
+        playBtn.disabled = !anyStroke;
+        updatePlayButton();
+        renderStepBar();
+        updateTray();
+        updateModeRow();
+        updateHint();
+        updateSizeInfo();
+      }
+
+      // ---------- 버튼 이벤트 ----------
+      sceneRow.addEventListener('click', (e) => {
+        const btn = e.target.closest('.scene-btn');
+        if (!btn) return;
+        setScene(btn.dataset.scene);
+      });
+
+      modeRow.addEventListener('click', (e) => {
+        const btn = e.target.closest('.mode-btn');
+        if (!btn) return;
+        const act = btn.dataset.act;
+        // 흐린(비활성) ⚡ 드리블도 탭하면 왜 안 되는지 힌트 바에 잠깐 보여준다
+        if (act === 'dribble' && !dribbleCanSelect()) {
+          if (playing) stopPlayback();
+          flashDribbleNote(dribbleOffMsg());
+          return;
+        }
+        if (playing) stopPlayback();
+        clearDribbleNote();
+        if (act === 'place') {
+          setMode('place');
+        } else if (act === 'dribble') {
+          setMode('draw');
+          setDrawTool('dribble');
+        } else {
+          setMode('draw');
+          setDrawTool('move');
+        }
+        syncUI();
+        drawEdit();
+      });
+
+      stepPills.addEventListener('click', (e) => {
+        const btn = e.target.closest('.step-pill');
+        if (!btn) return;
+        if (playing) stopPlayback();
+        clearDribbleNote();
+        if (btn.dataset.add) {
+          if (stepCount < MAX_STEPS) {
+            stepCount += 1;
+            activeStep = stepCount;
+          }
+        } else if (btn.dataset.step) {
+          activeStep = clamp(parseInt(btn.dataset.step, 10) || 1, 1, stepCount);
+        }
+        syncUI();
+        drawEdit();
+      });
+
+      undoBtn.addEventListener('click', undo);
+      hintDelBtn.addEventListener('click', () => {
+        if (playing || active) return;
+        if (!selectedId || !placed[selectedId]) return;
+        const s = findStroke(selectedId, activeStep);
+        if (s && tokenVisible(s.id)) deleteStroke(s);
+      });
+      clearBtn.addEventListener('click', clearBoard);
+      playBtn.addEventListener('click', () => {
+        if (playing) stopPlayback();
+        else startPlayback();
+      });
+      sampleBtn.addEventListener('click', loadSample);
+
+      // ---------- 앱 연동: 열기(기존 움직임 불러오기) · 닫기 · 완료 ----------
+      function applyCompact(json) {
+        let o = null;
+        try { o = typeof json === 'string' ? JSON.parse(json) : json; } catch (e) { o = null; }
+        if (!o || typeof o !== 'object' || !o.t || !Array.isArray(o.s)) return false;
+        placed = {};
+        strokes = [];
+        scene = o.sc === 'match' ? 'match' : 'train';
+        Object.keys(o.t).forEach((id) => {
+          const p = o.t[id];
+          if (!ensureDynToken(id)) return;
+          if (!Array.isArray(p) || p.length < 2) return;
+          const x = Number(p[0]), y = Number(p[1]);
+          if (!isFinite(x) || !isFinite(y)) return;
+          placed[id] = clampTokenPos(round1(x), round1(y));
+        });
+        o.s.forEach((row) => {
+          if (!Array.isArray(row) || row.length < 3) return;
+          const id = row[0];
+          if (!ensureDynToken(id)) return;
+          const pts = (Array.isArray(row[2]) ? row[2] : [])
+            .filter((p) => Array.isArray(p) && p.length >= 2)
+            .map((p) => [Number(p[0]) || 0, Number(p[1]) || 0]);
+          if (pts.length < 2) return;
+          strokes.push(prepStroke({
+            id: id,
+            step: clamp(Number(row[1]) || 1, 1, MAX_STEPS),
+            pts: pts,
+            dribble: !!row[3] && id !== 'ball'
+          }));
+        });
+        sortStrokes();
+        stepCount = Math.max(DEFAULT_STEP_COUNT, Math.min(MAX_STEPS, maxStepUsed()));
+        activeStep = 1;
+        return true;
+      }
+
+      function resetEditor() {
+        if (playing) stopPlayback();
+        if (active) active = null;
+        if (canvasDrag) {
+          try { canvas.releasePointerCapture(canvasDrag.pointerId); } catch (err) { /* noop */ }
+          canvasDrag = null;
+        }
+        dragShift = null;
+        cleanupTrayDrag();
+        clearDribbleNote();
+        undoStack = [];
+        armedId = null;
+        armedNew = null;
+        selectedId = null;
+        active = null;
+        mode = 'place';
+        drawTool = 'move';
+        placed = {};
+        strokes = [];
+        coneTokens.length = 0;
+        oppTokens.length = 0;
+        Object.keys(TOKEN_BY_ID).forEach((k) => {
+          if (k.charAt(0) === 'c' || k.charAt(0) === 'o') delete TOKEN_BY_ID[k];
+        });
+        coneSeq = 0;
+        oppSeq = 0;
+        scene = 'train';
+        playerCount = DEFAULT_PLAYERS;
+        stepCount = DEFAULT_STEP_COUNT;
+        activeStep = 1;
+      }
+
+      function openEditor(json, onDone) {
+        resetEditor();
+        editorDoneCb = typeof onDone === 'function' ? onDone : null;
+        if (json) applyCompact(json);
+        applySceneButtons();
+        renderTray();
+        const root = document.getElementById('mvEditor');
+        root.classList.add('open');
+        root.setAttribute('aria-hidden', 'false');
+        document.body.classList.add('mv-open');
+        syncUI();
+        requestAnimationFrame(() => {
+          layoutPitch();
+          drawEdit();
+        });
+      }
+
+      function closeEditor(payload) {
+        if (playing) stopPlayback();
+        const root = document.getElementById('mvEditor');
+        root.classList.remove('open');
+        root.setAttribute('aria-hidden', 'true');
+        document.body.classList.remove('mv-open');
+        const cb = editorDoneCb;
+        editorDoneCb = null;
+        if (typeof cb === 'function') cb(payload);
+      }
+
+      document.getElementById('mvCancel').addEventListener('click', () => {
+        closeEditor(null);
+      });
+
+      document.getElementById('mvDone').addEventListener('click', () => {
+        if (playing) stopPlayback();
+        const has = Object.keys(placed).length > 0 || strokes.length > 0;
+        const payload = has ? JSON.stringify(buildCompact()) : '';
+        closeEditor(payload);
+      });
+
+      // ---------- 시작 ----------
+      applySceneButtons();
+      renderTray();
+      if (window.ResizeObserver) {
+        new ResizeObserver(() => layoutPitch()).observe(pitchStage);
+      }
+      window.addEventListener('resize', layoutPitch);
+      window.addEventListener('orientationchange', () => setTimeout(layoutPitch, 150));
+      if (window.visualViewport) window.visualViewport.addEventListener('resize', layoutPitch);
+
+      updatePlayButton();
+      updateModeRow();
+      syncUI();
+      layoutPitch();
+
+      window.SiwonMoveEditor = { open: openEditor, close: function () { closeEditor(null); } };
+    })();
+  })();
   </script>
 </body>
 </html>
