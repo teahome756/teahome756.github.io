@@ -657,7 +657,7 @@
       font-size: var(--fs-label);
       font-weight: var(--fw-label);
       color: var(--text-muted);
-      margin-top: 4px;
+      margin-top: 0;
       text-align: center;
       line-height: 1.25;
       white-space: nowrap;
@@ -1131,10 +1131,10 @@
                 </div>
                 <input type="text" id="f-formation" placeholder="직접 입력">
                 <p class="hint formation-hint" id="formationHint"></p>
+                <div class="pitch-picked" id="pitchPicked">오늘 내 위치 선택!! 👉</div>
               </div>
               <div id="pitchWrap" style="display:none;">
                 <div class="pitch" id="pitch" aria-label="8인제 포메이션 자리 선택"></div>
-                <div class="pitch-picked" id="pitchPicked">👆 오늘 내 위치 선택!!</div>
               </div>
             </div>
           </div>
@@ -1652,7 +1652,7 @@
           el.textContent = '⭐ 내 자리: ' + state.formationSpot;
           el.classList.add('on');
         } else {
-          el.textContent = '👆 오늘 내 위치 선택!!';
+          el.textContent = '오늘 내 위치 선택!! 👉';
           el.classList.remove('on');
         }
       }
