@@ -1,15 +1,15 @@
 /**
- * 김시원 축구일지 — Google Sheets 자동 동기화 백엔드 (Google Apps Script)
+ * 시원이의 축구일지 — Google Sheets 자동 동기화 백엔드 (Google Apps Script)
  *
  * 설치 방법 (1분):
- * 1. 새 구글 스프레드시트 생성 (예: "시원이 축구일지")
+ * 1. 새 구글 스프레드시트 생성 (예: "시원이의 축구일지")
  * 2. 상단 메뉴 [확장 프로그램] → [Apps Script]
  * 3. 기존 내용을 모두 지우고 이 파일 내용을 그대로 붙여넣기 → 저장
  * 4. 우측 상단 [배포] → [새 배포] → 유형: [웹 앱]
  *    - 실행 주체: 나(본인)
  *    - 액세스 권한: 모든 사용자 (Anyone)
  * 5. 배포 완료 후 나오는 웹 앱 URL(https://script.google.com/macros/s/.../exec)을
- *    시원이 축구일지 앱 [설정] 탭에 붙여넣으면 자동 동기화 완료!
+ *    시원이의 축구일지 앱 [설정] 탭에 붙여넣으면 자동 동기화 완료!
  *
  * v1.1: 축구일지(records)와 완전히 분리된 개인운동(personal) 시트 탭을 추가.
  *       - personal 헤더: id | date | kind | count | minutes | updatedAt
