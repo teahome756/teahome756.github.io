@@ -315,7 +315,7 @@
       background: var(--bg);
       border: 1px solid var(--line);
       border-radius: 11px;
-      padding: 5px 7px 5px 9px;
+      padding: 3px 5px 3px 9px;
       min-width: 0;
     }
 
@@ -334,19 +334,25 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 2px;
+      gap: 4px;
       min-width: 0;
     }
 
+    /* 골·어시 카운터는 박스는 유지하고 높이만 낮춘 슬림 − / + 버튼 */
     .counter-btn {
-      width: 38px;
-      height: 38px;
+      width: 30px;
+      height: 30px;
+      padding: 0;
       flex: 0 0 auto;
-      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
       border: 1px solid var(--line);
       background: var(--surface);
       color: var(--text);
-      font-size: 20px;
+      font-family: var(--font-family);
+      font-size: 16px;
       font-weight: 700;
       cursor: pointer;
       line-height: 1;
@@ -355,9 +361,9 @@
     .counter-btn:active { background: var(--surface-2); transform: scale(0.95); }
 
     .counter-val {
-      font-size: 17px;
+      font-size: 14px;
       font-weight: 800;
-      min-width: 20px;
+      min-width: 18px;
       text-align: center;
       font-variant-numeric: tabular-nums;
     }
@@ -1139,7 +1145,7 @@
           </div>
 
           <div class="field row" id="ratingField" style="display:none;">
-            <div class="lbl">오늘 내 평점<span class="rating-label" id="ratingLabel">0점</span></div>
+            <div class="lbl">오늘 내 평점<span class="rating-label" id="ratingLabel">0 / 5</span></div>
             <div class="rating-stars" id="ratingStars" role="group" aria-label="오늘 내 평점">
               <button type="button" class="rating-star" data-val="1" aria-label="1점">☆</button>
               <button type="button" class="rating-star" data-val="2" aria-label="2점">☆</button>
@@ -1726,7 +1732,7 @@
           btn.textContent = on ? '★' : '☆';
           btn.setAttribute('aria-pressed', on ? 'true' : 'false');
         });
-        document.getElementById('ratingLabel').textContent = val > 0 ? val + ' / 5' : '0점';
+        document.getElementById('ratingLabel').textContent = val + ' / 5';
       }
 
       function setGoalsAssists(goals, assists) {
