@@ -130,10 +130,10 @@
       flex: 0 0 auto;
     }
 
-    main { padding: 8px 12px 10px; }
+    main { padding: 6px 12px 10px; }
 
     .demo-note {
-      margin: 0 0 8px;
+      margin: 0 0 4px;
       text-align: center;
       font-size: 11.5px;
       font-weight: 600;
@@ -145,7 +145,7 @@
       background: var(--surface);
       border: 1px solid var(--line);
       border-radius: var(--radius);
-      padding: 10px;
+      padding: 8px 10px;
       box-shadow: var(--shadow);
     }
 
@@ -154,8 +154,8 @@
       background: var(--surface-2);
       border: 1px solid var(--line);
       border-radius: 12px;
-      padding: 5px 5px 4px;
-      margin-bottom: 8px;
+      padding: 4px 5px 3px;
+      margin-bottom: 6px;
     }
     .tray-head {
       display: flex;
@@ -308,7 +308,7 @@
       align-items: center;
       gap: 6px;
       margin-bottom: 8px;
-      padding: 4px 5px 4px 9px;
+      padding: 2px 5px 2px 9px;
       background: var(--surface-2);
       border: 1px solid var(--line);
       border-radius: 12px;
@@ -433,7 +433,7 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
-      margin-top: 10px;
+      margin-top: 8px;
     }
 
     .mode-btn {
@@ -461,11 +461,65 @@
       color: #FFFFFF;
     }
 
+    /* ---------- ✏️ 동선 그리기 도구 (🏃 이동 / ⚡ 드리블) ---------- */
+    .tool-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 5px;
+    }
+    .tool-row[hidden] { display: none; }
+    .tool-pill {
+      flex: 0 0 auto;
+      min-height: 32px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      border: 1.5px solid var(--line);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      padding: 0 11px;
+      cursor: pointer;
+      white-space: nowrap;
+      touch-action: manipulation;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.08s ease, opacity 0.15s ease;
+    }
+    .tool-pill:active:not(:disabled) { transform: scale(0.97); }
+    .tool-pill:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+    .tool-pill.selected {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #FFFFFF;
+    }
+    .tool-pill[data-dribble="1"].selected {
+      background: var(--gold-soft);
+      border-color: #D9A514;
+      color: var(--gold);
+    }
+    .tool-hint {
+      flex: 1 1 auto;
+      min-width: 0;
+      font-size: 10.5px;
+      line-height: 1.25;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: -0.02em;
+      text-align: right;
+    }
+
     .ctrl-row {
       display: grid;
       grid-template-columns: 1fr 1fr 1.15fr;
       gap: 8px;
-      margin-top: 8px;
+      margin-top: 6px;
     }
 
     .ctrl-btn {
@@ -504,7 +558,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-top: 8px;
+      margin-top: 6px;
     }
 
     .sample-btn {
@@ -593,6 +647,12 @@
           <button type="button" class="mode-btn" data-mode="draw" aria-pressed="false">✏️ 동선 그리기</button>
         </div>
 
+        <div class="tool-row" id="toolRow" role="group" aria-label="동선 도구" hidden>
+          <button type="button" class="tool-pill selected" data-dribble="0" aria-pressed="true">🏃 이동</button>
+          <button type="button" class="tool-pill" data-dribble="1" aria-pressed="false" disabled>⚡ 드리블</button>
+          <span class="tool-hint" id="toolHint" aria-live="polite"></span>
+        </div>
+
         <div class="ctrl-row">
           <button type="button" class="ctrl-btn" id="undoBtn" disabled>↩ 되돌리기</button>
           <button type="button" class="ctrl-btn" id="clearBtn" disabled>🗑 지우기</button>
@@ -630,6 +690,8 @@
       const dragGhost = document.getElementById('dragGhost');
       const toastEl = document.getElementById('toast');
       const stepPills = document.getElementById('stepPills');
+      const toolRow = document.getElementById('toolRow');
+      const toolHint = document.getElementById('toolHint');
 
       // ---------- 선수 8명 (★ 시원 · GK · 2~7) + 공 ----------
       const ALL_PLAYERS = [
@@ -676,6 +738,15 @@
         ball: { color: '#FFFFFF', width: 4.5, dash: [10, 7] }
       };
 
+      // ---------- ⚡ 드리블 ----------
+      const DRIBBLE_LEAD_PX = 17;       // 공이 선수 발앞에 떠 있는 거리(px)
+      const DRIBBLE_BOBBLE_PX = 2.4;    // 재생 중 공이 살짝 톡톡 흔들리는 폭(px)
+      const DRIBBLE_WAVE_LEN_PX = 15;   // 물결선 한 파장 길이(px)
+      const DRIBBLE_WAVE_AMP_PX = 3.4;  // 물결선 좌우 진폭(px)
+      const DRIBBLE_WAVE_SEGS = 12;     // 파장당 샘플 수
+      const DRIBBLE_NEAR_PX = 55;       // 지금 단계 시작 때 공이 선수 곁(약 2× 토큰 지름)에 있어야 드리블 가능
+      const DRIBBLE_BLEND = 0.14;       // 드리블 시작 14% 동안 이전 단계 공 위치 → 발앞으로 부드럽게 이동
+
       // ---------- 상태 ----------
       let W = 0, H = 0, DPR = 1;
       let playerCount = DEFAULT_PLAYERS; // 트레이에 보이는 선수 수 (4~8)
@@ -684,6 +755,7 @@
       let activeStep = 1;    // 지금 그리는 중인 순서 번호
       let stepCount = DEFAULT_STEP_COUNT; // 표시 중인 순서 버튼 수
       let mode = 'place';    // 'place' | 'draw'
+      let drawTool = 'move'; // 'move' | 'dribble' (✏️ 동선 그리기 도구)
       let selectedId = null; // 운동장 위에서 선택된 토큰
       let armedId = null;    // 트레이에서 탭해 놓기를 기다리는 토큰
       let active = null;     // 동선 그리는 중인 획
@@ -818,6 +890,9 @@
         pitchCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
         paintPitch(pitchCtx);
 
+        // 캔버스 폭이 바뀌면 px 기반 물결선을 다시 계산
+        for (const s of strokes) if (s.dribble) buildWavy(s);
+
         if (playing && playTimeline) drawPlayback((performance.now() - playStart) % playTimeline.cycle);
         else drawEdit();
       }
@@ -855,6 +930,8 @@
           s.cum.push(total);
         }
         s.total = total;
+        if (s.dribble) buildWavy(s);
+        else { s.wavy = null; s.wavySegs = 0; s.waveCount = 0; s.waveLen = 0; }
         return s;
       }
 
@@ -951,6 +1028,94 @@
         return out;
       }
 
+      // ---------- ⚡ 드리블 (물결선 · 공 발앞 동행) ----------
+      function pxUnit() { return W > 0 ? W / 100 : 3.45; }   // 1단위 = W/100 px
+
+      // 동선 위 거리 d(단위) 지점의 물결선 좌표 — 양 끝은 진폭 0이라 시작·끝점이 동선과 정확히 일치
+      function wavyPointAt(s, d) {
+        const L = s.total;
+        const unit = pxUnit();
+        const t = L > 0 ? clamp(d / L, 0, 1) : 0;
+        const p = pointAt(s, t);
+        const eps = clamp(6 / Math.max(1, L * unit), 0.002, 0.06);
+        const a = pointAt(s, Math.max(0, t - eps));
+        const b = pointAt(s, Math.min(1, t + eps));
+        let tx = b[0] - a[0], ty = (b[1] - a[1]) * Y_SCALE;
+        const tl = Math.hypot(tx, ty);
+        if (tl > 1e-9) { tx /= tl; ty /= tl; } else { tx = 1; ty = 0; }
+        const nWaves = s.waveCount || 1;
+        const amp = DRIBBLE_WAVE_AMP_PX / unit;
+        const taper = Math.min((s.waveLen || L) * 0.85, L * 0.18);
+        const env = taper > 0 ? Math.min(1, d / taper, (L - d) / taper) : 1;
+        const off = amp * env * Math.sin((2 * Math.PI * nWaves * d) / Math.max(L, 1e-6));
+        const mx = p[0] + (-ty) * off;
+        const my = p[1] * Y_SCALE + tx * off;
+        return [mx, my / Y_SCALE];
+      }
+
+      function buildWavy(s) {
+        const L = s.total;
+        const unit = pxUnit();
+        const target = Math.max(0.01, DRIBBLE_WAVE_LEN_PX / unit);
+        s.waveCount = Math.max(1, Math.round(L / target));
+        s.waveLen = L / s.waveCount;
+        const M = s.waveCount * DRIBBLE_WAVE_SEGS;
+        const out = [];
+        for (let i = 0; i <= M; i++) out.push(wavyPointAt(s, (L * i) / M));
+        s.wavy = out;
+        s.wavySegs = M;
+      }
+
+      // 재생 중 p(0~1) 만큼 그려진 물결선 조각
+      function wavyUpTo(s, p) {
+        if (!s.wavy) return [];
+        const tt = clamp(p, 0, 1);
+        if (tt <= 0) return [];
+        const L = s.total;
+        const target = tt * L;
+        const M = s.wavySegs;
+        const out = [s.wavy[0]];
+        for (let i = 1; i <= M; i++) {
+          const d = (L * i) / M;
+          if (d < target - 1e-9) out.push(s.wavy[i]);
+          else break;
+        }
+        out.push(wavyPointAt(s, target));
+        return out;
+      }
+
+      // 드리블 중 공의 위치: 선수 진행 방향(접선) 17px 앞 + 살짝 톡톡(bobblePx)
+      function dribbleBallPoint(s, t, bobblePx) {
+        const tt = clamp(t, 0, 1);
+        const unit = pxUnit();
+        const p = pointAt(s, tt);
+        const eps = clamp(6 / Math.max(1, s.total * unit), 0.002, 0.06);
+        const a = pointAt(s, Math.max(0, tt - eps));
+        const b = pointAt(s, Math.min(1, tt + eps));
+        let tx = b[0] - a[0], ty = (b[1] - a[1]) * Y_SCALE;
+        const tl = Math.hypot(tx, ty);
+        if (tl > 1e-9) { tx /= tl; ty /= tl; } else { tx = 1; ty = 0; }
+        const lead = DRIBBLE_LEAD_PX / unit;
+        const bob = (bobblePx || 0) / unit;
+        const mx = p[0] + tx * lead + (-ty) * bob;
+        const my = p[1] * Y_SCALE + ty * lead + tx * bob;
+        let nx = mx;
+        let ny = my / Y_SCALE;
+        if (W > 0 && H > 0) {
+          const rx = (TOKEN_R / W) * 100, ry = (TOKEN_R / H) * 100;
+          nx = clamp(nx, rx, 100 - rx);
+          ny = clamp(ny, ry, 100 - ry);
+        }
+        return { x: nx, y: ny };
+      }
+
+      // 획이 끝난 뒤의 '공' 위치 (공 동선이면 끝점, 드리블이면 선수 발앞)
+      function ballEndOf(s) {
+        if (s.id === 'ball') { const e = endOf(s); return { x: e[0], y: e[1] }; }
+        if (s.dribble) { const b = dribbleBallPoint(s, 1, 0); return { x: b.x, y: b.y }; }
+        return null;
+      }
+
       // ---------- 단계(stroke) 관리 ----------
       function rosterOrder(id) {
         const i = ROSTER_INDEX[id];
@@ -983,6 +1148,19 @@
 
       // 해당 단계가 시작되는 순간의 토큰 위치 (앞 단계 동선의 끝점, 없으면 처음 놓은 자리)
       function startPosFor(id, step) {
+        if (id === 'ball') {
+          // 공은 이전 단계의 공 동선 끝, 또는 드리블 선수의 발앞에서 이어진다
+          let latest = null;
+          for (const s of strokes) {
+            if (s.step >= step) continue;
+            const be = ballEndOf(s);
+            if (!be) continue;
+            if (!latest || s.step >= latest.step) latest = { step: s.step, pos: be };
+          }
+          if (latest) return latest.pos;
+          const b0 = placed.ball;
+          return b0 ? { x: b0.x, y: b0.y } : null;
+        }
         const base = placed[id];
         if (!base) return null;
         let latest = null;
@@ -1022,16 +1200,33 @@
         }
       }
 
-      function setStroke(id, step, pts) {
+      function setStroke(id, step, pts, dribble) {
         const old = findStroke(id, step);
         const oldEnd = old ? endOf(old) : startPosFor(id, step);
-        const st = prepStroke({ id: id, step: step, pts: pts.map(([x, y]) => [x, y]) });
+        // 이 단계가 끝난 뒤의 '공' 위치 (바꾸기 전 상태)
+        const oldBallAnchor = id !== 'ball' ? startPosFor('ball', step + 1) : null;
+        const st = prepStroke({ id: id, step: step, pts: pts.map(([x, y]) => [x, y]), dribble: !!dribble && id !== 'ball' });
         const newEnd = endOf(st);
         if (oldEnd) shiftStrokesAfter(id, step, newEnd[0] - oldEnd.x, newEnd[1] - oldEnd.y);
         if (old) strokes[strokes.indexOf(old)] = st;
         else strokes.push(st);
         sortStrokes();
         if (step > stepCount) stepCount = Math.min(MAX_STEPS, step);
+        // 이동 ↔ 드리블이 바뀌어 이 단계 끝의 공 위치가 달라지면, 뒤 단계의 패스·슛도 새 공 위치에서 이어지도록 함께 민다
+        if (id !== 'ball') {
+          const newBallAnchor = startPosFor('ball', step + 1);
+          if (oldBallAnchor && newBallAnchor) {
+            const dx = newBallAnchor.x - oldBallAnchor.x, dy = newBallAnchor.y - oldBallAnchor.y;
+            if (Math.abs(dx) > 0.01 || Math.abs(dy) > 0.01) {
+              for (const b of strokes) {
+                if (b.id === 'ball' && b.step > step) {
+                  b.pts = b.pts.map(([x, y]) => [round1(x + dx), round1(y + dy)]);
+                  prepStroke(b);
+                }
+              }
+            }
+          }
+        }
       }
 
       function removeStrokesOf(id) {
@@ -1257,7 +1452,7 @@
           const sh = dragOf(s);
           const ox = sh ? sh.dx : 0, oy = sh ? sh.dy : 0;
           const alpha = editStrokeStyle(s).alpha;
-          drawLine(ctx, s.dense, style, alpha, 0, ox, oy);
+          drawLine(ctx, (s.dribble && s.wavy) ? s.wavy : s.dense, style, alpha, 0, ox, oy);
           drawArrowHead(ctx, s, style, alpha, ox, oy);
         }
         // 1-2) 순서 번호 배지 (토큰 아래에 깔리도록 먼저)
@@ -1277,14 +1472,19 @@
 
         // 3) 그리는 중인 동선 미리보기
         if (active && active.pts.length >= 2) {
-          const tmp = prepStroke({ id: active.id, step: active.step, pts: active.pts });
+          const tmp = prepStroke({ id: active.id, step: active.step, pts: active.pts, dribble: active.dribble });
           const style = PATH_STYLES[TOKEN_BY_ID[active.id].kind];
-          drawLine(ctx, tmp.dense, style, 0.96, 0, 0, 0);
+          drawLine(ctx, (tmp.dribble && tmp.wavy) ? tmp.wavy : tmp.dense, style, 0.96, 0, 0, 0);
           if (tmp.total > 1.5) {
             drawArrowHead(ctx, tmp, style, 0.96, 0, 0);
             drawStepBadge(ctx, tmp, 1, '#0F7A4A', 0, 0);
           }
           drawFingerDot(ctx, active.pts[active.pts.length - 1], style.color);
+          if (tmp.dribble) {
+            // 그리는 중에도 ⚽가 발앞에 미리 붙어 따라온다
+            const bp = dribbleBallPoint(tmp, 1, 0);
+            drawTokenAt(ctx, 'ball', bp.x, bp.y, { selected: false });
+          }
         }
 
         // 4) × 배지 (배치/이동 모드에서 선택된 토큰)
@@ -1335,17 +1535,20 @@
         ctx.drawImage(pitchLayer, 0, 0, W, H);
 
         const ids = placedIds();
+        let showBall = !!placed.ball;
 
         // 1) 고스트: 모든 단계의 동선을 흐리게
         for (const s of strokes) {
           const style = PATH_STYLES[TOKEN_BY_ID[s.id].kind];
-          drawLine(ctx, s.dense, style, 0.2, style.width - 1.5, 0, 0);
+          const line = (s.dribble && s.wavy) ? s.wavy : s.dense;
+          drawLine(ctx, line, style, 0.2, style.width - 1.5, 0, 0);
           drawArrowHead(ctx, s, style, 0.28, 0, 0);
         }
 
         // 2) 지나간 단계는 진하게 + 토큰 위치 갱신
         const pos = {};
         for (const id of ids) pos[id] = { x: placed[id].x, y: placed[id].y };
+        if (!pos.ball && placed.ball) pos.ball = { x: placed.ball.x, y: placed.ball.y };
 
         let playStep = null;
         for (const seg of tl.segs) {
@@ -1353,22 +1556,60 @@
             playStep = seg.step;
             for (const s of strokesAtStep(seg.step)) {
               const style = PATH_STYLES[TOKEN_BY_ID[s.id].kind];
-              drawLine(ctx, s.dense, style, 1, 0, 0, 0);
+              const line = (s.dribble && s.wavy) ? s.wavy : s.dense;
+              drawLine(ctx, line, style, 1, 0, 0, 0);
               drawArrowHead(ctx, s, style, 1, 0, 0);
               const end = endOf(s);
               pos[s.id] = { x: end[0], y: end[1] };
+              if (s.dribble) {
+                // 드리블이 끝나면 공은 선수 발앞에 그대로 놓인다 (다음 단계 패스·슛이 여기서 이어짐)
+                const bp = dribbleBallPoint(s, 1, 0);
+                pos.ball = { x: bp.x, y: bp.y };
+                showBall = true;
+              } else if (s.id === 'ball') {
+                showBall = true;
+              }
             }
           } else if (e >= seg.start) {
             playStep = seg.step;
             const p = clamp((e - seg.start) / seg.dur, 0, 1);
+            // 이 단계가 시작되는 순간의 공 위치 (앞 단계가 끝난 실제 자리)
+            const prevBall = pos.ball ? { x: pos.ball.x, y: pos.ball.y } : null;
             for (const s of strokesAtStep(seg.step)) {
               const style = PATH_STYLES[TOKEN_BY_ID[s.id].kind];
-              if (p > 0) {
-                const part = traceUpTo(s, p);
-                if (part.length >= 2) drawLine(ctx, part, style, 1, 0, 0, 0);
+              if (s.dribble) {
+                if (p > 0) {
+                  const part = wavyUpTo(s, p);
+                  if (part.length >= 2) drawLine(ctx, part, style, 1, 0, 0, 0);
+                }
+                const pt = pointAt(s, p);
+                pos[s.id] = { x: pt[0], y: pt[1] };
+                // ⚽는 선수 발앞에서 살짝 톡톡(보블) — 시작·끝에서는 진폭 0
+                const bob = Math.sin(e * 0.018) * DRIBBLE_BOBBLE_PX * Math.sin(Math.PI * p);
+                const raw = dribbleBallPoint(s, p, bob);
+                // 이전 단계 끝에서 공이 발앞 위치와 다르면, 시작 14% 동안 그 차이를 부드럽게 줄여 이어준다 (순간이동 없음)
+                let bx = raw.x, by = raw.y;
+                if (prevBall) {
+                  const raw0 = dribbleBallPoint(s, 0, 0);
+                  const dx = prevBall.x - raw0.x, dy = prevBall.y - raw0.y;
+                  if (Math.abs(dx) > 0.005 || Math.abs(dy) > 0.005) {
+                    const k = clamp(p / DRIBBLE_BLEND, 0, 1);
+                    const keep = 1 - k * k * (3 - 2 * k);
+                    bx += dx * keep;
+                    by += dy * keep;
+                  }
+                }
+                pos.ball = { x: bx, y: by };
+                showBall = true;
+              } else {
+                if (p > 0) {
+                  const part = traceUpTo(s, p);
+                  if (part.length >= 2) drawLine(ctx, part, style, 1, 0, 0, 0);
+                }
+                const pt = pointAt(s, p);
+                pos[s.id] = { x: pt[0], y: pt[1] };
+                if (s.id === 'ball') showBall = true;
               }
-              const pt = pointAt(s, p);
-              pos[s.id] = { x: pt[0], y: pt[1] };
             }
             break;
           } else {
@@ -1382,8 +1623,12 @@
           drawStepBadge(ctx, s, on ? 1 : 0.75, on ? '#E67E22' : '#14211A', 0, 0);
         }
 
-        // 4) 토큰 (완료된 단계 끝 위치에 머무름)
-        for (const id of ids) drawTokenAt(ctx, id, pos[id].x, pos[id].y, { selected: false });
+        // 4) 토큰 (완료된 단계 끝 위치에 머무름) — 공은 선수들 위에 마지막으로
+        for (const id of ids) {
+          if (id === 'ball' && !showBall) continue;
+          drawTokenAt(ctx, id, pos[id].x, pos[id].y, { selected: false });
+        }
+        if (showBall && ids.indexOf('ball') === -1) drawTokenAt(ctx, 'ball', pos.ball.x, pos.ball.y, { selected: false });
 
         setPlayHighlight(playStep);
       }
@@ -1628,7 +1873,11 @@
       function takeSnapshot() {
         return JSON.stringify({
           placed: placed,
-          strokes: strokes.map((s) => ({ id: s.id, step: s.step, pts: s.pts.map(([x, y]) => [x, y]) })),
+          strokes: strokes.map((s) => {
+            const o = { id: s.id, step: s.step, pts: s.pts.map(([x, y]) => [x, y]) };
+            if (s.dribble) o.dribble = 1;
+            return o;
+          }),
           activeStep: activeStep,
           stepCount: stepCount,
           playerCount: playerCount
@@ -1644,7 +1893,7 @@
         strokes = [];
         (snap.strokes || []).forEach((s) => {
           if (s && TOKEN_BY_ID[s.id] && Array.isArray(s.pts) && s.pts.length >= 2) {
-            strokes.push(prepStroke({ id: s.id, step: s.step || 1, pts: s.pts }));
+            strokes.push(prepStroke({ id: s.id, step: s.step || 1, pts: s.pts, dribble: !!(s.dribble || s.d) }));
           }
         });
         sortStrokes();
@@ -1817,9 +2066,12 @@
           return;
         }
         const sp = startPosFor(targetId, activeStep);
+        // 선택이 바뀌었을 수 있으니 드리블 가능 여부를 먼저 갱신 (불가하면 자동으로 🏃 이동으로 복귀)
+        updateToolRow();
         active = {
           id: targetId,
           step: activeStep,
+          dribble: drawTool === 'dribble' && targetId !== 'ball',
           pointerId: e.pointerId,
           pts: [[sp.x, sp.y]],
           moved: false,
@@ -1923,10 +2175,16 @@
           if (pts.length >= 2) {
             const sp = startPosFor(a.id, a.step);
             if (sp) pts[0] = [round1(sp.x), round1(sp.y)];
-            const st = prepStroke({ id: a.id, step: a.step, pts: pts });
+            const st = prepStroke({ id: a.id, step: a.step, pts: pts, dribble: a.dribble });
             if (st.total >= MIN_STROKE_LEN) {
               pushUndo(a.snapshot);
-              setStroke(a.id, a.step, pts);
+              setStroke(a.id, a.step, pts, a.dribble);
+              // ⚽가 아직 운동장에 없으면 드리블 선수 발앞에 자동으로 놓는다
+              if (a.dribble && !placed.ball) {
+                const b0 = dribbleBallPoint(st, 0, 0);
+                placed.ball = clampTokenPos(round1(b0.x), round1(b0.y));
+                toast('⚡ 드리블 · ⚽ 공도 발앞에 자동으로 놓았어요!');
+              }
             }
           }
           syncUI();
@@ -1941,6 +2199,43 @@
       canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
       // ---------- 모드 · 예시 ----------
+      // ⚽가 지금 단계 시작 시점에 선택한 선수 곁(화면 55px ≈ 토큰 지름 2배)에 있을 때만 ⚡ 드리블 선택 가능
+      function dribbleEligible() {
+        if (mode !== 'draw') return false;
+        if (!selectedId || selectedId === 'ball' || !TOKEN_BY_ID[selectedId] || TOKEN_BY_ID[selectedId].kind === 'ball') return false;
+        if (!placed[selectedId] || !placed.ball || !W || !H) return false;
+        const pp = startPosFor(selectedId, activeStep);
+        const bp = startPosFor('ball', activeStep);
+        if (!pp || !bp) return false;
+        const dx = ((pp.x - bp.x) / 100) * W;
+        const dy = ((pp.y - bp.y) / 100) * H;
+        return Math.hypot(dx, dy) <= DRIBBLE_NEAR_PX;
+      }
+
+      function updateToolRow() {
+        toolRow.hidden = mode !== 'draw';
+        const can = dribbleEligible();
+        // 공이 멀어졌거나 다른 선수·공을 골랐거나 단계가 바뀌면 자동으로 🏃 이동으로 복귀
+        if (!can && drawTool === 'dribble') drawTool = 'move';
+        const btns = toolRow.querySelectorAll('.tool-pill');
+        for (let i = 0; i < btns.length; i++) {
+          const isDrib = btns[i].dataset.dribble === '1';
+          const on = isDrib ? (drawTool === 'dribble') : (drawTool !== 'dribble');
+          btns[i].classList.toggle('selected', on);
+          btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+          if (isDrib) {
+            btns[i].disabled = !can;
+            btns[i].title = can ? '' : '공이 가까이 올 때만 드리블 가능!';
+          }
+        }
+        if (toolHint) toolHint.textContent = (mode === 'draw' && !can) ? '공이 가까이 올 때만 드리블 가능!' : '';
+      }
+
+      function setDrawTool(t) {
+        drawTool = (t === 'dribble' && dribbleEligible()) ? 'dribble' : 'move';
+        updateToolRow();
+      }
+
       function setMode(m) {
         mode = m;
         armedId = null;
@@ -1950,6 +2245,7 @@
           b.classList.toggle('selected', on);
           b.setAttribute('aria-pressed', on ? 'true' : 'false');
         });
+        updateToolRow();
         updateHint();
       }
 
@@ -1970,6 +2266,10 @@
         } else {
           if (active) text = '';
           else if (!anyPlaced) text = '먼저 ✋ 배치/이동에서 선수를 운동장에 놓아주세요';
+          else if (selectedId === 'ball' && placed.ball) text = activeStep + '단계 · ⚽ 공은 점선 패스·슛으로 그려져요!';
+          else if (drawTool === 'dribble') text = (selectedId && placed[selectedId])
+            ? activeStep + '단계 ⚡ 드리블 · ' + tokenName(selectedId) + '의 물결선을 그려보세요!'
+            : activeStep + '단계 ⚡ 드리블 · 선수를 누르고 발앞으로 이어 그려보세요!';
           else if (selectedId && placed[selectedId]) text = activeStep + '단계 · ' + tokenName(selectedId) + '의 동선을 쭉 그려보세요!';
           else text = activeStep + '단계 · 움직일 선수를 누르고, 그 선수에서 이어 쓱 그려보세요!';
         }
@@ -1977,7 +2277,7 @@
         hintEl.classList.toggle('show', !!text);
       }
 
-      // 예시: 2번 → ⭐ 패스(1단계) → ⭐ 대각선 침투 + 3번 오른쪽 침투 + ⚽ 전진 패스 + 🧤 GK 위치 조정(2단계 동시) → ⚽ 슈팅(3단계)
+      // 예시: 2번 → ⭐ 패스(1단계) → ⭐ ⚡ 드리블 돌파(물결 금색선·⚽ 발앞 동행) + 3번 오른쪽 침투(2단계 동시) → ⚽ 골문 왼쪽 구석 슈팅(3단계)
       const SAMPLE = {
         placed: {
           p2: { x: 26, y: 76 },
@@ -1987,12 +2287,14 @@
           ball: { x: 28, y: 74.5 }
         },
         strokes: [
-          { id: 'ball', step: 1, pts: [[28, 74.5], [31.5, 71], [36.5, 69], [42.5, 67.2]] },
-          { id: 'p1', step: 2, pts: [[44, 60], [45, 52], [43.5, 44], [39.5, 36], [34, 29], [30, 25.5], [26.5, 24]] },
+          // 1단계: 2번 → ★ 쪽으로 ⚽ 패스 (끝점은 ★ 드리블 시작 발앞으로 자동 보정)
+          { id: 'ball', step: 1, pts: [[28, 74.5], [31, 70.5], [35.5, 66], [40, 61.5], [44.5, 56.5]] },
+          // 2단계: ★ ⚡ 드리블 돌파 (물결 금색 선 · ⚽가 ★ 발앞에 자동 동행)
+          { id: 'p1', step: 2, dribble: true, pts: [[44, 60], [45, 52], [43.5, 44], [39.5, 36], [34, 29], [30, 25.5], [26.5, 24]] },
+          // 2단계 동시: 3번 오른쪽 침투
           { id: 'p3', step: 2, pts: [[74, 56], [73, 48], [70.5, 41], [67, 34], [63.5, 28], [62, 26]] },
-          { id: 'ball', step: 2, pts: [[42.5, 67.2], [42.5, 59], [41, 51], [39, 43], [36.5, 36], [34, 31]] },
-          { id: 'gk', step: 2, pts: [[50, 11.5], [54, 11.3], [57.5, 11.8]] },
-          { id: 'ball', step: 3, pts: [[34, 31], [35.5, 25], [37.5, 18], [40, 11], [44, 5.8]] }
+          // 3단계: ⚽ 골문 왼쪽 구석으로 슈팅 (시작점은 ★ 드리블 끝 발앞으로 자동 보정)
+          { id: 'ball', step: 3, pts: [[21.96, 22.38], [25.5, 19], [29.5, 15.2], [34, 11.4], [38.5, 8.4], [42.3, 4.8]] }
         ]
       };
 
@@ -2016,9 +2318,30 @@
           placed[id] = { x: SAMPLE.placed[id].x, y: SAMPLE.placed[id].y };
         });
         SAMPLE.strokes.forEach((s) => {
-          strokes.push(prepStroke({ id: s.id, step: s.step, pts: s.pts.map(([x, y]) => [x, y]) }));
+          strokes.push(prepStroke({ id: s.id, step: s.step, pts: s.pts.map(([x, y]) => [x, y]), dribble: !!s.dribble }));
         });
         sortStrokes();
+        // 이어짐 자동 맞춤 ①: 드리블로 가는 패스의 도착점 = 드리블 시작 시 공(발앞) 위치
+        const sampleDrib = strokes.filter((s) => s.dribble).sort((a, b) => a.step - b.step)[0];
+        if (sampleDrib) {
+          const b0 = dribbleBallPoint(sampleDrib, 0, 0);
+          let pass = null;
+          for (const s of strokes) {
+            if (s.id === 'ball' && s.step < sampleDrib.step && (!pass || s.step > pass.step)) pass = s;
+          }
+          if (pass && pass.pts.length >= 2) {
+            pass.pts[pass.pts.length - 1] = [round1(b0.x), round1(b0.y)];
+            prepStroke(pass);
+          }
+        }
+        // 이어짐 자동 맞춤 ②: 공 동선의 시작점 = 앞 단계(패스 끝 또는 드리블 발앞)의 공 위치
+        strokes.filter((s) => s.id === 'ball').sort((a, b) => a.step - b.step).forEach((s) => {
+          const sp = startPosFor('ball', s.step);
+          if (sp) {
+            s.pts[0] = [round1(sp.x), round1(sp.y)];
+            prepStroke(s);
+          }
+        });
         const mx = maxStepUsed();
         if (mx > stepCount) stepCount = Math.min(MAX_STEPS, mx);
         selectedId = null;
@@ -2038,7 +2361,11 @@
           if (!placed[tk.id]) return;
           t[tk.id] = [round1(placed[tk.id].x), round1(placed[tk.id].y)];
         });
-        const s = strokes.map((st) => [st.id, st.step, st.pts.map(([x, y]) => [round1(x), round1(y)])]);
+        const s = strokes.map((st) => {
+          const row = [st.id, st.step, st.pts.map(([x, y]) => [round1(x), round1(y)])];
+          if (st.dribble) row.push(1);   // 4번째 자리 1 = ⚡ 드리블
+          return row;
+        });
         return { v: 2, t: t, s: s };
       }
 
@@ -2063,6 +2390,7 @@
         updatePlayButton();
         renderStepBar();
         updateTray();
+        updateToolRow();
         updateHint();
         updateSizeInfo();
       }
@@ -2073,6 +2401,15 @@
         if (!btn) return;
         if (playing) stopPlayback();
         setMode(btn.dataset.mode);
+        syncUI();
+        drawEdit();
+      });
+
+      toolRow.addEventListener('click', (e) => {
+        const btn = e.target.closest('.tool-pill');
+        if (!btn || btn.disabled) return;
+        if (playing) stopPlayback();
+        setDrawTool(btn.dataset.dribble === '1' ? 'dribble' : 'move');
         syncUI();
         drawEdit();
       });
@@ -2110,6 +2447,7 @@
       window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 150));
 
       updatePlayButton();
+      updateToolRow();
       syncUI();
       resizeCanvas();
     })();
