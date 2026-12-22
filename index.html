@@ -638,6 +638,9 @@
       font-size: var(--fs-label);
       font-weight: var(--fw-label);
       color: var(--text-muted);
+      margin-top: 4px;
+      text-align: center;
+      line-height: 1.25;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -1105,7 +1108,6 @@
           <div class="field" id="formationField" style="display:none;">
             <div class="formation-head">
               <label class="lbl" for="f-formation">포메이션 (8인제)</label>
-              <span class="pitch-picked" id="pitchPicked">👆 오늘 뛴 자리를 선택해줘</span>
             </div>
             <div class="formation-grid">
               <div class="formation-side">
@@ -1119,6 +1121,7 @@
               </div>
               <div id="pitchWrap" style="display:none;">
                 <div class="pitch" id="pitch" aria-label="8인제 포메이션 자리 선택"></div>
+                <div class="pitch-picked" id="pitchPicked">👆 오늘 뛴 자리 선택!!</div>
               </div>
             </div>
           </div>
@@ -1629,7 +1632,7 @@
           el.textContent = '⭐ 내 자리: ' + state.formationSpot;
           el.classList.add('on');
         } else {
-          el.textContent = '👆 오늘 뛴 자리를 선택해줘';
+          el.textContent = '👆 오늘 뛴 자리 선택!!';
           el.classList.remove('on');
         }
       }
