@@ -1628,6 +1628,7 @@
 
       // 8인제(필드 플레이어 7 + 골키퍼 1)라서 2~4줄, 각 줄 1~5명, 합계가 정확히 7명일 때만 포메이션으로 인정한다.
       // 구분자 없이 숫자만(232 → 2-3-2, 2311 → 2-3-1-1) 또는 -, ., 공백으로 구분해 입력해도 같은 값으로 본다.
+      // 한 칸에 두 자리 숫자가 들어오면(2-3-11, 11-3-2 등) 숫자를 모두 낱개로 풀어 다시 계산한다(2-3-11 → 2-3-1-1).
       function parseFormation(text) {
         const s = String(text || '').trim().replace(/[－–—−]/g, '-').replace(/[．。]/g, '.');
         if (!s) return null;
@@ -1636,7 +1637,11 @@
           parts = s.split('');
         } else {
           parts = s.split(/[-\s.]+/).filter((p) => p !== '');
-          if (parts.some((p) => !/^\d+$/.test(p))) return null;
+          if (!parts.length || parts.some((p) => !/^\d+$/.test(p))) return null;
+          // '2-3-11'처럼 한 칸에 두 자리 숫자가 들어오면 두 자리를 이어 입력한 것으로 보고 낱개로 풀어 본다.
+          if (parts.some((p) => p.length >= 2)) {
+            parts = parts.join('').split('');
+          }
         }
         if (parts.length < 2 || parts.length > 4) return null;
         const nums = parts.map(Number);
@@ -2130,7 +2135,7 @@
       });
 
       document.getElementById('f-formation').addEventListener('input', (e) => {
-        const raw = e.target.value.trim();
+        let raw = e.target.value.trim();
         if (!raw) {
           // 칸을 다 지우면 피치가 사라지지 않도록 기본 포메이션(3-2-2)으로 돌아간다.
           state.formation = DEFAULT_FORMATION;
@@ -2138,6 +2143,21 @@
           setFormationHint(false);
           renderPitch();
           return;
+        }
+        // 숫자는 최대 4개(4줄)까지만 쓸 수 있다. 5번째 숫자가 들어오면 4번째 숫자까지만 남기고 잘라낸다.
+        // 구분자가 섞여 있어도('2-3-1-1-1') 숫자 개수만 센다.
+        if (raw.replace(/\D/g, '').length > 4) {
+          let kept = '';
+          let count = 0;
+          for (const ch of e.target.value) {
+            if (/\d/.test(ch)) {
+              if (count >= 4) continue;
+              count++;
+            }
+            kept += ch;
+          }
+          e.target.value = kept;
+          raw = kept.trim();
         }
         const nums = parseFormation(raw);
         if (!nums) {
