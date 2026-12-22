@@ -492,6 +492,11 @@
     .pline.goal.top { top: 0; border-radius: 0 0 4px 4px; }
     .pline.goal.bottom { bottom: 0; border-radius: 4px 4px 0 0; }
 
+    .pitch.dense { aspect-ratio: 4 / 5.8; }
+    .pitch.dense button.pdot { width: 46px; }
+    .pitch.dense .pdot-circle { width: 36px; height: 36px; font-size: 11.5px; }
+    .pitch.dense .pdot-name { font-size: 10.5px; }
+
     button.pdot {
       position: absolute;
       transform: translate(-50%, -50%);
@@ -1193,7 +1198,7 @@
           rows.push(sides.map((side) => ({
             group: group,
             label: side,
-            spot: nums[li] === 1 ? roleKo : `${side} ${roleKo}`
+            spot: `${side} ${roleKo}`
           })));
         }
         rows.push([{ group: 'GK', label: '골키퍼', spot: '골키퍼' }]);
@@ -1227,6 +1232,7 @@
         if (state.formationSpot && !rows.some((row) => row.some((d) => d.spot === state.formationSpot))) {
           state.formationSpot = '';
         }
+        pitch.classList.toggle('dense', rows.length - 1 >= 4);
         ['half', 'circle', 'box top', 'box bottom', 'goal top', 'goal bottom'].forEach((cls) => {
           pitch.appendChild(makeEl('div', 'pline ' + cls));
         });
