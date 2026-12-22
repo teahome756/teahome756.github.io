@@ -1013,7 +1013,7 @@
       max-width: 600px;
       height: var(--tab-h);
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
     }
 
     .tab-btn {
@@ -1021,8 +1021,12 @@
       background: transparent;
       color: var(--text-muted);
       font-family: var(--font-family);
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      padding: 0 1px;
+      min-width: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -1031,7 +1035,7 @@
       cursor: pointer;
     }
 
-    .tab-btn .ico { font-size: 18px; line-height: 1; }
+    .tab-btn .ico { font-size: 17px; line-height: 1; }
     .tab-btn.active { color: var(--brand); }
 
     .hidden-input { display: none; }
@@ -1907,6 +1911,286 @@
     #mvEditor .scene-row { margin: 0; }
     #mvEditor .pitch-wrap { touch-action: none; }
 
+    /* ===== 개인운동 캘린더 (축구일지와 별도) ===== */
+    .p-cal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .p-cal-nav {
+      width: 38px;
+      height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-family);
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+    .p-cal-nav:active { background: var(--surface-2); transform: scale(0.96); }
+    .p-cal-month {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+    .p-cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      margin-bottom: 4px;
+    }
+    .p-cal-weekday {
+      text-align: center;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 2px 0;
+    }
+    .p-cal-weekday.sun { color: #C94848; }
+    .p-cal-weekday.sat { color: #3568C9; }
+    .p-cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+    .p-cal-day {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-height: 46px;
+      padding: 4px 0 3px;
+      border: 1px solid transparent;
+      border-radius: 11px;
+      background: transparent;
+      color: var(--text);
+      font-family: var(--font-family);
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+    }
+    .p-cal-day:active { transform: scale(0.95); }
+    .p-cal-day.other-month { color: var(--text-muted); opacity: 0.45; }
+    .p-cal-day.today { border-color: var(--brand); }
+    .p-cal-day.has-rec { background: var(--brand-soft); }
+    .p-cal-day.selected {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #FFFFFF;
+      opacity: 1;
+    }
+    .p-cal-num { display: block; }
+    .p-cal-mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 17px;
+      height: 15px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--brand);
+      color: #FFFFFF;
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+    .p-cal-day.selected .p-cal-mark { background: #FFFFFF; color: var(--brand); }
+    .p-cal-empty { height: 15px; }
+    .p-cal-day.sun .p-cal-num { color: #C94848; }
+    .p-cal-day.sat .p-cal-num { color: #3568C9; }
+    .p-cal-day.selected .p-cal-num { color: #FFFFFF; }
+
+    .p-kind-list-empty {
+      font-size: var(--fs-label);
+      color: var(--text-muted);
+      padding: 6px 0 2px;
+    }
+    .p-kind-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 0;
+      border-bottom: 1px dashed var(--line);
+    }
+    .p-kind-row:last-child { border-bottom: 0; padding-bottom: 0; }
+    .p-kind-name {
+      font-size: var(--fs-control);
+      font-weight: var(--fw-control);
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .p-kind-val {
+      font-size: var(--fs-label);
+      font-weight: 700;
+      color: var(--text-muted);
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* 날짜 탭 → 개인운동 입력 바텀시트 */
+    .p-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .p-modal.open { display: flex; }
+    .p-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(8, 16, 12, 0.46);
+    }
+    .p-sheet {
+      position: relative;
+      width: 100%;
+      max-width: 600px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: var(--surface);
+      border-radius: 18px 18px 0 0;
+      padding: 14px 14px calc(14px + env(safe-area-inset-bottom));
+      box-shadow: 0 -8px 24px rgba(10, 24, 17, 0.18);
+    }
+    .p-sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .p-sheet-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .p-sheet-close {
+      width: 34px;
+      height: 34px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--bg);
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .p-day-list { margin-bottom: 12px; }
+    .p-day-empty {
+      font-size: var(--fs-label);
+      color: var(--text-muted);
+      padding: 8px 0;
+    }
+    .p-day-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 0;
+      border-bottom: 1px dashed var(--line);
+    }
+    .p-day-row:last-child { border-bottom: 0; }
+    .p-day-info { min-width: 0; }
+    .p-day-kind {
+      font-size: var(--fs-control);
+      font-weight: 800;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .p-day-detail {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      margin-top: 1px;
+    }
+    .p-day-actions { display: flex; gap: 6px; flex: 0 0 auto; }
+    .p-day-actions button {
+      min-height: 34px;
+      padding: 0 10px;
+      font-size: 12.5px;
+      border-radius: 10px;
+    }
+    .p-kind-chips {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .p-kind-chips button.chip { padding: 5px 2px; }
+    .p-input-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 9px;
+    }
+    .p-input-row .field { margin-bottom: 0; }
+    .p-unit-input {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: var(--bg);
+      padding: 0 11px 0 0;
+      min-height: 44px;
+    }
+    .p-unit-input:focus-within { border-color: var(--brand); background: var(--surface); }
+    .p-unit-input input {
+      flex: 1;
+      min-width: 0;
+      width: 100%;
+      min-height: 42px;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      padding: 9px 11px;
+      font-family: var(--font-family);
+      font-size: var(--fs-input);
+      font-weight: 400;
+      line-height: 22px;
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+      text-align: left;
+    }
+    .p-unit-input input::-webkit-inner-spin-button,
+    .p-unit-input input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    .p-unit {
+      font-size: var(--fs-label);
+      font-weight: 700;
+      color: var(--text-muted);
+      flex: 0 0 auto;
+    }
+    .p-form-btns { display: flex; gap: 8px; margin-top: 10px; }
+    .p-form-btns .btn-primary { flex: 1; min-height: 46px; }
+    .p-form-btns .btn-secondary { min-height: 46px; }
+
   </style>
 </head>
 <body>
@@ -2100,6 +2384,38 @@
         <div id="entryList"></div>
       </section>
 
+      <!-- 개인운동 (축구일지와 완전히 별도) -->
+      <section id="view-personal" class="view">
+        <div class="card">
+          <div class="p-cal-head">
+            <button type="button" class="p-cal-nav" id="pPrevMonth" aria-label="이전 달">‹</button>
+            <div class="p-cal-month" id="pMonthLabel">2026년 12월</div>
+            <button type="button" class="p-cal-nav" id="pNextMonth" aria-label="다음 달">›</button>
+          </div>
+          <div class="p-cal-weekdays" aria-hidden="true">
+            <div class="p-cal-weekday sun">일</div>
+            <div class="p-cal-weekday">월</div>
+            <div class="p-cal-weekday">화</div>
+            <div class="p-cal-weekday">수</div>
+            <div class="p-cal-weekday">목</div>
+            <div class="p-cal-weekday">금</div>
+            <div class="p-cal-weekday sat">토</div>
+          </div>
+          <div class="p-cal-grid" id="pCalGrid" role="group" aria-label="개인운동 캘린더"></div>
+          <p class="hint">날짜를 누르면 그날의 개인운동을 종류·횟수·시간으로 기록할 수 있어요.</p>
+        </div>
+
+        <div class="filter-bar" id="personalRangeBar">
+          <button type="button" class="filter-btn active" data-range="month">이번 달</button>
+          <button type="button" class="filter-btn" data-range="all">전체</button>
+        </div>
+        <div class="kpi-grid" id="pKpiGrid"></div>
+        <div class="card" id="pKindCard">
+          <div class="section-title">종류별 합계</div>
+          <div id="pKindList"></div>
+        </div>
+      </section>
+
       <!-- 통계 -->
       <section id="view-stats" class="view">
         <div class="filter-bar" id="statsRangeBar">
@@ -2145,7 +2461,7 @@
           <p class="hint">동기화 연결 전에도 언제든 파일로 백업하거나 옮길 수 있어요.</p>
         </div>
 
-        <p class="app-version" id="appVersion">시원이 축구일지 v1.0</p>
+        <p class="app-version" id="appVersion">시원이 축구일지 v1.1</p>
       </section>
     </main>
 
@@ -2153,6 +2469,7 @@
       <div class="tabbar-inner">
         <button type="button" class="tab-btn active" data-tab="write"><span class="ico">✍️</span><span>기록 쓰기</span></button>
         <button type="button" class="tab-btn" data-tab="list"><span class="ico">📒</span><span>일지</span></button>
+        <button type="button" class="tab-btn" data-tab="personal"><span class="ico">💪</span><span>개인운동</span></button>
         <button type="button" class="tab-btn" data-tab="stats"><span class="ico">📊</span><span>통계</span></button>
         <button type="button" class="tab-btn" data-tab="settings"><span class="ico">⚙️</span><span>설정</span></button>
       </div>
@@ -2221,12 +2538,61 @@
     <div id="mvToast" class="mv-toast" role="status" aria-live="polite"></div>
   </div>
 
+  <!-- ===== 개인운동 날짜 입력 바텀시트 ===== -->
+  <div id="pModal" class="p-modal" aria-hidden="true">
+    <div class="p-backdrop" id="pBackdrop"></div>
+    <div class="p-sheet" role="dialog" aria-modal="true" aria-labelledby="pSheetTitle">
+      <div class="p-sheet-head">
+        <div class="p-sheet-title" id="pSheetTitle">날짜</div>
+        <button type="button" class="p-sheet-close" id="pSheetClose" aria-label="닫기">✕</button>
+      </div>
+      <div class="section-title">이 날 기록</div>
+      <div class="p-day-list" id="pDayList"></div>
+      <div class="section-title" id="pFormTitle">운동 추가</div>
+      <div class="field">
+        <label class="lbl" for="pKind">종류</label>
+        <div class="p-kind-chips" id="pKindChips">
+          <button type="button" class="chip" data-val="리프팅">리프팅</button>
+          <button type="button" class="chip" data-val="볼터치">볼터치</button>
+          <button type="button" class="chip" data-val="드리블">드리블</button>
+          <button type="button" class="chip" data-val="슈팅">슈팅</button>
+          <button type="button" class="chip" data-val="줄넘기">줄넘기</button>
+          <button type="button" class="chip" data-val="체력">체력</button>
+        </div>
+        <input type="text" id="pKind" placeholder="직접 입력 (예: 리프팅)" maxlength="20" autocomplete="off">
+      </div>
+      <div class="p-input-row">
+        <div class="field">
+          <label class="lbl" for="pCount">횟수</label>
+          <div class="p-unit-input">
+            <input type="number" id="pCount" inputmode="numeric" min="0" step="1" placeholder="0">
+            <span class="p-unit">회</span>
+          </div>
+        </div>
+        <div class="field">
+          <label class="lbl" for="pMinutes">시간</label>
+          <div class="p-unit-input">
+            <input type="number" id="pMinutes" inputmode="numeric" min="0" step="1" placeholder="0">
+            <span class="p-unit">분</span>
+          </div>
+        </div>
+      </div>
+      <p class="hint">종류를 고르거나 입력하고, 횟수·시간 중 하나 이상 적어 주세요.</p>
+      <div class="p-form-btns">
+        <button type="button" class="btn-secondary" id="pCancelEdit" style="display:none;">수정 취소</button>
+        <button type="button" class="btn-primary" id="pSaveBtn">추가하기</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
     (function () {
       const STORAGE_KEY = 'siwon_soccer_records_v1';
       const DELETED_KEY = 'siwon_soccer_deleted_v1';
+      const PERSONAL_KEY = 'siwon_personal_v1';
+      const PERSONAL_DELETED_KEY = 'siwon_personal_deleted_v1';
       const SYNC_URL_KEY = 'siwon_soccer_sync_url_v1';
       const DEFAULT_SYNC_URL = 'https://script.google.com/macros/s/AKfycbwR6iIKqT_5kaZGPE2V42rEJYjKnkvkS4rD6yc9AmVesj-46CGxmXx-SQtpyy5KYybjmw/exec';
       const DEFAULT_FORMATION = '3-2-2';
@@ -2236,6 +2602,8 @@
 
       let records = loadJson(STORAGE_KEY, []);
       let deletedIds = loadJson(DELETED_KEY, []);
+      let personal = loadJson(PERSONAL_KEY, []);
+      let personalDeletedIds = loadJson(PERSONAL_DELETED_KEY, []);
       let syncUrl = localStorage.getItem(SYNC_URL_KEY) || DEFAULT_SYNC_URL;
 
       let state = {
@@ -2250,6 +2618,15 @@
         editingId: null,
         listFilter: '전체',
         statsRange: 'month',
+        confirmDeleteId: null,
+        personalRange: 'month'
+      };
+
+      const pState = {
+        viewYear: new Date().getFullYear(),
+        viewMonth: new Date().getMonth() + 1,
+        selectedDate: null,
+        editingId: null,
         confirmDeleteId: null
       };
 
@@ -2352,8 +2729,22 @@
           const data = await res.json();
           if (data && data.ok && Array.isArray(data.records)) {
             mergeRecords(data.records);
+            if (Array.isArray(data.personal) || Array.isArray(data.personalDeletedIds)) {
+              const remotePersonal = Array.isArray(data.personal) ? data.personal : [];
+              const remoteDeleted = new Set((data.personalDeletedIds || []).map(String));
+              const remoteMap = new Map();
+              remotePersonal.forEach((p) => { if (p && p.id) remoteMap.set(String(p.id), p); });
+              const needUpsert = personal.filter((p) => {
+                const r = remoteMap.get(String(p.id));
+                return !r || String(p.updatedAt || '') > String(r.updatedAt || '');
+              });
+              const needDelete = personalDeletedIds.filter((id) => !remoteDeleted.has(String(id)));
+              mergePersonal(remotePersonal, data.personalDeletedIds || []);
+              if (needUpsert.length || needDelete.length) pushPersonalSync(needUpsert, needDelete);
+            }
             renderList();
             renderStats();
+            renderPersonal();
             setSyncPill('connected', '자동 동기화');
             document.getElementById('syncDetailHint').textContent = '마지막 동기화: ' + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
             if (!silent) toast('최신 일지를 불러왔어요');
@@ -2383,6 +2774,10 @@
               renderList();
               renderStats();
             }
+            if (Array.isArray(data.personal)) {
+              mergePersonal(data.personal, data.personalDeletedIds || []);
+              renderPersonal();
+            }
             setSyncPill('connected', '자동 동기화');
             document.getElementById('syncDetailHint').textContent = '마지막 동기화: ' + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
           } else {
@@ -2400,13 +2795,15 @@
           const res = await fetch(syncUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'sync', records })
+            body: JSON.stringify({ action: 'sync', records, personal, personalDeletedIds })
           });
           const data = await res.json();
           if (data && data.ok && Array.isArray(data.records)) {
             mergeRecords(data.records);
+            if (Array.isArray(data.personal)) mergePersonal(data.personal, data.personalDeletedIds || []);
             renderList();
             renderStats();
+            renderPersonal();
             setSyncPill('connected', '자동 동기화');
             document.getElementById('syncDetailHint').textContent = '마지막 동기화: ' + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
             toast('구글 시트와 동기화 완료!');
@@ -2430,6 +2827,446 @@
         } catch (err) {
           setSyncPill('error', '오프라인 저장');
         }
+      }
+
+      // ===== 개인운동 (축구일지 records와 완전히 분리된 저장·동기화) =====
+      const PERSONAL_KIND_PRESETS = ['리프팅', '볼터치', '드리블', '슈팅', '줄넘기', '체력'];
+      const WEEKDAY_KO = ['일', '월', '화', '수', '목', '금', '토'];
+
+      function savePersonalLocal() {
+        localStorage.setItem(PERSONAL_KEY, JSON.stringify(personal));
+        localStorage.setItem(PERSONAL_DELETED_KEY, JSON.stringify(personalDeletedIds));
+      }
+
+      function genPersonalId() {
+        return 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+      }
+
+      function normalizePersonal(r) {
+        return {
+          id: String(r.id || ''),
+          date: String(r.date || ''),
+          kind: String(r.kind || ''),
+          count: Number(r.count) || 0,
+          minutes: Number(r.minutes) || 0,
+          updatedAt: String(r.updatedAt || new Date().toISOString())
+        };
+      }
+
+      function sortPersonal() {
+        personal.sort((a, b) => {
+          if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+          return (a.updatedAt || '') < (b.updatedAt || '') ? 1 : -1;
+        });
+      }
+
+      function mergePersonal(remoteList, remoteDeletedIds) {
+        const delSet = new Set(personalDeletedIds.map(String));
+        if (Array.isArray(remoteDeletedIds)) {
+          remoteDeletedIds.forEach((id) => {
+            const s = String(id || '');
+            if (!s) return;
+            delSet.add(s);
+            if (personalDeletedIds.indexOf(s) < 0) personalDeletedIds.push(s);
+          });
+        }
+        const map = new Map();
+        personal.forEach((r) => {
+          if (r && r.id && !delSet.has(String(r.id))) map.set(String(r.id), normalizePersonal(r));
+        });
+        if (Array.isArray(remoteList)) {
+          remoteList.forEach((r) => {
+            if (!r || !r.id || delSet.has(String(r.id))) return;
+            const prev = map.get(String(r.id));
+            if (!prev || String(r.updatedAt || '') >= String(prev.updatedAt || '')) {
+              map.set(String(r.id), normalizePersonal(r));
+            }
+          });
+        }
+        personal = Array.from(map.values());
+        sortPersonal();
+        savePersonalLocal();
+      }
+
+      async function pushPersonalUpsert(rec) {
+        if (!syncUrl) return;
+        setSyncPill('connected', '저장 중…');
+        try {
+          const res = await fetch(syncUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'personalUpsert', record: rec })
+          });
+          const data = await res.json();
+          if (data && data.ok) {
+            if (Array.isArray(data.personal)) mergePersonal(data.personal, data.personalDeletedIds || []);
+            renderPersonal();
+            setSyncPill('connected', '자동 동기화');
+            document.getElementById('syncDetailHint').textContent = '마지막 동기화: ' + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+          } else {
+            throw new Error('save_failed');
+          }
+        } catch (err) {
+          setSyncPill('error', '오프라인 저장');
+          toast('폰에 먼저 저장했어요 (나중에 동기화)');
+        }
+      }
+
+      async function pushPersonalDelete(id) {
+        if (!syncUrl) return;
+        try {
+          const res = await fetch(syncUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'personalDelete', id })
+          });
+          const data = await res.json();
+          if (data && data.ok && Array.isArray(data.personal)) mergePersonal(data.personal, data.personalDeletedIds || []);
+          renderPersonal();
+          setSyncPill('connected', '자동 동기화');
+        } catch (err) {
+          setSyncPill('error', '오프라인 저장');
+        }
+      }
+
+      async function pushPersonalSync(list, delIds) {
+        if (!syncUrl) return;
+        if ((!list || !list.length) && (!delIds || !delIds.length)) return;
+        try {
+          const res = await fetch(syncUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'personalSync', personal: list || [], personalDeletedIds: delIds || [] })
+          });
+          const data = await res.json();
+          if (data && data.ok && Array.isArray(data.personal)) {
+            mergePersonal(data.personal, data.personalDeletedIds || []);
+            renderPersonal();
+          }
+        } catch (err) { /* 오프라인이면 다음 동기화 때 다시 시도 */ }
+      }
+
+      function renderPersonal() {
+        renderPersonalCalendar();
+        renderPersonalStats();
+      }
+
+      function personalCountByDate() {
+        const map = {};
+        personal.forEach((p) => {
+          if (!p.date) return;
+          map[p.date] = (map[p.date] || 0) + 1;
+        });
+        return map;
+      }
+
+      function renderPersonalCalendar() {
+        const y = pState.viewYear;
+        const m = pState.viewMonth;
+        const label = document.getElementById('pMonthLabel');
+        if (label) label.textContent = `${y}년 ${m}월`;
+        const grid = document.getElementById('pCalGrid');
+        if (!grid) return;
+        grid.innerHTML = '';
+        const counts = personalCountByDate();
+        const firstDow = new Date(y, m - 1, 1).getDay();
+        const daysInMonth = new Date(y, m, 0).getDate();
+        const prevMonthDays = new Date(y, m - 1, 0).getDate();
+        const totalCells = Math.ceil((firstDow + daysInMonth) / 7) * 7;
+        const today = todayStr();
+        for (let i = 0; i < totalCells; i++) {
+          let cy = y;
+          let cm = m;
+          let day;
+          let other = false;
+          if (i < firstDow) {
+            cm = m - 1;
+            if (cm < 1) { cm = 12; cy = y - 1; }
+            day = prevMonthDays - firstDow + 1 + i;
+            other = true;
+          } else if (i >= firstDow + daysInMonth) {
+            cm = m + 1;
+            if (cm > 12) { cm = 1; cy = y + 1; }
+            day = i - (firstDow + daysInMonth) + 1;
+            other = true;
+          } else {
+            day = i - firstDow + 1;
+          }
+          const ds = `${cy}-${String(cm).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+          const dow = i % 7;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'p-cal-day' + (other ? ' other-month' : '') + (dow === 0 ? ' sun' : dow === 6 ? ' sat' : '');
+          btn.dataset.date = ds;
+          if (ds === today) btn.classList.add('today');
+          const cnt = counts[ds] || 0;
+          if (cnt > 0) btn.classList.add('has-rec');
+          if (pState.selectedDate === ds) btn.classList.add('selected');
+          btn.setAttribute('aria-label', `${cy}년 ${cm}월 ${day}일${cnt ? ', 개인운동 ' + cnt + '건' : ''}`);
+          btn.appendChild(makeEl('span', 'p-cal-num', String(day)));
+          if (cnt > 0) btn.appendChild(makeEl('span', 'p-cal-mark', String(cnt)));
+          else btn.appendChild(makeEl('span', 'p-cal-empty'));
+          grid.appendChild(btn);
+        }
+      }
+
+      function personalDateTitle(ds) {
+        const parts = String(ds || '').split('-');
+        const y = Number(parts[0]);
+        const m = Number(parts[1]);
+        const d = Number(parts[2]);
+        const dt = new Date(y, m - 1, d);
+        const wk = WEEKDAY_KO[dt.getDay()] || '';
+        const thisYear = new Date().getFullYear();
+        return (y !== thisYear ? `${y}년 ` : '') + `${m}월 ${d}일 (${wk})`;
+      }
+
+      function personalDetailText(rec) {
+        const parts = [];
+        if (Number(rec.count) > 0) parts.push(`${rec.count}회`);
+        if (Number(rec.minutes) > 0) parts.push(`${rec.minutes}분`);
+        return parts.length ? parts.join(' · ') : '횟수·시간 없음';
+      }
+
+      function dayPersonal(dateStr) {
+        return personal.filter((p) => p.date === dateStr);
+      }
+
+      function openPersonalModal(dateStr) {
+        pState.selectedDate = dateStr;
+        pState.editingId = null;
+        pState.confirmDeleteId = null;
+        resetPersonalForm();
+        renderPersonalModal();
+        const modal = document.getElementById('pModal');
+        modal.classList.add('open');
+        modal.setAttribute('aria-hidden', 'false');
+        renderPersonalCalendar();
+      }
+
+      function closePersonalModal() {
+        const modal = document.getElementById('pModal');
+        modal.classList.remove('open');
+        modal.setAttribute('aria-hidden', 'true');
+        pState.selectedDate = null;
+        pState.editingId = null;
+        pState.confirmDeleteId = null;
+        renderPersonalCalendar();
+      }
+
+      function renderPersonalModal() {
+        if (!pState.selectedDate) return;
+        document.getElementById('pSheetTitle').textContent = personalDateTitle(pState.selectedDate);
+        document.getElementById('pFormTitle').textContent = pState.editingId ? '기록 수정' : '운동 추가';
+        document.getElementById('pSaveBtn').textContent = pState.editingId ? '수정 저장' : '추가하기';
+        document.getElementById('pCancelEdit').style.display = pState.editingId ? '' : 'none';
+        renderPersonalDayList();
+      }
+
+      function renderPersonalDayList() {
+        const box = document.getElementById('pDayList');
+        box.innerHTML = '';
+        const list = dayPersonal(pState.selectedDate);
+        if (!list.length) {
+          box.appendChild(makeEl('div', 'p-day-empty', '이 날은 아직 기록이 없어요. 아래에서 첫 운동을 추가해 보세요.'));
+          return;
+        }
+        list.forEach((rec) => {
+          const row = makeEl('div', 'p-day-row');
+          row.dataset.id = rec.id;
+          const info = makeEl('div', 'p-day-info');
+          info.appendChild(makeEl('div', 'p-day-kind', rec.kind || '운동'));
+          info.appendChild(makeEl('div', 'p-day-detail', personalDetailText(rec)));
+          row.appendChild(info);
+          const actions = makeEl('div', 'p-day-actions');
+          if (pState.confirmDeleteId === rec.id) {
+            const cancel = makeEl('button', 'btn-secondary', '취소');
+            cancel.type = 'button';
+            cancel.addEventListener('click', () => {
+              pState.confirmDeleteId = null;
+              renderPersonalDayList();
+            });
+            const ok = makeEl('button', 'btn-danger', '삭제 확인');
+            ok.type = 'button';
+            ok.addEventListener('click', () => deletePersonalEntry(rec.id));
+            actions.appendChild(cancel);
+            actions.appendChild(ok);
+          } else {
+            const edit = makeEl('button', 'btn-secondary', '수정');
+            edit.type = 'button';
+            edit.addEventListener('click', () => startPersonalEdit(rec));
+            const del = makeEl('button', 'btn-danger', '삭제');
+            del.type = 'button';
+            del.addEventListener('click', () => {
+              pState.confirmDeleteId = rec.id;
+              renderPersonalDayList();
+            });
+            actions.appendChild(edit);
+            actions.appendChild(del);
+          }
+          row.appendChild(actions);
+          box.appendChild(row);
+        });
+      }
+
+      function updatePersonalKindChips() {
+        const val = document.getElementById('pKind').value.trim();
+        document.querySelectorAll('#pKindChips .chip').forEach((btn) => {
+          btn.classList.toggle('selected', PERSONAL_KIND_PRESETS.indexOf(val) >= 0 && btn.dataset.val === val);
+        });
+      }
+
+      function resetPersonalForm() {
+        document.getElementById('pKind').value = '';
+        document.getElementById('pCount').value = '';
+        document.getElementById('pMinutes').value = '';
+        pState.editingId = null;
+        updatePersonalKindChips();
+        const formTitle = document.getElementById('pFormTitle');
+        if (formTitle) formTitle.textContent = '운동 추가';
+        const save = document.getElementById('pSaveBtn');
+        if (save) save.textContent = '추가하기';
+        const cancel = document.getElementById('pCancelEdit');
+        if (cancel) cancel.style.display = 'none';
+      }
+
+      function startPersonalEdit(rec) {
+        pState.editingId = rec.id;
+        pState.confirmDeleteId = null;
+        document.getElementById('pKind').value = rec.kind || '';
+        document.getElementById('pCount').value = Number(rec.count) > 0 ? String(rec.count) : '';
+        document.getElementById('pMinutes').value = Number(rec.minutes) > 0 ? String(rec.minutes) : '';
+        updatePersonalKindChips();
+        renderPersonalModal();
+        document.getElementById('pKind').focus();
+      }
+
+      function savePersonalEntry() {
+        if (!pState.selectedDate) return;
+        const kindInput = document.getElementById('pKind');
+        const kind = kindInput.value.trim();
+        if (!kind) {
+          toast('운동 종류를 입력해 주세요');
+          kindInput.focus();
+          return;
+        }
+        const countRaw = document.getElementById('pCount').value.trim();
+        const minRaw = document.getElementById('pMinutes').value.trim();
+        const count = countRaw === '' ? 0 : Number(countRaw);
+        const minutes = minRaw === '' ? 0 : Number(minRaw);
+        if (!Number.isFinite(count) || count < 0 || !Number.isInteger(count)) {
+          toast('횟수는 0 이상의 정수로 적어 주세요');
+          document.getElementById('pCount').focus();
+          return;
+        }
+        if (!Number.isFinite(minutes) || minutes < 0 || !Number.isInteger(minutes)) {
+          toast('시간은 0 이상의 분 단위로 적어 주세요');
+          document.getElementById('pMinutes').focus();
+          return;
+        }
+        if (count === 0 && minutes === 0) {
+          toast('횟수나 시간 중 하나는 입력해 주세요');
+          return;
+        }
+        const wasEdit = !!pState.editingId;
+        const now = new Date().toISOString();
+        let saved;
+        if (wasEdit) {
+          const idx = personal.findIndex((p) => p.id === pState.editingId);
+          if (idx < 0) {
+            resetPersonalForm();
+            renderPersonalModal();
+            return;
+          }
+          saved = Object.assign({}, personal[idx], { kind, count, minutes, updatedAt: now });
+          personal[idx] = saved;
+        } else {
+          saved = {
+            id: genPersonalId(),
+            date: pState.selectedDate,
+            kind,
+            count,
+            minutes,
+            updatedAt: now
+          };
+          personal.unshift(saved);
+        }
+        sortPersonal();
+        savePersonalLocal();
+        pState.confirmDeleteId = null;
+        resetPersonalForm();
+        renderPersonalModal();
+        renderPersonal();
+        pushPersonalUpsert(saved);
+        toast(wasEdit ? '개인운동 기록을 수정했어요' : '개인운동 기록을 추가했어요');
+      }
+
+      function deletePersonalEntry(id) {
+        personal = personal.filter((p) => p.id !== id);
+        if (personalDeletedIds.indexOf(id) < 0) personalDeletedIds.push(id);
+        pState.confirmDeleteId = null;
+        if (pState.editingId === id) resetPersonalForm();
+        savePersonalLocal();
+        renderPersonalModal();
+        renderPersonal();
+        pushPersonalDelete(id);
+        toast('개인운동 기록을 삭제했어요');
+      }
+
+      function renderPersonalStats() {
+        const currentMonth = todayStr().slice(0, 7);
+        const list = state.personalRange === 'month'
+          ? personal.filter((p) => String(p.date || '').startsWith(currentMonth))
+          : personal;
+        const days = new Set();
+        let totalCount = 0;
+        let totalMinutes = 0;
+        const byKind = {};
+        list.forEach((p) => {
+          if (p.date) days.add(p.date);
+          totalCount += Number(p.count) || 0;
+          totalMinutes += Number(p.minutes) || 0;
+          const k = p.kind || '운동';
+          if (!byKind[k]) byKind[k] = { count: 0, minutes: 0, records: 0, dates: new Set() };
+          byKind[k].count += Number(p.count) || 0;
+          byKind[k].minutes += Number(p.minutes) || 0;
+          byKind[k].records += 1;
+          if (p.date) byKind[k].dates.add(p.date);
+        });
+        const grid = document.getElementById('pKpiGrid');
+        grid.innerHTML = '';
+        const items = [
+          { label: '운동한 날', val: days.size + '일', sub: state.personalRange === 'month' ? '이번 달' : '전체 기간' },
+          { label: '총 기록', val: list.length + '건', sub: '날짜별 기록' },
+          { label: '총 횟수', val: totalCount + '회', sub: '횟수 합계' },
+          { label: '총 시간', val: totalMinutes + '분', sub: totalMinutes >= 60 ? Math.floor(totalMinutes / 60) + '시간 ' + (totalMinutes % 60) + '분' : '분 합계' }
+        ];
+        items.forEach((it) => {
+          const card = makeEl('div', 'kpi');
+          card.appendChild(makeEl('div', 'kpi-label', it.label));
+          card.appendChild(makeEl('div', 'kpi-val', String(it.val)));
+          card.appendChild(makeEl('div', 'kpi-sub', it.sub));
+          grid.appendChild(card);
+        });
+        const box = document.getElementById('pKindList');
+        box.innerHTML = '';
+        const rows = Object.entries(byKind).sort((a, b) => b[1].minutes - a[1].minutes || b[1].count - a[1].count || a[0].localeCompare(b[0]));
+        if (!rows.length) {
+          box.appendChild(makeEl('div', 'p-kind-list-empty', state.personalRange === 'month'
+            ? '이번 달 개인운동 기록이 아직 없어요. 캘린더에서 날짜를 눌러 추가해 보세요.'
+            : '아직 개인운동 기록이 없어요. 캘린더에서 날짜를 눌러 추가해 보세요.'));
+          return;
+        }
+        rows.forEach(([kind, v]) => {
+          const row = makeEl('div', 'p-kind-row');
+          row.appendChild(makeEl('div', 'p-kind-name', kind));
+          const parts = [];
+          if (v.count > 0) parts.push(`${v.count}회`);
+          if (v.minutes > 0) parts.push(`${v.minutes}분`);
+          parts.push(`${v.dates.size}일 · ${v.records}건`);
+          row.appendChild(makeEl('div', 'p-kind-val', parts.join(' · ')));
+          box.appendChild(row);
+        });
       }
 
       function selectChip(containerId, val) {
@@ -2806,6 +3643,7 @@
           b.classList.toggle('active', b.dataset.tab === tab);
         });
         if (tab === 'list') renderList();
+        if (tab === 'personal') renderPersonal();
         if (tab === 'stats') renderStats();
         if (tab === 'write' && state.type === '훈련') renderMovementBox();
       }
@@ -3345,6 +4183,61 @@
         renderStats();
       });
 
+      // ===== 개인운동 탭 이벤트 =====
+      document.getElementById('pPrevMonth').addEventListener('click', () => {
+        pState.viewMonth -= 1;
+        if (pState.viewMonth < 1) { pState.viewMonth = 12; pState.viewYear -= 1; }
+        renderPersonalCalendar();
+      });
+      document.getElementById('pNextMonth').addEventListener('click', () => {
+        pState.viewMonth += 1;
+        if (pState.viewMonth > 12) { pState.viewMonth = 1; pState.viewYear += 1; }
+        renderPersonalCalendar();
+      });
+      document.getElementById('pCalGrid').addEventListener('click', (e) => {
+        const btn = e.target.closest('.p-cal-day');
+        if (!btn || !btn.dataset.date) return;
+        const ds = btn.dataset.date;
+        const parts = ds.split('-');
+        pState.viewYear = Number(parts[0]);
+        pState.viewMonth = Number(parts[1]);
+        openPersonalModal(ds);
+      });
+      document.getElementById('personalRangeBar').addEventListener('click', (e) => {
+        const btn = e.target.closest('.filter-btn');
+        if (!btn) return;
+        state.personalRange = btn.dataset.range;
+        document.querySelectorAll('#personalRangeBar .filter-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        renderPersonalStats();
+      });
+      document.getElementById('pKindChips').addEventListener('click', (e) => {
+        const btn = e.target.closest('.chip');
+        if (!btn) return;
+        document.getElementById('pKind').value = btn.dataset.val;
+        updatePersonalKindChips();
+      });
+      document.getElementById('pKind').addEventListener('input', updatePersonalKindChips);
+      // Enter로 시트가 닫히거나 중복 저장되지 않게 막는다(저장은 '추가하기' 버튼으로만).
+      ['pKind', 'pCount', 'pMinutes'].forEach((id) => {
+        document.getElementById(id).addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            e.target.blur();
+          }
+        });
+      });
+      document.getElementById('pSaveBtn').addEventListener('click', savePersonalEntry);
+      document.getElementById('pCancelEdit').addEventListener('click', () => {
+        pState.editingId = null;
+        resetPersonalForm();
+        renderPersonalModal();
+      });
+      document.getElementById('pSheetClose').addEventListener('click', closePersonalModal);
+      document.getElementById('pBackdrop').addEventListener('click', closePersonalModal);
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && document.getElementById('pModal').classList.contains('open')) closePersonalModal();
+      });
+
       document.getElementById('syncBtn').addEventListener('click', () => {
         if (!syncUrl) switchTab('settings');
         else pullSync(false);
@@ -3374,7 +4267,7 @@
       });
 
       document.getElementById('exportBtn').addEventListener('click', () => {
-        const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), records }, null, 2)], { type: 'application/json' });
+        const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), records, personal }, null, 2)], { type: 'application/json' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
         a.download = `시원이_축구일지_${todayStr()}.json`;
@@ -3399,8 +4292,10 @@
             const list = Array.isArray(parsed) ? parsed : parsed.records;
             if (!Array.isArray(list)) throw new Error('bad');
             mergeRecords(list);
+            if (parsed && Array.isArray(parsed.personal)) mergePersonal(parsed.personal, []);
             renderList();
             renderStats();
+            renderPersonal();
             toast(`${list.length}개 기록을 불러왔어요`);
             if (syncUrl) pushFullSync();
           } catch (err) {
@@ -3433,6 +4328,7 @@
 
       renderList();
       renderStats();
+      renderPersonal();
       syncRatingStars();
       syncOpponentVisibility();
       if (syncUrl) pullSync(true);
