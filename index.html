@@ -652,7 +652,14 @@
       margin-bottom: 4px;
     }
     .formation-head .lbl { margin-bottom: 0; }
+    /* 미니 운동장 높이에 맞춘 왼쪽 칼럼에서, 직접 입력 칸과 아래 골 카운터 사이의 남는 공간 정중앙에 온다. */
     .pitch-picked {
+      flex: 1 1 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+      min-width: 0;
       font-family: var(--font-family);
       font-size: var(--fs-label);
       font-weight: var(--fw-label);
@@ -660,18 +667,28 @@
       margin-top: 0;
       text-align: center;
       line-height: 1.25;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      min-width: 0;
     }
     .pitch-picked.on { color: var(--gold); }
+    /* 화살표 폭은 빼고 글자만 칼럼 가운데에 맞춘다(화살표는 글자 오른쪽 바깥에 붙임). */
+    .pitch-picked-text {
+      position: relative;
+      display: inline-block;
+      white-space: nowrap;
+    }
+    .pitch-picked-arrow {
+      position: absolute;
+      left: calc(100% + 3px);
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 12px;
+      line-height: 1;
+    }
 
     .formation-grid {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       gap: 8px;
-      align-items: start;
+      align-items: stretch;
     }
     #formationField.has-pitch .formation-grid {
       grid-template-columns: minmax(0, 1fr) 200px;
@@ -684,6 +701,7 @@
     .formation-side {
       display: flex;
       flex-direction: column;
+      height: 100%;
       gap: 6px;
       min-width: 0;
     }
@@ -1134,7 +1152,7 @@
                 </div>
                 <input type="text" id="f-formation" placeholder="직접 입력 (예: 232)">
                 <p class="hint formation-hint" id="formationHint"></p>
-                <div class="pitch-picked" id="pitchPicked">오늘 내 위치 선택!! 👉</div>
+                <div class="pitch-picked" id="pitchPicked"><span class="pitch-picked-text">오늘 내 위치 선택!!<span class="pitch-picked-arrow" aria-hidden="true">👉</span></span></div>
               </div>
               <div id="pitchWrap" style="display:none;">
                 <div class="pitch" id="pitch" aria-label="8인제 포메이션 자리 선택"></div>
@@ -1649,13 +1667,14 @@
         return rows;
       }
 
+      const PITCH_PICKED_PROMPT_HTML = '<span class="pitch-picked-text">오늘 내 위치 선택!!<span class="pitch-picked-arrow" aria-hidden="true">👉</span></span>';
       function updatePitchPicked() {
         const el = document.getElementById('pitchPicked');
         if (state.formationSpot) {
           el.textContent = '⭐ 내 자리: ' + state.formationSpot;
           el.classList.add('on');
         } else {
-          el.textContent = '오늘 내 위치 선택!! 👉';
+          el.innerHTML = PITCH_PICKED_PROMPT_HTML;
           el.classList.remove('on');
         }
       }
