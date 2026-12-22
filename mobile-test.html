@@ -9,9 +9,10 @@
   </style>
 </head>
 <body>
-  <iframe id="mf" src="/"></iframe>
+  <iframe id="mf"></iframe>
   <script>
     // 휴대폰처럼 오버레이 스크롤바로 보이도록(스크롤바가 레이아웃 폭을 먹지 않게) 프레임 안에 스타일만 주입한다.
+    // ?v=... 를 넘기면 iframe 주소에 붙여 HTTP 캐시를 피한다.
     const f = document.getElementById('mf');
     f.addEventListener('load', () => {
       const d = f.contentDocument;
@@ -21,6 +22,8 @@
       s.textContent = '::-webkit-scrollbar{width:0;height:0;display:none}html{scrollbar-width:none}';
       d.head.appendChild(s);
     });
+    const v = new URLSearchParams(location.search).get('v') || String(Date.now());
+    f.src = '/?mtest=' + encodeURIComponent(v);
   </script>
 </body>
 </html>
