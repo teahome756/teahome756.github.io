@@ -164,7 +164,7 @@
       margin: 0 0 10px;
     }
 
-    .field { margin-bottom: 14px; }
+    .field { margin-bottom: 14px; min-width: 0; }
     .field:last-child { margin-bottom: 0; }
 
     label.lbl {
@@ -179,8 +179,12 @@
     input[type="text"],
     input[type="url"],
     textarea {
+      display: block;
       width: 100%;
+      max-width: 100%;
+      min-width: 0;
       min-height: 46px;
+      box-sizing: border-box;
       border: 1px solid var(--line);
       border-radius: 12px;
       background: var(--bg);
@@ -188,8 +192,44 @@
       padding: 10px 12px;
       font: inherit;
       font-size: 15px;
+      line-height: 24px;
+      text-align: left;
       outline: none;
       transition: border-color 0.15s ease;
+    }
+
+    /* iOS Safari의 type="date"는 기본 외형/고유 너비 때문에 카드 밖으로 넘치고 값이 가운데로 붙는다. */
+    input[type="date"] {
+      -webkit-appearance: none;
+      appearance: none;
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+      min-height: 46px;
+      line-height: 24px;
+      padding: 10px 12px;
+      text-align: left;
+      overflow: hidden;
+    }
+
+    input[type="date"]::-webkit-date-and-time-value {
+      text-align: left;
+      margin: 0;
+    }
+
+    input[type="date"]::-webkit-datetime-edit {
+      display: block;
+      width: 100%;
+      padding: 0;
+      margin: 0;
+      text-align: left;
+    }
+
+    input[type="date"]::-webkit-datetime-edit-fields-wrapper {
+      padding: 0;
+      margin: 0;
     }
 
     input:focus, textarea:focus {
@@ -199,6 +239,7 @@
 
     textarea {
       min-height: 74px;
+      line-height: 1.45;
       resize: vertical;
     }
 
