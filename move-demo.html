@@ -48,6 +48,7 @@
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     html, body {
+      height: 100%;
       margin: 0;
       padding: 0;
       background: var(--bg);
@@ -55,7 +56,8 @@
       font-family: var(--font-family);
       font-size: 15px;
       line-height: 1.45;
-      overscroll-behavior-y: none;
+      overflow: hidden;
+      overscroll-behavior: none;
     }
 
     body {
@@ -67,17 +69,24 @@
     button { font-family: var(--font-family); }
     button:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 
+    /* 한 화면 고정 셸 — iPhone Safari 주소창이 떠 있어도(≈664px) 페이지 전체가 스크롤 없이 한 화면에 들어온다 */
     .app {
       max-width: 480px;
       margin: 0 auto;
-      min-height: 100dvh;
-      padding-bottom: calc(6px + env(safe-area-inset-bottom));
+      height: 100vh;
+      height: 100svh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding-bottom: env(safe-area-inset-bottom);
     }
 
     header.topbar {
       position: sticky;
       top: 0;
       z-index: 20;
+      flex: 0 0 auto;
       background: var(--surface);
       border-bottom: 1px solid var(--line);
       padding: calc(6px + env(safe-area-inset-top)) 14px 6px;
@@ -130,9 +139,17 @@
       flex: 0 0 auto;
     }
 
-    main { padding: 5px 12px 6px; }
+    main {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 5px 12px 6px;
+      overflow: hidden;
+    }
 
     .demo-note {
+      flex: 0 0 auto;
       margin: 0 0 2px;
       text-align: center;
       font-size: 11.5px;
@@ -143,6 +160,11 @@
     }
 
     .card {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
       background: var(--surface);
       border: 1px solid var(--line);
       border-radius: var(--radius);
@@ -185,12 +207,13 @@
       color: #FFFFFF;
     }
 
-    /* ---------- 운동장 밖 대기조 (기본 4명 + 추가 + 공 + 콘/상대) ---------- */
+    /* ---------- 운동장 밖 대기조 (★·GK·2~7 8명 + 콘/상대 + 공) ---------- */
     .tray {
+      flex: 0 0 auto;
       background: var(--surface-2);
       border: 1px solid var(--line);
       border-radius: 12px;
-      padding: 3px 5px 2px;
+      padding: 3px 3px 2px;
       margin-bottom: 4px;
     }
     .tray-head {
@@ -234,9 +257,9 @@
       position: absolute;
       left: 50%;
       top: 50%;
-      width: 30px;
-      height: 30px;
-      margin: -15px 0 0 -15px;
+      width: 24px;
+      height: 24px;
+      margin: -12px 0 0 -12px;
       border-radius: 50%;
       border: 1.5px dashed var(--line);
       display: none;
@@ -255,10 +278,11 @@
       justify-content: center;
       cursor: grab;
       touch-action: none;
+      -webkit-user-drag: none;
     }
     .token-face {
-      width: 34px;
-      height: 34px;
+      width: 30px;
+      height: 30px;
       border-radius: 50%;
       display: inline-flex;
       align-items: center;
@@ -282,12 +306,12 @@
     .face-ball { background: #FFFFFF; color: #14211A; border: 2px solid #14211A; }
     .face-opp { background: #DC2626; color: #FFFFFF; border: 2px solid #FFFFFF; }
     .face-cone { background: #FFF3D6; color: #B45309; border: 2px solid #FF8A00; padding: 0; }
-    .face-cone svg { display: block; width: 24px; height: 24px; }
-    .token-face.face-star { font-size: 17px; }
-    .token-face.face-num { font-size: 14px; }
-    .token-face.face-ball { font-size: 17px; }
+    .face-cone svg { display: block; width: 21px; height: 21px; }
+    .token-face.face-star { font-size: 15px; }
+    .token-face.face-num { font-size: 12.5px; }
+    .token-face.face-ball { font-size: 15px; }
     .token-face.face-gk,
-    .token-face.face-opp { font-size: 11.5px; letter-spacing: -0.02em; }
+    .token-face.face-opp { font-size: 10px; letter-spacing: -0.02em; }
 
     .tray-add {
       width: 100%;
@@ -298,8 +322,9 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      cursor: pointer;
-      touch-action: manipulation;
+      cursor: grab;
+      touch-action: none;
+      -webkit-user-drag: none;
     }
     .tray-add .add-face {
       width: 34px;
@@ -348,6 +373,7 @@
 
     /* ---------- 순서(단계) 선택 바 ---------- */
     .step-bar {
+      flex: 0 0 auto;
       display: flex;
       align-items: center;
       gap: 6px;
@@ -430,8 +456,19 @@
     }
 
     /* ---------- 운동장 ---------- */
+    /* 남는 세로 공간을 채우는 스테이지 — 캔버스는 JS가 이 안에서 5:6 비율을 지키는 최대 크기로 맞춘다 */
+    .pitch-stage {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
     .pitch-wrap {
       position: relative;
+      flex: 0 0 auto;
+      width: 100%;
+      height: 100%;
       border-radius: 12px;
       overflow: hidden;
       background: #196B3A;
@@ -441,7 +478,7 @@
     #pitchCanvas {
       display: block;
       width: 100%;
-      aspect-ratio: 5 / 6;
+      height: 100%;
       touch-action: none;
       cursor: crosshair;
       -webkit-user-select: none;
@@ -451,6 +488,7 @@
 
     /* 운동장 바로 아래 한 줄 상태 바 — 캔버스를 한 픽셀도 가리지 않는다 (높이를 늘 잡아둬 레이아웃이 튀지 않음) */
     .pitch-hint {
+      flex: 0 0 auto;
       display: block;
       min-height: 28px;
       margin-top: 4px;
@@ -474,6 +512,7 @@
     .pitch-hint.show { opacity: 1; }
 
     .mode-row {
+      flex: 0 0 auto;
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
@@ -507,6 +546,7 @@
 
     /* ---------- ✏️ 동선 그리기 도구 (🏃 이동 / ⚡ 드리블) ---------- */
     .tool-row {
+      flex: 0 0 auto;
       display: flex;
       align-items: center;
       gap: 6px;
@@ -560,6 +600,7 @@
     }
 
     .ctrl-row {
+      flex: 0 0 auto;
       display: grid;
       grid-template-columns: 1fr 1fr 1.15fr;
       gap: 8px;
@@ -598,6 +639,7 @@
     }
 
     .foot-row {
+      flex: 0 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -652,6 +694,39 @@
       opacity: 1;
       transform: translateX(-50%) translateY(0);
     }
+
+    /* ---------- 짧은 화면(iPhone Safari 주소창이 떠 있는 ≈664px) 압축 레이아웃 ---------- */
+    @media (max-height: 720px) {
+      header.topbar { padding-top: calc(3px + env(safe-area-inset-top)); padding-bottom: 3px; }
+      .brand-logo { width: 24px; height: 24px; border-radius: 7px; font-size: 14px; }
+      .brand-title { font-size: 14.5px; }
+      .preview-pill { padding: 2px 8px; font-size: 10.5px; }
+      .scene-btn { min-height: 22px; font-size: 11.5px; padding: 0 7px; }
+      main { padding: 3px 10px 4px; }
+      .demo-note { display: none; }
+      .card { padding: 5px 8px; border-radius: 12px; }
+      .tray { padding: 2px 3px 1px; margin-bottom: 3px; border-radius: 10px; }
+      .tray-head { padding: 0 4px; }
+      .tray-title { font-size: 9.5px; }
+      .tray-sub { font-size: 9.5px; }
+      .tray-slot { min-height: 38px; }
+      .tray-token, .tray-add { height: 38px; }
+      .step-bar { min-height: 32px; margin-bottom: 4px; padding: 1px 5px 1px 8px; border-radius: 10px; }
+      .step-label { font-size: 10px; }
+      .step-pill { height: 26px; line-height: 24px; font-size: 12.5px; border-radius: 8px; }
+      .step-pill.step-add { width: 32px; }
+      .pitch-hint { min-height: 22px; margin-top: 3px; padding: 3px 6px; font-size: 10px; line-height: 14px; border-radius: 8px; }
+      .mode-row { gap: 6px; margin-top: 4px; }
+      .mode-btn { min-height: 38px; font-size: 13px; border-radius: 10px; }
+      .tool-row { margin-top: 4px; }
+      .tool-pill { min-height: 28px; font-size: 11.5px; padding: 0 9px; }
+      .tool-hint { font-size: 9.5px; }
+      .ctrl-row { gap: 6px; margin-top: 3px; }
+      .ctrl-btn { min-height: 40px; font-size: 13px; border-radius: 10px; }
+      .foot-row { margin-top: 3px; }
+      .sample-btn { min-height: 32px; font-size: 12px; padding: 0 10px; }
+      .size-info { font-size: 10.5px; }
+    }
   </style>
 </head>
 <body>
@@ -685,8 +760,10 @@
           <div class="step-pills" id="stepPills" role="group" aria-label="재생 순서 선택"></div>
         </div>
 
-        <div class="pitch-wrap">
-          <canvas id="pitchCanvas" aria-label="움직임 그리기 운동장"></canvas>
+        <div class="pitch-stage" id="pitchStage">
+          <div class="pitch-wrap" id="pitchWrap">
+            <canvas id="pitchCanvas" aria-label="움직임 그리기 운동장"></canvas>
+          </div>
         </div>
         <div class="pitch-hint" id="pitchHint" aria-live="polite"></div>
 
@@ -741,6 +818,8 @@
       const toolRow = document.getElementById('toolRow');
       const toolHint = document.getElementById('toolHint');
       const sceneRow = document.getElementById('sceneRow');
+      const pitchStage = document.getElementById('pitchStage');
+      const pitchWrap = document.getElementById('pitchWrap');
 
       // ---------- 선수 8명 (★ 시원 · GK · 2~7) + 공 ----------
       const ALL_PLAYERS = [
@@ -754,8 +833,8 @@
         { id: 'p7', kind: 'num', glyph: '7', name: '7번' }
       ];
       const BALL_TOKEN = { id: 'ball', kind: 'ball', glyph: '⚽', name: '⚽ 공' };
-      const MAX_PLAYERS = ALL_PLAYERS.length;   // 8명
-      const DEFAULT_PLAYERS = 4;                // ★, GK, 2, 3
+      const MAX_PLAYERS = ALL_PLAYERS.length;   // 8명 (★, GK, 2~7)
+      const DEFAULT_PLAYERS = MAX_PLAYERS;      // 처음부터 8명 전부 트레이에 표시 → 전부 바로 끌어다 놓기
       const DEFAULT_STEP_COUNT = 4;             // 1 2 3 4 +＋
       const MAX_STEPS = 8;
 
@@ -807,7 +886,7 @@
 
       // ---------- 상태 ----------
       let W = 0, H = 0, DPR = 1;
-      let playerCount = DEFAULT_PLAYERS; // 트레이에 보이는 선수 수 (4~8)
+      let playerCount = DEFAULT_PLAYERS; // 트레이에 보이는 선수 수 (기본 8명 전부)
       let placed = {};       // id -> { x, y }  (운동장 위 0~100 좌표, 시작 위치)
       let strokes = [];      // [{ id, step, pts, dense, cum, total }] — 단계별 동선
       let activeStep = 1;    // 지금 그리는 중인 순서 번호
@@ -1015,6 +1094,25 @@
 
         if (playing && playTimeline) drawPlayback((performance.now() - playStart) % playTimeline.cycle);
         else drawEdit();
+      }
+
+      // 남는 세로 공간(스테이지) 안에서 5:6 비율을 지키는 가장 큰 캔버스 크기로 맞춘다
+      function layoutPitch() {
+        if (!pitchStage || !pitchWrap) return;
+        const sr = pitchStage.getBoundingClientRect();
+        const availW = sr.width, availH = sr.height;
+        if (availW < 40 || availH < 48) return;
+        let w = availW;
+        let h = w * Y_SCALE;
+        if (h > availH) { h = availH; w = h / Y_SCALE; }
+        w = Math.floor(w);
+        h = Math.floor(w * Y_SCALE);
+        if (h > availH) { h = Math.floor(availH); w = Math.floor(h / Y_SCALE); }
+        if (w < 60) w = 60;
+        if (h < 72) h = 72;
+        pitchWrap.style.width = w + 'px';
+        pitchWrap.style.height = h + 'px';
+        resizeCanvas();
       }
 
       // ---------- 동선 데이터 (0~100 좌표) ----------
@@ -2071,11 +2169,12 @@
         if (!newKind && (!id || placed[id])) return;
         e.preventDefault();
         if (playing) stopPlayback();
-        if (mode !== 'place') setMode('place');
+        // 모드와 상관없이 바로 끌어서 놓을 수 있다 (✏️ 동선 그리기 중에도 그대로 배치되고 그리기 흐름 유지)
         trayDrag = { id, newKind, pointerId: e.pointerId, sx: e.clientX, sy: e.clientY, moved: false, btn: btn };
+        try { btn.setPointerCapture(e.pointerId); } catch (err) { /* noop */ }
         window.addEventListener('pointermove', onTrayPointerMove, { passive: false });
         window.addEventListener('pointerup', onTrayPointerUp);
-        window.addEventListener('pointercancel', onTrayPointerUp);
+        window.addEventListener('pointercancel', onTrayPointerCancel);
       }
 
       function onTrayPointerMove(e) {
@@ -2101,10 +2200,23 @@
         if (!trayDrag) return;
         window.removeEventListener('pointermove', onTrayPointerMove);
         window.removeEventListener('pointerup', onTrayPointerUp);
-        window.removeEventListener('pointercancel', onTrayPointerUp);
-        if (trayDrag.btn) trayDrag.btn.classList.remove('dragging');
+        window.removeEventListener('pointercancel', onTrayPointerCancel);
+        if (trayDrag.btn) {
+          trayDrag.btn.classList.remove('dragging');
+          try {
+            if (trayDrag.btn.hasPointerCapture && trayDrag.btn.hasPointerCapture(trayDrag.pointerId)) {
+              trayDrag.btn.releasePointerCapture(trayDrag.pointerId);
+            }
+          } catch (err) { /* noop */ }
+        }
         dragGhost.classList.remove('show');
         trayDrag = null;
+      }
+
+      // 터치 스크롤/제스처로 끊겼을 때: 엉뚱한 위치에 놓거나 armed로 바뀌지 않게 조용히 정리
+      function onTrayPointerCancel(e) {
+        if (!trayDrag || e.pointerId !== trayDrag.pointerId) return;
+        cleanupTrayDrag();
       }
 
       function onTrayPointerUp(e) {
@@ -2778,15 +2890,16 @@
       applySceneButtons();
       renderTray();
       if (window.ResizeObserver) {
-        new ResizeObserver(() => resizeCanvas()).observe(canvas);
+        new ResizeObserver(() => layoutPitch()).observe(pitchStage);
       }
-      window.addEventListener('resize', resizeCanvas);
-      window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 150));
+      window.addEventListener('resize', layoutPitch);
+      window.addEventListener('orientationchange', () => setTimeout(layoutPitch, 150));
+      if (window.visualViewport) window.visualViewport.addEventListener('resize', layoutPitch);
 
       updatePlayButton();
       updateToolRow();
       syncUI();
-      resizeCanvas();
+      layoutPitch();
     })();
   </script>
 </body>
