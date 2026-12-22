@@ -197,8 +197,6 @@
       align-items: center;
     }
     .field.row > .lbl { margin-bottom: 0; }
-    /* 경기 결과 행은 라벨이 짧아 컬럼 폭을 줄여, 점수 선택 2개 + 결과 배지가 한 줄에 여유롭게 들어가게 한다. */
-    #resultField.field.row { grid-template-columns: auto minmax(0, 1fr); }
     .field.row.top { align-items: start; }
     .field.row.top > .lbl { padding-top: 10px; }
 
@@ -311,11 +309,11 @@
     .counter-box {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       background: var(--bg);
       border: 1px solid var(--line);
       border-radius: 11px;
-      padding: 3px 5px 3px 9px;
+      padding: 3px 4px 3px 8px;
       min-width: 0;
     }
 
@@ -338,7 +336,7 @@
       min-width: 0;
     }
 
-    /* 골·어시 카운터는 박스는 유지하고 높이만 낮춘 슬림 − / + 버튼 */
+    /* 골·어시스트 카운터는 박스는 유지하고 높이만 낮춘 슬림 − / + 버튼 */
     .counter-btn {
       width: 30px;
       height: 30px;
@@ -372,13 +370,13 @@
     .result-row {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
       min-width: 0;
     }
     .score-pair {
       display: flex;
       align-items: center;
-      gap: 3px;
+      gap: 2px;
       min-width: 0;
     }
     .score-tag, .score-colon {
@@ -1137,7 +1135,7 @@
                 </div>
               </div>
               <div class="counter-box">
-                <span class="counter-label">어시</span>
+                <span class="counter-label">어시스트</span>
                 <div class="counter-ctrl">
                   <button type="button" class="counter-btn" data-target="assists" data-step="-1" aria-label="어시스트 빼기">−</button>
                   <span class="counter-val" id="val-assists">0</span>
@@ -1883,7 +1881,7 @@
           const stats = makeEl('div', 'entry-stats');
           const isMatchRec = rec.type === '연습경기' || rec.type === '공식경기';
           if (isMatchRec || (Number(rec.goals) || 0) > 0) stats.appendChild(makeEl('span', '', `골 ${rec.goals || 0}`));
-          if (isMatchRec || (Number(rec.assists) || 0) > 0) stats.appendChild(makeEl('span', '', `어시 ${rec.assists || 0}`));
+          if (isMatchRec || (Number(rec.assists) || 0) > 0) stats.appendChild(makeEl('span', '', `어시스트 ${rec.assists || 0}`));
           stats.appendChild(makeEl('span', '', `컨디션 ${COND_TEXT[rec.condition] || '보통'}`));
           card.appendChild(stats);
 
@@ -1975,7 +1973,7 @@
         grid.innerHTML = '';
         const items = [
           { label: '총 기록', val: total + '회', sub: `훈련 ${trainCount} · 경기 ${matchCount}` },
-          { label: '공격 포인트', val: (goals + assists) + '개', sub: `골 ${goals} · 어시 ${assists}` },
+          { label: '공격 포인트', val: (goals + assists) + '개', sub: `골 ${goals} · 어시스트 ${assists}` },
           { label: '평균 컨디션', val: avgCond, sub: '4점 만점' },
           { label: '득점', val: goals + '골', sub: matchCount ? `경기당 ${(goals / matchCount).toFixed(1)}골` : '경기 기록 전' }
         ];
