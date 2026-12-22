@@ -373,8 +373,10 @@
     .result-row {
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
       min-width: 0;
+      /* 위 상대팀 입력칸 안 글자 시작선(border 1px + padding 11px = 12px)과 '인유서구' 첫 글자를 맞춘다. */
+      padding-left: 12px;
     }
     .score-pair {
       display: flex;
@@ -401,11 +403,11 @@
     }
     /* 점수 select: 숫자(0~15)만 고르는 작은 드롭다운. iOS Safari 기본 외형을 끄고 폼 톤에 맞춘다. */
     select.score-input {
-      flex: 0 0 40px;
-      width: 40px;
-      min-width: 40px;
+      flex: 0 0 34px;
+      width: 34px;
+      min-width: 34px;
       min-height: 44px;
-      padding: 9px 8px 9px 4px;
+      padding: 9px 10px 9px 3px;
       border: 1px solid var(--line);
       border-radius: 11px;
       background-color: var(--bg);
