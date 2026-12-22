@@ -31,7 +31,8 @@ const HEADERS = [
   'formation',
   'formationSpot',
   'trainingContent',
-  'rating'
+  'rating',
+  'result'
 ];
 
 function getSheet_() {
@@ -85,7 +86,7 @@ function upsertRow_(item) {
     return item[h] == null ? '' : String(item[h]);
   });
 
-  // '3-2-2' 같은 포메이션이 시트에서 날짜로 자동 변환되지 않도록 텍스트 서식으로 씁니다.
+  // '3-2-2' 포메이션이나 '3:1 승' 결과가 시트에서 날짜·비율로 자동 변환되지 않도록 N:R열을 텍스트 서식으로 씁니다.
   const formCol = HEADERS.indexOf('formation') + 1;
   const formColCount = HEADERS.length - formCol + 1;
 
@@ -152,7 +153,8 @@ function doPost(e) {
           formation: '',
           formationSpot: '',
           trainingContent: '',
-          rating: 0
+          rating: 0,
+          result: ''
         });
       } finally {
         lock.releaseLock();

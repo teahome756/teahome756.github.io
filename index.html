@@ -31,6 +31,14 @@
       --radius: 14px;
       --shadow: 0 2px 10px rgba(16, 42, 30, 0.05);
       --tab-h: 56px;
+
+      /* 글꼴·크기 통일 토큰 — 모든 폼 컨트롤과 라벨이 이 값을 따른다 */
+      --font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Segoe UI", sans-serif;
+      --fs-label: 13px;
+      --fw-label: 700;
+      --fs-input: 16px;
+      --fs-control: 14px;
+      --fw-control: 700;
     }
 
     @media (prefers-color-scheme: dark) {
@@ -56,12 +64,15 @@
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
+    /* 입력·버튼·선택 컨트롤이 브라우저 기본 글꼴로 바뀌지 않도록 한 글꼴을 명시적으로 적용한다. */
+    input, textarea, button, select { font-family: var(--font-family); }
+
     html, body {
       margin: 0;
       padding: 0;
       background: var(--bg);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Segoe UI", sans-serif;
+      font-family: var(--font-family);
       font-size: 15px;
       line-height: 1.45;
     }
@@ -158,8 +169,8 @@
     }
 
     .section-title {
-      font-size: 13px;
-      font-weight: 700;
+      font-size: var(--fs-label);
+      font-weight: var(--fw-label);
       color: var(--text-muted);
       margin: 0 0 8px;
     }
@@ -169,8 +180,9 @@
 
     label.lbl {
       display: block;
-      font-size: 12px;
-      font-weight: 700;
+      font-family: var(--font-family);
+      font-size: var(--fs-label);
+      font-weight: var(--fw-label);
       color: var(--text-muted);
       margin-bottom: 4px;
       line-height: 1.25;
@@ -180,7 +192,7 @@
     /* 라벨을 왼쪽에 두고 컨트롤과 한 줄로 묶는 컴팩트 행 */
     .field.row {
       display: grid;
-      grid-template-columns: 84px minmax(0, 1fr);
+      grid-template-columns: 88px minmax(0, 1fr);
       column-gap: 8px;
       align-items: center;
     }
@@ -203,8 +215,9 @@
       background: var(--bg);
       color: var(--text);
       padding: 9px 11px;
-      font: inherit;
-      font-size: 16px;
+      font-family: var(--font-family);
+      font-size: var(--fs-input);
+      font-weight: 400;
       line-height: 22px;
       text-align: left;
       outline: none;
@@ -271,9 +284,9 @@
       border-radius: 11px;
       background: var(--bg);
       color: var(--text);
-      font: inherit;
-      font-size: 14px;
-      font-weight: 700;
+      font-family: var(--font-family);
+      font-size: var(--fs-control);
+      font-weight: var(--fw-control);
       cursor: pointer;
       padding: 5px 4px;
       white-space: nowrap;
@@ -305,11 +318,12 @@
     }
 
     .counter-label {
-      font-size: 12.5px;
-      font-weight: 800;
+      font-family: var(--font-family);
+      font-size: var(--fs-label);
+      font-weight: var(--fw-label);
       color: var(--text-muted);
       margin: 0;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.01em;
       white-space: nowrap;
     }
 
@@ -346,6 +360,44 @@
       font-variant-numeric: tabular-nums;
     }
 
+    /* 경기 결과: 우리 점수 : 상대 점수 + 승/무/패 토글을 한 줄에 */
+    .result-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .score-pair {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      min-width: 0;
+    }
+    .score-tag, .score-colon {
+      font-family: var(--font-family);
+      font-size: var(--fs-label);
+      font-weight: var(--fw-label);
+      color: var(--text-muted);
+      letter-spacing: -0.01em;
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+    input.score-input {
+      flex: 0 0 32px;
+      width: 32px;
+      min-width: 0;
+      padding: 9px 2px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+    #resultChips {
+      flex: 1;
+      min-width: 0;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+    }
+    #resultChips button.chip { padding: 5px 0; }
+
     .btn-primary {
       width: 100%;
       min-height: 48px;
@@ -353,9 +405,9 @@
       border-radius: 13px;
       background: var(--brand);
       color: #FFFFFF;
-      font: inherit;
-      font-size: 16px;
-      font-weight: 800;
+      font-family: var(--font-family);
+      font-size: var(--fs-control);
+      font-weight: var(--fw-control);
       cursor: pointer;
       box-shadow: 0 4px 12px rgba(15, 122, 74, 0.24);
     }
@@ -368,9 +420,9 @@
       border-radius: 12px;
       background: var(--surface);
       color: var(--text);
-      font: inherit;
-      font-size: 14px;
-      font-weight: 700;
+      font-family: var(--font-family);
+      font-size: var(--fs-control);
+      font-weight: var(--fw-control);
       padding: 0 14px;
       cursor: pointer;
     }
@@ -381,9 +433,9 @@
       border-radius: 12px;
       background: var(--danger-soft);
       color: var(--danger);
-      font: inherit;
-      font-size: 14px;
-      font-weight: 700;
+      font-family: var(--font-family);
+      font-size: var(--fs-control);
+      font-weight: var(--fw-control);
       padding: 0 14px;
       cursor: pointer;
     }
@@ -418,9 +470,9 @@
       border: 1px solid var(--line);
       background: var(--surface);
       color: var(--text-muted);
-      font: inherit;
-      font-size: 13px;
-      font-weight: 700;
+      font-family: var(--font-family);
+      font-size: var(--fs-control);
+      font-weight: var(--fw-control);
       cursor: pointer;
       white-space: nowrap;
     }
@@ -480,6 +532,9 @@
     }
     .badge.spot { background: var(--gold-soft); color: var(--gold); }
     .badge.rating { background: #fef3c7; color: #b45309; }
+    .badge.result.win { background: var(--brand-soft); color: var(--brand); }
+    .badge.result.draw { background: var(--surface-2); color: var(--text-muted); }
+    .badge.result.loss { background: var(--danger-soft); color: var(--danger); }
 
     .rating-stars {
       display: flex;
@@ -508,8 +563,9 @@
     .rating-label {
       display: block;
       margin: 2px 0 0;
-      font-size: 11.5px;
-      font-weight: 700;
+      font-family: var(--font-family);
+      font-size: var(--fs-label);
+      font-weight: var(--fw-label);
       color: var(--text-muted);
       white-space: normal;
       font-variant-numeric: tabular-nums;
@@ -524,8 +580,9 @@
     }
     .formation-head .lbl { margin-bottom: 0; }
     .pitch-picked {
-      font-size: 12px;
-      font-weight: 800;
+      font-family: var(--font-family);
+      font-size: var(--fs-label);
+      font-weight: var(--fw-label);
       color: var(--text-muted);
       white-space: nowrap;
       overflow: hidden;
@@ -555,12 +612,13 @@
       min-width: 0;
     }
     #formationChips { grid-template-columns: repeat(3, 1fr); }
-    #formationField.has-pitch #formationChips { grid-template-columns: repeat(2, 1fr); }
+    /* 예시 3종(3-2-2·3-3-1·2-4-1)만 남겨, 피치 옆에서는 한 줄씩 세로로 쌓는다. */
+    #formationField.has-pitch #formationChips { grid-template-columns: 1fr; }
     #f-formation { border-radius: 10px; padding: 8px 9px; }
     .formation-hint {
       display: none;
-      font-size: 11.5px;
-      line-height: 1.35;
+      font-size: var(--fs-label);
+      line-height: 1.4;
       margin: 0;
       word-break: keep-all;
     }
@@ -644,7 +702,7 @@
       border: 0;
       background: transparent;
       color: #FFFFFF;
-      font: inherit;
+      font-family: var(--font-family);
       cursor: pointer;
       display: flex;
       flex-direction: column;
@@ -726,7 +784,7 @@
     .entry-actions button {
       min-height: 36px;
       padding: 0 12px;
-      font-size: 13px;
+      font-size: var(--fs-control);
     }
 
     .month-heading {
@@ -764,6 +822,7 @@
       letter-spacing: -0.02em;
       font-variant-numeric: tabular-nums;
     }
+    .kpi-val.result { font-size: 21px; }
 
     .kpi-sub {
       font-size: 12px;
@@ -817,7 +876,9 @@
     }
 
     .hint {
-      font-size: 12.5px;
+      font-family: var(--font-family);
+      font-size: var(--fs-label);
+      line-height: 1.4;
       color: var(--text-muted);
       margin: 6px 0 0;
     }
@@ -869,7 +930,7 @@
       border: 0;
       background: transparent;
       color: var(--text-muted);
-      font: inherit;
+      font-family: var(--font-family);
       font-size: 11.5px;
       font-weight: 700;
       display: flex;
@@ -936,6 +997,24 @@
             <input type="text" id="f-opponent" placeholder="예: 부평FC, 학교 대표팀">
           </div>
 
+          <div class="field row" id="resultField" style="display:none;">
+            <label class="lbl" for="f-score-for">경기 결과</label>
+            <div class="result-row">
+              <div class="score-pair">
+                <span class="score-tag">우리</span>
+                <input type="text" id="f-score-for" class="score-input" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="0" autocomplete="off" aria-label="우리 점수">
+                <span class="score-colon">:</span>
+                <span class="score-tag">상대</span>
+                <input type="text" id="f-score-against" class="score-input" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="0" autocomplete="off" aria-label="상대 점수">
+              </div>
+              <div class="chip-row cols-3" id="resultChips">
+                <button type="button" class="chip" data-val="승">승</button>
+                <button type="button" class="chip" data-val="무">무</button>
+                <button type="button" class="chip" data-val="패">패</button>
+              </div>
+            </div>
+          </div>
+
           <div class="field" id="formationField" style="display:none;">
             <div class="formation-head">
               <label class="lbl" for="f-formation">포메이션 (8인제)</label>
@@ -945,13 +1024,10 @@
               <div class="formation-side">
                 <div class="chip-row cols-3" id="formationChips">
                   <button type="button" class="chip" data-val="3-2-2">3-2-2</button>
-                  <button type="button" class="chip" data-val="2-3-2">2-3-2</button>
                   <button type="button" class="chip" data-val="3-3-1">3-3-1</button>
-                  <button type="button" class="chip" data-val="3-1-3">3-1-3</button>
                   <button type="button" class="chip" data-val="2-4-1">2-4-1</button>
-                  <button type="button" class="chip" data-val="2-2-3">2-2-3</button>
                 </div>
-                <input type="text" id="f-formation" placeholder="직접 입력 (예: 2-3-1-2)">
+                <input type="text" id="f-formation" placeholder="예: 2-3-1-2">
                 <p class="hint formation-hint">자리를 누르면 포지션이 정해져요</p>
               </div>
               <div id="pitchWrap" style="display:none;">
@@ -1102,6 +1178,7 @@
       const DELETED_KEY = 'siwon_soccer_deleted_v1';
       const SYNC_URL_KEY = 'siwon_soccer_sync_url_v1';
       const DEFAULT_SYNC_URL = 'https://script.google.com/macros/s/AKfycbwR6iIKqT_5kaZGPE2V42rEJYjKnkvkS4rD6yc9AmVesj-46CGxmXx-SQtpyy5KYybjmw/exec';
+      const DEFAULT_FORMATION = '3-2-2';
 
       const COND_TEXT = { 4: '최고', 3: '좋음', 2: '보통', 1: '피곤' };
 
@@ -1117,6 +1194,8 @@
         assists: 0,
         condition: 3,
         rating: 0,
+        wdl: '',
+        wdlAuto: false,
         editingId: null,
         listFilter: '전체',
         statsRange: 'month',
@@ -1197,6 +1276,7 @@
               good: String(r.good || ''),
               improve: String(r.improve || ''),
               nextGoal: String(r.nextGoal || ''),
+              result: String(r.result || ''),
               updatedAt: String(r.updatedAt || new Date().toISOString())
             });
           }
@@ -1312,6 +1392,69 @@
         document.querySelectorAll('#formationChips .chip').forEach((btn) => {
           btn.classList.toggle('selected', btn.dataset.val === val);
         });
+      }
+
+      function isMatchType(t) {
+        return t === '연습경기' || t === '공식경기';
+      }
+
+      // 두 점수가 모두 있을 때만 승/무/패를 점수로 자동 판정한다.
+      function getDerivedWdl(sf, sa) {
+        if (sf === '' || sa === '') return '';
+        const a = Number(sf);
+        const b = Number(sa);
+        if (!Number.isFinite(a) || !Number.isFinite(b)) return '';
+        return a > b ? '승' : a < b ? '패' : '무';
+      }
+
+      // 저장된 result 문자열("3:1 승", "승" 등)을 점수칸 + 결과칩 상태로 되돌린다.
+      function parseResult(text) {
+        const out = { scoreFor: '', scoreAgainst: '', wdl: '' };
+        const s = String(text || '').trim();
+        if (!s) return out;
+        const m = s.match(/^(\d{1,2})\s*[:：]\s*(\d{1,2})\s*(승|무|패)?$/);
+        if (m) {
+          out.scoreFor = m[1];
+          out.scoreAgainst = m[2];
+          out.wdl = getDerivedWdl(m[1], m[2]) || m[3] || '';
+          return out;
+        }
+        const w = s.match(/(승|무|패)\s*$/);
+        if (w) out.wdl = w[1];
+        return out;
+      }
+
+      // 점수 입력 → 결과 칩 자동 판정. 점수가 둘 다 차면 자동 판정이 항상 우선한다.
+      function syncResultFromScores() {
+        const sf = document.getElementById('f-score-for').value.trim();
+        const sa = document.getElementById('f-score-against').value.trim();
+        const derived = getDerivedWdl(sf, sa);
+        if (derived) {
+          state.wdl = derived;
+          state.wdlAuto = true;
+        } else if (state.wdlAuto) {
+          state.wdl = '';
+          state.wdlAuto = false;
+        }
+        selectChip('resultChips', state.wdl);
+      }
+
+      // 저장용 문자열: "3:1 승" / "승" / ""
+      function composeResult() {
+        if (!isMatchType(state.type)) return '';
+        const sf = document.getElementById('f-score-for').value.trim();
+        const sa = document.getElementById('f-score-against').value.trim();
+        const wdl = getDerivedWdl(sf, sa) || state.wdl;
+        if (sf !== '' && sa !== '' && wdl) return sf + ':' + sa + ' ' + wdl;
+        return wdl || '';
+      }
+
+      function clearResultFields() {
+        state.wdl = '';
+        state.wdlAuto = false;
+        document.getElementById('f-score-for').value = '';
+        document.getElementById('f-score-against').value = '';
+        selectChip('resultChips', '');
       }
 
       const LINE_ROLES = {
@@ -1435,6 +1578,7 @@
       function syncOpponentVisibility() {
         const show = state.type === '연습경기' || state.type === '공식경기';
         document.getElementById('opponentField').style.display = show ? 'grid' : 'none';
+        document.getElementById('resultField').style.display = show ? 'grid' : 'none';
         document.getElementById('formationField').style.display = show ? 'block' : 'none';
         document.getElementById('counterField').style.display = show ? 'block' : 'none';
         document.getElementById('trainingField').style.display = state.type === '훈련' ? 'grid' : 'none';
@@ -1494,6 +1638,7 @@
         document.getElementById('val-assists').textContent = '0';
         selectChip('typeChips', '훈련');
         selectChip('condChips', '3');
+        clearResultFields();
         syncRatingStars();
         syncFormationChips();
         renderPitch();
@@ -1518,10 +1663,16 @@
         document.getElementById('f-good').value = rec.good || '';
         document.getElementById('f-improve').value = rec.improve || '';
         document.getElementById('f-next').value = rec.nextGoal || '';
+        const parsedResult = parseResult(rec.result || '');
+        state.wdl = parsedResult.wdl;
+        state.wdlAuto = parsedResult.scoreFor !== '' && parsedResult.scoreAgainst !== '';
+        document.getElementById('f-score-for').value = parsedResult.scoreFor;
+        document.getElementById('f-score-against').value = parsedResult.scoreAgainst;
         document.getElementById('val-goals').textContent = String(state.goals);
         document.getElementById('val-assists').textContent = String(state.assists);
         selectChip('typeChips', state.type);
         selectChip('condChips', state.condition);
+        selectChip('resultChips', state.wdl);
         syncRatingStars();
         syncFormationChips();
         renderPitch();
@@ -1581,6 +1732,11 @@
 
           const typeBadge = makeEl('span', 'badge ' + (rec.type === '훈련' ? 'train' : 'match'), rec.type || '훈련');
           meta.appendChild(typeBadge);
+          if (rec.type !== '훈련' && rec.result) {
+            const wdl = (String(rec.result).match(/(승|무|패)\s*$/) || [])[1] || '';
+            const wdlCls = wdl === '승' ? ' win' : wdl === '무' ? ' draw' : wdl === '패' ? ' loss' : '';
+            meta.appendChild(makeEl('span', 'badge result' + wdlCls, rec.result));
+          }
           // 자리(formationSpot) 배지가 있으면 포지션은 배지에 이미 담기므로 자리 없는 예전 기록만 포지션 배지를 보여준다.
           if (rec.position && !rec.formationSpot) meta.appendChild(makeEl('span', 'badge', rec.position));
           if (rec.formation) meta.appendChild(makeEl('span', 'badge formation', rec.formation));
@@ -1693,10 +1849,23 @@
         if (avgRating != null) {
           items.push({ label: '평균 평점', val: '★ ' + avgRating + '점', sub: `경기 ${ratedMatches.length}개` });
         }
+        const withResult = list.filter((r) => r.type !== '훈련' && String(r.result || '').trim());
+        if (withResult.length) {
+          let w = 0;
+          let d = 0;
+          let l = 0;
+          withResult.forEach((r) => {
+            const s = String(r.result);
+            if (/승\s*$/.test(s)) w++;
+            else if (/무\s*$/.test(s)) d++;
+            else if (/패\s*$/.test(s)) l++;
+          });
+          items.push({ label: '경기 전적', val: `${w}승 ${d}무 ${l}패`, sub: `결과 기록 ${withResult.length}경기`, cls: 'result' });
+        }
         items.forEach((it) => {
           const card = makeEl('div', 'kpi');
           card.appendChild(makeEl('div', 'kpi-label', it.label));
-          card.appendChild(makeEl('div', 'kpi-val', String(it.val)));
+          card.appendChild(makeEl('div', 'kpi-val' + (it.cls ? ' ' + it.cls : ''), String(it.val)));
           card.appendChild(makeEl('div', 'kpi-sub', it.sub));
           grid.appendChild(card);
         });
@@ -1731,21 +1900,62 @@
       document.getElementById('typeChips').addEventListener('click', (e) => {
         const btn = e.target.closest('.chip');
         if (!btn) return;
+        const prevType = state.type;
         state.type = btn.dataset.val;
         selectChip('typeChips', state.type);
         const isMatch = state.type === '연습경기' || state.type === '공식경기';
         if (!isMatch) {
-          // 훈련으로 바꾸면 포메이션·자리(그리고 거기서 나오던 포지션)와 골·어시스트는 의미가 없으니 비운다.
+          // 훈련으로 바꾸면 포메이션·자리(그리고 거기서 나오던 포지션)와 골·어시스트, 경기 결과는 의미가 없으니 비운다.
           state.formation = '';
           state.formationSpot = '';
           state.rating = 0;
           document.getElementById('f-formation').value = '';
+          clearResultFields();
           setGoalsAssists(0, 0);
           syncRatingStars();
           syncFormationChips();
           renderPitch();
+        } else if (!isMatchType(prevType)) {
+          // 훈련 → 경기로 넘어올 때 포메이션이 비어 있으면 기본 포메이션(3-2-2)으로 바로 피치를 띄운다.
+          // (시원이 자리(formationSpot)는 직접 누를 수 있게 비워 둔다.)
+          const input = document.getElementById('f-formation');
+          if (!input.value.trim()) {
+            input.value = DEFAULT_FORMATION;
+            state.formation = DEFAULT_FORMATION;
+            syncFormationChips();
+            renderPitch();
+          }
         }
         syncOpponentVisibility();
+      });
+
+      // 점수 입력: 숫자 2자리까지만 받고, 둘 다 채워지면 승/무/패 칩을 자동으로 고른다.
+      ['f-score-for', 'f-score-against'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', (e) => {
+          const el = e.target;
+          el.value = el.value.replace(/\D/g, '').slice(0, 2);
+          syncResultFromScores();
+        });
+      });
+
+      document.getElementById('resultChips').addEventListener('click', (e) => {
+        const btn = e.target.closest('.chip');
+        if (!btn) return;
+        const derived = getDerivedWdl(
+          document.getElementById('f-score-for').value.trim(),
+          document.getElementById('f-score-against').value.trim()
+        );
+        // 두 점수가 모두 채워져 있으면 결과는 점수 판정(승/무/패)으로 고정된다.
+        if (derived) {
+          state.wdl = derived;
+          state.wdlAuto = true;
+          selectChip('resultChips', state.wdl);
+          return;
+        }
+        const val = btn.dataset.val;
+        state.wdl = state.wdl === val ? '' : val;
+        state.wdlAuto = false;
+        selectChip('resultChips', state.wdl);
       });
 
       document.getElementById('formationChips').addEventListener('click', (e) => {
@@ -1819,6 +2029,7 @@
           assists: isMatch ? state.assists : 0,
           condition: state.condition,
           rating: isMatch ? (Number(state.rating) || 0) : 0,
+          result: isMatch ? composeResult() : '',
           trainingContent: isMatch ? '' : document.getElementById('f-training').value.trim(),
           good: document.getElementById('f-good').value.trim(),
           improve: document.getElementById('f-improve').value.trim(),
