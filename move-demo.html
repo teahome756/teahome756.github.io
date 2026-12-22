@@ -149,7 +149,7 @@
       box-shadow: var(--shadow);
     }
 
-    /* ---------- 운동장 밖 대기조 (7명 + 공) ---------- */
+    /* ---------- 운동장 밖 대기조 (기본 4명 + 추가 + 공) ---------- */
     .tray {
       background: var(--surface-2);
       border: 1px solid var(--line);
@@ -181,11 +181,14 @@
       text-overflow: ellipsis;
     }
     .tray-row {
-      display: grid;
-      grid-template-columns: repeat(8, minmax(0, 1fr));
+      display: flex;
+      align-items: stretch;
+      min-width: 0;
     }
     .tray-slot {
       position: relative;
+      flex: 1 1 0;
+      min-width: 0;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -195,9 +198,9 @@
       position: absolute;
       left: 50%;
       top: 50%;
-      width: 32px;
-      height: 32px;
-      margin: -16px 0 0 -16px;
+      width: 30px;
+      height: 30px;
+      margin: -15px 0 0 -15px;
       border-radius: 50%;
       border: 1.5px dashed var(--line);
       display: none;
@@ -218,8 +221,8 @@
       touch-action: none;
     }
     .token-face {
-      width: 38px;
-      height: 38px;
+      width: 34px;
+      height: 34px;
       border-radius: 50%;
       display: inline-flex;
       align-items: center;
@@ -236,12 +239,43 @@
     }
     .tray-token.dragging .token-face { opacity: 0.35; }
 
-    .face-star { background: #FFD23F; color: #3B2A00; border: 2px solid #FFFFFF; }
-    .face-num { background: #1D4ED8; color: #FFFFFF; border: 2px solid #FFFFFF; }
+    .face-star { background: #F59E0B; color: #3B2A00; border: 2px solid #FFFFFF; }
+    .face-gk { background: #EA580C; color: #FFFFFF; border: 2px solid #FFFFFF; }
+    .face-num { background: #2563EB; color: #FFFFFF; border: 2px solid #FFFFFF; }
     .face-ball { background: #FFFFFF; color: #14211A; border: 2px solid #14211A; }
-    .token-face.face-star { font-size: 20px; }
-    .token-face.face-num { font-size: 15px; }
-    .token-face.face-ball { font-size: 19px; }
+    .token-face.face-star { font-size: 17px; }
+    .token-face.face-num { font-size: 14px; }
+    .token-face.face-ball { font-size: 17px; }
+    .token-face.face-gk { font-size: 11.5px; letter-spacing: -0.02em; }
+
+    .tray-add {
+      width: 100%;
+      height: 46px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .tray-add .add-face {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.8px dashed var(--brand);
+      background: var(--brand-soft);
+      color: var(--brand);
+      font-size: 19px;
+      font-weight: 800;
+      line-height: 1;
+      transition: transform 0.1s ease;
+    }
+    .tray-add:active .add-face { transform: scale(0.93); }
 
     .drag-ghost {
       position: fixed;
@@ -266,6 +300,90 @@
     .drag-ghost.face-star { font-size: 25px; }
     .drag-ghost.face-num { font-size: 19px; }
     .drag-ghost.face-ball { font-size: 23px; }
+    .drag-ghost.face-gk { font-size: 16px; }
+
+    /* ---------- 순서(단계) 선택 바 ---------- */
+    .step-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+      padding: 4px 5px 4px 9px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      min-height: 40px;
+    }
+    .step-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-muted);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      flex: 0 0 auto;
+    }
+    .step-pills {
+      display: flex;
+      gap: 5px;
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 1px 0;
+    }
+    .step-pills::-webkit-scrollbar { display: none; }
+    .step-pill {
+      position: relative;
+      flex: 1 0 34px;
+      min-width: 34px;
+      max-width: 46px;
+      height: 32px;
+      padding: 0;
+      border: 1.5px solid var(--line);
+      border-radius: 9px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 30px;
+      text-align: center;
+      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+      touch-action: manipulation;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+    }
+    .step-pill:active { transform: scale(0.95); }
+    .step-pill.has-strokes::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      bottom: 3px;
+      width: 4px;
+      height: 4px;
+      margin-left: -2px;
+      border-radius: 50%;
+      background: var(--brand);
+    }
+    .step-pill.active { background: var(--brand); border-color: var(--brand); color: #FFFFFF; }
+    .step-pill.active.has-strokes::after { background: #FFFFFF; }
+    .step-pill.playing { background: var(--accent); border-color: var(--accent); color: #FFFFFF; }
+    .step-pill.playing.has-strokes::after { background: #FFFFFF; }
+    .step-pills.playback .step-pill.active:not(.playing) {
+      background: var(--surface);
+      border-color: var(--line);
+      color: var(--text);
+    }
+    .step-pills.playback .step-pill.active:not(.playing).has-strokes::after { background: var(--brand); }
+    .step-pill.step-add {
+      flex: 0 0 auto;
+      width: 38px;
+      max-width: none;
+      border-style: dashed;
+      border-color: var(--brand);
+      background: var(--brand-soft);
+      color: var(--brand);
+      font-size: 15px;
+    }
 
     /* ---------- 운동장 ---------- */
     .pitch-wrap {
@@ -460,6 +578,11 @@
           <div class="tray-row" id="trayRow" role="group" aria-label="운동장 밖 선수와 공"></div>
         </div>
 
+        <div class="step-bar" id="stepBar">
+          <span class="step-label">순서</span>
+          <div class="step-pills" id="stepPills" role="group" aria-label="재생 순서 선택"></div>
+        </div>
+
         <div class="pitch-wrap">
           <canvas id="pitchCanvas" aria-label="움직임 그리기 운동장"></canvas>
           <div class="pitch-hint" id="pitchHint"></div>
@@ -473,7 +596,7 @@
         <div class="ctrl-row">
           <button type="button" class="ctrl-btn" id="undoBtn" disabled>↩ 되돌리기</button>
           <button type="button" class="ctrl-btn" id="clearBtn" disabled>🗑 지우기</button>
-          <button type="button" class="ctrl-btn play" id="playBtn" disabled>▶ 재생</button>
+          <button type="button" class="ctrl-btn play" id="playBtn" disabled>▶ 전체 재생</button>
         </div>
 
         <div class="foot-row">
@@ -506,24 +629,38 @@
       const sizeInfoEl = document.getElementById('sizeInfo');
       const dragGhost = document.getElementById('dragGhost');
       const toastEl = document.getElementById('toast');
+      const stepPills = document.getElementById('stepPills');
 
-      // ---------- 선수 7명 + 공 ----------
-      const ROSTER = [
+      // ---------- 선수 8명 (★ 시원 · GK · 2~7) + 공 ----------
+      const ALL_PLAYERS = [
         { id: 'p1', kind: 'star', glyph: '★', name: '⭐ 시원' },
+        { id: 'gk', kind: 'gk', glyph: 'GK', name: '🧤 골키퍼' },
         { id: 'p2', kind: 'num', glyph: '2', name: '2번' },
         { id: 'p3', kind: 'num', glyph: '3', name: '3번' },
         { id: 'p4', kind: 'num', glyph: '4', name: '4번' },
         { id: 'p5', kind: 'num', glyph: '5', name: '5번' },
         { id: 'p6', kind: 'num', glyph: '6', name: '6번' },
-        { id: 'p7', kind: 'num', glyph: '7', name: '7번' },
-        { id: 'ball', kind: 'ball', glyph: '⚽', name: '⚽ 공' }
+        { id: 'p7', kind: 'num', glyph: '7', name: '7번' }
       ];
-      const TOKEN_BY_ID = {};
-      ROSTER.forEach((t) => { TOKEN_BY_ID[t.id] = t; });
+      const BALL_TOKEN = { id: 'ball', kind: 'ball', glyph: '⚽', name: '⚽ 공' };
+      const MAX_PLAYERS = ALL_PLAYERS.length;   // 8명
+      const DEFAULT_PLAYERS = 4;                // ★, GK, 2, 3
+      const DEFAULT_STEP_COUNT = 4;             // 1 2 3 4 +＋
+      const MAX_STEPS = 8;
 
-      const PLAY_MS = 2600;       // 한 바퀴 재생 시간
-      const PAUSE_MS = 600;       // 끝에서 잠깐 멈춤
-      const CYCLE_MS = PLAY_MS + PAUSE_MS;
+      const TOKEN_BY_ID = {};
+      const ROSTER_INDEX = {};
+      ALL_PLAYERS.forEach((t, i) => { TOKEN_BY_ID[t.id] = t; ROSTER_INDEX[t.id] = i; });
+      TOKEN_BY_ID.ball = BALL_TOKEN;
+      ROSTER_INDEX.ball = 100;
+
+      // ---------- 재생 시간 ----------
+      const STEP_SPEED_MS = 26;   // 동선 길이 1단위당 재생 ms
+      const STEP_MIN_MS = 650;    // 단계 최소 재생 시간
+      const STEP_MAX_MS = 1500;   // 단계 최대 재생 시간
+      const STEP_GAP_MS = 220;    // 단계 사이 짧은 간격
+      const END_PAUSE_MS = 850;   // 끝에서 잠깐 멈춘 뒤 반복
+
       const Y_SCALE = 6 / 5;      // 캔버스 aspect-ratio 5/6 → 세로/가로 = 6/5
       const TOKEN_R = 15;         // 토큰 원 반지름(px)
       const HIT_R = TOKEN_R + 7;  // 손가락으로 잡기 편한 판정 반경
@@ -534,14 +671,18 @@
 
       const PATH_STYLES = {
         star: { color: '#FACC15', width: 5.5, dash: null },
+        gk: { color: '#FF922B', width: 5, dash: null },
         num: { color: '#8CC1FF', width: 5, dash: null },
         ball: { color: '#FFFFFF', width: 4.5, dash: [10, 7] }
       };
 
       // ---------- 상태 ----------
       let W = 0, H = 0, DPR = 1;
-      let placed = {};       // id -> { x, y }  (운동장 위 0~100 좌표)
-      let paths = {};        // id -> { id, pts, dense, cum, total }  (그 토큰의 동선)
+      let playerCount = DEFAULT_PLAYERS; // 트레이에 보이는 선수 수 (4~8)
+      let placed = {};       // id -> { x, y }  (운동장 위 0~100 좌표, 시작 위치)
+      let strokes = [];      // [{ id, step, pts, dense, cum, total }] — 단계별 동선
+      let activeStep = 1;    // 지금 그리는 중인 순서 번호
+      let stepCount = DEFAULT_STEP_COUNT; // 표시 중인 순서 버튼 수
       let mode = 'place';    // 'place' | 'draw'
       let selectedId = null; // 운동장 위에서 선택된 토큰
       let armedId = null;    // 트레이에서 탭해 놓기를 기다리는 토큰
@@ -553,7 +694,8 @@
       let playing = false;
       let rafId = 0;
       let playStart = 0;
-      let lastProgress = 1;
+      let playTimeline = null;
+      let playHighlightStep = null;
       let toastTimer = 0;
 
       const trayEls = {};
@@ -578,8 +720,17 @@
 
       function faceClass(t) {
         if (t.kind === 'star') return 'face-star';
+        if (t.kind === 'gk') return 'face-gk';
         if (t.kind === 'ball') return 'face-ball';
         return 'face-num';
+      }
+
+      function visibleTokens() {
+        return ALL_PLAYERS.slice(0, playerCount).concat([BALL_TOKEN]);
+      }
+
+      function placedIds() {
+        return ALL_PLAYERS.concat([BALL_TOKEN]).filter((t) => placed[t.id]).map((t) => t.id);
       }
 
       // ---------- 운동장 그리기 ----------
@@ -667,8 +818,8 @@
         pitchCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
         paintPitch(pitchCtx);
 
-        if (!playing) draw(1, false);
-        else draw(lastProgress, true);
+        if (playing && playTimeline) drawPlayback((performance.now() - playStart) % playTimeline.cycle);
+        else drawEdit();
       }
 
       // ---------- 동선 데이터 (0~100 좌표) ----------
@@ -705,6 +856,11 @@
         }
         s.total = total;
         return s;
+      }
+
+      function endOf(s) {
+        const d = s.dense;
+        return d[d.length - 1];
       }
 
       function rdp(points, eps) {
@@ -795,6 +951,93 @@
         return out;
       }
 
+      // ---------- 단계(stroke) 관리 ----------
+      function rosterOrder(id) {
+        const i = ROSTER_INDEX[id];
+        return typeof i === 'number' ? i : 50;
+      }
+
+      function sortStrokes() {
+        strokes.sort((a, b) => (a.step - b.step) || (rosterOrder(a.id) - rosterOrder(b.id)));
+      }
+
+      function findStroke(id, step) {
+        for (const s of strokes) if (s.id === id && s.step === step) return s;
+        return null;
+      }
+
+      function strokesAtStep(step) {
+        return strokes.filter((s) => s.step === step);
+      }
+
+      function hasStepStrokes(step) {
+        for (const s of strokes) if (s.step === step) return true;
+        return false;
+      }
+
+      function maxStepUsed() {
+        let m = 0;
+        for (const s of strokes) if (s.step > m) m = s.step;
+        return m;
+      }
+
+      // 해당 단계가 시작되는 순간의 토큰 위치 (앞 단계 동선의 끝점, 없으면 처음 놓은 자리)
+      function startPosFor(id, step) {
+        const base = placed[id];
+        if (!base) return null;
+        let latest = null;
+        for (const s of strokes) {
+          if (s.id === id && s.step < step && (!latest || s.step > latest.step)) latest = s;
+        }
+        if (latest) {
+          const e = endOf(latest);
+          return { x: e[0], y: e[1] };
+        }
+        return { x: base.x, y: base.y };
+      }
+
+      // 지금 화면에서 토큰이 보이는 위치 (배치 모드 = 시작 위치, 그리기 모드 = 현재 단계 시작 위치)
+      function viewPos(id) {
+        if (mode === 'draw') return startPosFor(id, activeStep) || placed[id];
+        return placed[id];
+      }
+
+      function shiftStrokesAfter(id, afterStep, dx, dy) {
+        if (Math.abs(dx) < 0.01 && Math.abs(dy) < 0.01) return;
+        for (const s of strokes) {
+          if (s.id === id && s.step > afterStep) {
+            s.pts = s.pts.map(([x, y]) => [round1(x + dx), round1(y + dy)]);
+            prepStroke(s);
+          }
+        }
+      }
+
+      function shiftAllStrokesOf(id, dx, dy) {
+        if (Math.abs(dx) < 0.01 && Math.abs(dy) < 0.01) return;
+        for (const s of strokes) {
+          if (s.id === id) {
+            s.pts = s.pts.map(([x, y]) => [round1(x + dx), round1(y + dy)]);
+            prepStroke(s);
+          }
+        }
+      }
+
+      function setStroke(id, step, pts) {
+        const old = findStroke(id, step);
+        const oldEnd = old ? endOf(old) : startPosFor(id, step);
+        const st = prepStroke({ id: id, step: step, pts: pts.map(([x, y]) => [x, y]) });
+        const newEnd = endOf(st);
+        if (oldEnd) shiftStrokesAfter(id, step, newEnd[0] - oldEnd.x, newEnd[1] - oldEnd.y);
+        if (old) strokes[strokes.indexOf(old)] = st;
+        else strokes.push(st);
+        sortStrokes();
+        if (step > stepCount) stepCount = Math.min(MAX_STEPS, step);
+      }
+
+      function removeStrokesOf(id) {
+        strokes = strokes.filter((s) => s.id !== id);
+      }
+
       // ---------- 그리기 ----------
       function tracePath(g, ptsNorm, ox, oy) {
         g.beginPath();
@@ -857,6 +1100,7 @@
 
       function drawTokenAt(g, id, nx, ny, opts) {
         const t = TOKEN_BY_ID[id];
+        if (!t) return;
         const x = toPxX(nx), y = toPxY(ny);
         const r = TOKEN_R;
         g.save();
@@ -868,7 +1112,10 @@
           g.stroke();
           g.beginPath();
           g.arc(x, y, r + 8, 0, Math.PI * 2);
-          g.strokeStyle = t.kind === 'star' ? 'rgba(250, 204, 21, 0.8)' : t.kind === 'ball' ? 'rgba(255, 255, 255, 0.55)' : 'rgba(140, 193, 255, 0.85)';
+          g.strokeStyle = t.kind === 'star' ? 'rgba(245, 158, 11, 0.9)'
+            : t.kind === 'gk' ? 'rgba(234, 88, 12, 0.9)'
+            : t.kind === 'ball' ? 'rgba(255, 255, 255, 0.55)'
+            : 'rgba(140, 193, 255, 0.85)';
           g.lineWidth = 2;
           g.stroke();
         }
@@ -878,9 +1125,10 @@
         g.shadowOffsetY = 2;
         g.beginPath();
         g.arc(x, y, r, 0, Math.PI * 2);
-        if (t.kind === 'star') g.fillStyle = '#FFD23F';
+        if (t.kind === 'star') g.fillStyle = '#F59E0B';
+        else if (t.kind === 'gk') g.fillStyle = '#EA580C';
         else if (t.kind === 'ball') g.fillStyle = '#FFFFFF';
-        else g.fillStyle = '#1D4ED8';
+        else g.fillStyle = '#2563EB';
         g.fill();
         // 테두리
         g.shadowColor = 'transparent';
@@ -894,8 +1142,12 @@
         g.textBaseline = 'middle';
         if (t.kind === 'star') {
           g.fillStyle = '#3B2A00';
-          g.font = '800 19px "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+          g.font = '800 18px "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
           g.fillText('★', x, y + 1);
+        } else if (t.kind === 'gk') {
+          g.fillStyle = '#FFFFFF';
+          g.font = '800 11.5px "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+          g.fillText('GK', x, y + 0.5);
         } else if (t.kind === 'ball') {
           g.font = '19px "Apple Color Emoji", "Noto Color Emoji", "Segoe UI Emoji", sans-serif';
           g.fillText('⚽', x, y + 1);
@@ -917,6 +1169,38 @@
         g.lineWidth = 2;
         g.strokeStyle = HALO_COLOR;
         g.stroke();
+        g.restore();
+      }
+
+      // 동선 중간 옆에 붙는 순서 번호 배지 (1, 2, 3 …) — 선에서 살짝 비껴서 토큰을 가리지 않음
+      function drawStepBadge(g, s, alpha, fillColor, ox, oy) {
+        const mid = pointAt(s, 0.5);
+        const a = pointAt(s, 0.46), b = pointAt(s, 0.54);
+        let tx = toPxX(b[0]) - toPxX(a[0]), ty = toPxY(b[1]) - toPxY(a[1]);
+        const tl = Math.hypot(tx, ty);
+        if (tl > 0.001) { tx /= tl; ty /= tl; } else { tx = 0; ty = -1; }
+        const off = 26;
+        const x = clamp(toPxX(mid[0] + (ox || 0)) + (-ty) * off, 14, W - 14);
+        const y = clamp(toPxY(mid[1] + (oy || 0)) + (tx) * off, 14, H - 14);
+        const r = 9.5;
+        g.save();
+        g.globalAlpha = alpha;
+        g.beginPath();
+        g.arc(x, y, r + 2, 0, Math.PI * 2);
+        g.fillStyle = 'rgba(7, 36, 19, 0.78)';
+        g.fill();
+        g.beginPath();
+        g.arc(x, y, r, 0, Math.PI * 2);
+        g.fillStyle = fillColor || '#14211A';
+        g.fill();
+        g.lineWidth = 1.6;
+        g.strokeStyle = '#FFFFFF';
+        g.stroke();
+        g.fillStyle = '#FFFFFF';
+        g.font = '800 11px "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.fillText(String(s.step), x, y + 0.5);
         g.restore();
       }
 
@@ -950,102 +1234,183 @@
         g.restore();
       }
 
-      function draw(progress, isPlaying) {
+      // ---------- 편집 화면 그리기 ----------
+      function editStrokeStyle(s) {
+        if (mode === 'place') return { alpha: 0.5, badgeAlpha: 0.85, badgeColor: '#14211A' };
+        if (s.step === activeStep) return { alpha: 1, badgeAlpha: 1, badgeColor: '#0F7A4A' };
+        if (s.step < activeStep) return { alpha: 0.3, badgeAlpha: 0.55, badgeColor: '#14211A' };
+        return { alpha: 0.15, badgeAlpha: 0.35, badgeColor: '#14211A' };
+      }
+
+      function drawEdit() {
         if (!W || !H) return;
-        lastProgress = progress;
         ctx.clearRect(0, 0, W, H);
         ctx.drawImage(pitchLayer, 0, 0, W, H);
 
-        const ids = ROSTER.map((t) => t.id).filter((id) => placed[id]);
-        const activeId = active ? active.id : null;
+        const ids = placedIds();
+        const dragOf = (s) => ((mode === 'place' && dragShift && dragShift.id === s.id) ? dragShift : null);
 
-        if (!isPlaying) {
-          // 1) 동선 (그리는 중인 토큰의 기존 동선은 숨김)
-          for (const id of ids) {
-            if (id === activeId) continue;
-            const p = paths[id];
-            if (!p) continue;
-            const style = PATH_STYLES[TOKEN_BY_ID[id].kind];
-            const sh = (dragShift && dragShift.id === id) ? dragShift : null;
-            const ox = sh ? sh.dx : 0, oy = sh ? sh.dy : 0;
-            drawLine(ctx, p.dense, style, 1, 0, ox, oy);
-            drawArrowHead(ctx, p, style, 1, ox, oy);
-          }
-          // 2) 토큰
-          for (const id of ids) {
-            const tp = placed[id];
-            const isSel = id === selectedId && !(dragShift && dragShift.id === id);
-            drawTokenAt(ctx, id, tp.x, tp.y, { selected: isSel });
-          }
-          // 3) 그리는 중인 동선 미리보기
-          if (active && active.pts.length >= 2) {
-            const tmp = prepStroke({ id: active.id, pts: active.pts });
-            const style = PATH_STYLES[TOKEN_BY_ID[active.id].kind];
-            drawLine(ctx, tmp.dense, style, 0.96, 0, 0, 0);
-            if (tmp.total > 1.5) drawArrowHead(ctx, tmp, style, 0.96, 0, 0);
-            drawFingerDot(ctx, active.pts[active.pts.length - 1], style.color);
-          }
-          // 4) × 배지 (배치/이동 모드에서 선택된 토큰)
-          if (mode === 'place' && selectedId && placed[selectedId] && !(dragShift && dragShift.id === selectedId)) {
-            drawBadge(ctx, selectedId);
-          }
-          return;
+        // 1) 동선 — 선택한 단계는 진하게, 다른 단계는 흐리게
+        for (const s of strokes) {
+          if (active && s.id === active.id && s.step === activeStep) continue;
+          const style = PATH_STYLES[TOKEN_BY_ID[s.id].kind];
+          const sh = dragOf(s);
+          const ox = sh ? sh.dx : 0, oy = sh ? sh.dy : 0;
+          const alpha = editStrokeStyle(s).alpha;
+          drawLine(ctx, s.dense, style, alpha, 0, ox, oy);
+          drawArrowHead(ctx, s, style, alpha, ox, oy);
+        }
+        // 1-2) 순서 번호 배지 (토큰 아래에 깔리도록 먼저)
+        for (const s of strokes) {
+          if (active && s.id === active.id && s.step === activeStep) continue;
+          const sh = dragOf(s);
+          const st2 = editStrokeStyle(s);
+          drawStepBadge(ctx, s, st2.badgeAlpha, st2.badgeColor, sh ? sh.dx : 0, sh ? sh.dy : 0);
         }
 
-        // ---- 재생 중 (모든 동선 동시에, GIF처럼 반복) ----
-        // 고스트: 전체 동선 흐리게
+        // 2) 토큰 — 그리기 모드에서는 지금 단계가 시작되는 위치에 표시
         for (const id of ids) {
-          const p = paths[id];
-          if (!p) continue;
-          const style = PATH_STYLES[TOKEN_BY_ID[id].kind];
-          drawLine(ctx, p.dense, style, 0.22, style.width - 1.5, 0, 0);
-          drawArrowHead(ctx, p, style, 0.32, 0, 0);
+          const p = (mode === 'draw') ? (startPosFor(id, activeStep) || placed[id]) : placed[id];
+          const isSel = id === selectedId && !(dragShift && dragShift.id === id);
+          drawTokenAt(ctx, id, p.x, p.y, { selected: isSel });
         }
-        // 지나간 만큼 진하게
-        for (const id of ids) {
-          const p = paths[id];
-          if (!p) continue;
-          const style = PATH_STYLES[TOKEN_BY_ID[id].kind];
-          if (progress >= 1) {
-            drawLine(ctx, p.dense, style, 1, 0, 0, 0);
-            drawArrowHead(ctx, p, style, 1, 0, 0);
-          } else if (progress > 0) {
-            const part = traceUpTo(p, progress);
-            if (part.length >= 2) drawLine(ctx, part, style, 1, 0, 0, 0);
+
+        // 3) 그리는 중인 동선 미리보기
+        if (active && active.pts.length >= 2) {
+          const tmp = prepStroke({ id: active.id, step: active.step, pts: active.pts });
+          const style = PATH_STYLES[TOKEN_BY_ID[active.id].kind];
+          drawLine(ctx, tmp.dense, style, 0.96, 0, 0, 0);
+          if (tmp.total > 1.5) {
+            drawArrowHead(ctx, tmp, style, 0.96, 0, 0);
+            drawStepBadge(ctx, tmp, 1, '#0F7A4A', 0, 0);
+          }
+          drawFingerDot(ctx, active.pts[active.pts.length - 1], style.color);
+        }
+
+        // 4) × 배지 (배치/이동 모드에서 선택된 토큰)
+        if (mode === 'place' && selectedId && placed[selectedId] && !(dragShift && dragShift.id === selectedId)) {
+          drawBadge(ctx, selectedId);
+        }
+      }
+
+      // ---------- 재생 타임라인 ----------
+      function buildTimeline() {
+        const stepsUsed = [];
+        for (const s of strokes) if (stepsUsed.indexOf(s.step) === -1) stepsUsed.push(s.step);
+        stepsUsed.sort((a, b) => a - b);
+        const segs = [];
+        let t = 0;
+        stepsUsed.forEach((k, i) => {
+          let dur = STEP_MIN_MS;
+          for (const s of strokesAtStep(k)) {
+            dur = Math.max(dur, clamp(s.total * STEP_SPEED_MS, STEP_MIN_MS, STEP_MAX_MS));
+          }
+          segs.push({ step: k, start: t, dur: dur, end: t + dur });
+          t += dur;
+          if (i < stepsUsed.length - 1) t += STEP_GAP_MS;
+        });
+        return { segs: segs, cycle: t + END_PAUSE_MS };
+      }
+
+      function setPlayHighlight(k) {
+        if (k === playHighlightStep) return;
+        playHighlightStep = k;
+        const btns = stepPills.querySelectorAll('.step-pill[data-step]');
+        for (let i = 0; i < btns.length; i++) {
+          btns[i].classList.toggle('playing', k !== null && Number(btns[i].dataset.step) === k);
+        }
+      }
+
+      function clearPlayHighlight() {
+        playHighlightStep = null;
+        const btns = stepPills.querySelectorAll('.step-pill.playing');
+        for (let i = 0; i < btns.length; i++) btns[i].classList.remove('playing');
+      }
+
+      // ---------- 재생 화면 그리기 (단계별 순차 + 같은 단계는 동시) ----------
+      function drawPlayback(e) {
+        const tl = playTimeline;
+        if (!tl || !W || !H) return;
+        ctx.clearRect(0, 0, W, H);
+        ctx.drawImage(pitchLayer, 0, 0, W, H);
+
+        const ids = placedIds();
+
+        // 1) 고스트: 모든 단계의 동선을 흐리게
+        for (const s of strokes) {
+          const style = PATH_STYLES[TOKEN_BY_ID[s.id].kind];
+          drawLine(ctx, s.dense, style, 0.2, style.width - 1.5, 0, 0);
+          drawArrowHead(ctx, s, style, 0.28, 0, 0);
+        }
+
+        // 2) 지나간 단계는 진하게 + 토큰 위치 갱신
+        const pos = {};
+        for (const id of ids) pos[id] = { x: placed[id].x, y: placed[id].y };
+
+        let playStep = null;
+        for (const seg of tl.segs) {
+          if (e >= seg.end) {
+            playStep = seg.step;
+            for (const s of strokesAtStep(seg.step)) {
+              const style = PATH_STYLES[TOKEN_BY_ID[s.id].kind];
+              drawLine(ctx, s.dense, style, 1, 0, 0, 0);
+              drawArrowHead(ctx, s, style, 1, 0, 0);
+              const end = endOf(s);
+              pos[s.id] = { x: end[0], y: end[1] };
+            }
+          } else if (e >= seg.start) {
+            playStep = seg.step;
+            const p = clamp((e - seg.start) / seg.dur, 0, 1);
+            for (const s of strokesAtStep(seg.step)) {
+              const style = PATH_STYLES[TOKEN_BY_ID[s.id].kind];
+              if (p > 0) {
+                const part = traceUpTo(s, p);
+                if (part.length >= 2) drawLine(ctx, part, style, 1, 0, 0, 0);
+              }
+              const pt = pointAt(s, p);
+              pos[s.id] = { x: pt[0], y: pt[1] };
+            }
+            break;
+          } else {
+            break;
           }
         }
-        // 토큰: 동선 있으면 진행 위치, 없으면 제자리
-        for (const id of ids) {
-          let pos = placed[id];
-          const p = paths[id];
-          if (p) {
-            const pt = pointAt(p, progress);
-            pos = { x: pt[0], y: pt[1] };
-          }
-          drawTokenAt(ctx, id, pos.x, pos.y, { selected: false });
+
+        // 3) 순서 번호 배지 (지금 재생 중인 단계는 주황색으로 강조, 토큰 아래에 깔림)
+        for (const s of strokes) {
+          const on = playStep === s.step;
+          drawStepBadge(ctx, s, on ? 1 : 0.75, on ? '#E67E22' : '#14211A', 0, 0);
         }
+
+        // 4) 토큰 (완료된 단계 끝 위치에 머무름)
+        for (const id of ids) drawTokenAt(ctx, id, pos[id].x, pos[id].y, { selected: false });
+
+        setPlayHighlight(playStep);
       }
 
       // ---------- 재생(반복) ----------
       function tick(now) {
-        if (!playing) return;
-        const elapsed = (now - playStart) % CYCLE_MS;
-        const progress = elapsed < PLAY_MS ? elapsed / PLAY_MS : 1;
-        draw(progress, true);
+        if (!playing || !playTimeline) return;
+        const e = (now - playStart) % playTimeline.cycle;
+        drawPlayback(e);
         rafId = requestAnimationFrame(tick);
       }
 
       function startPlayback() {
-        if (!Object.keys(paths).length) {
+        if (!strokes.length) {
           toast('먼저 ✏️ 동선 그리기에서 동선을 그려보세요!');
           return;
         }
+        playTimeline = buildTimeline();
+        if (!playTimeline.segs.length) return;
         playing = true;
         playStart = performance.now();
         active = null;
         canvasDrag = null;
         dragShift = null;
         armedId = null;
+        playHighlightStep = null;
+        stepPills.classList.add('playback');
         updatePlayButton();
         updateHint();
         cancelAnimationFrame(rafId);
@@ -1057,50 +1422,119 @@
         playing = false;
         cancelAnimationFrame(rafId);
         rafId = 0;
+        stepPills.classList.remove('playback');
+        clearPlayHighlight();
         updatePlayButton();
         updateHint();
-        draw(1, false);
+        drawEdit();
       }
 
       function updatePlayButton() {
-        playBtn.textContent = playing ? '⏸ 정지' : '▶ 재생';
+        playBtn.textContent = playing ? '⏸ 정지' : '▶ 전체 재생';
         playBtn.classList.toggle('playing', playing);
         playBtn.setAttribute('aria-pressed', playing ? 'true' : 'false');
       }
 
+      // ---------- 순서 선택 바 ----------
+      function renderStepBar() {
+        stepPills.innerHTML = '';
+        for (let k = 1; k <= stepCount; k++) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'step-pill';
+          b.dataset.step = String(k);
+          b.textContent = String(k);
+          b.setAttribute('aria-label', k + '단계 선택');
+          if (k === activeStep) {
+            b.classList.add('active');
+            b.setAttribute('aria-pressed', 'true');
+          } else {
+            b.setAttribute('aria-pressed', 'false');
+          }
+          if (hasStepStrokes(k)) b.classList.add('has-strokes');
+          if (playing && playHighlightStep === k) b.classList.add('playing');
+          stepPills.appendChild(b);
+        }
+        if (stepCount < MAX_STEPS) {
+          const add = document.createElement('button');
+          add.type = 'button';
+          add.className = 'step-pill step-add';
+          add.dataset.add = '1';
+          add.textContent = '＋';
+          add.setAttribute('aria-label', '다음 단계 추가');
+          stepPills.appendChild(add);
+        }
+      }
+
       // ---------- 트레이 ----------
-      function buildTray() {
-        ROSTER.forEach((t) => {
+      function buildTrayToken(t) {
+        const slot = document.createElement('div');
+        slot.className = 'tray-slot';
+        const ghost = document.createElement('span');
+        ghost.className = 'slot-ghost';
+        ghost.setAttribute('aria-hidden', 'true');
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'tray-token';
+        btn.dataset.id = t.id;
+        btn.setAttribute('aria-label', t.name + ' 운동장에 놓기');
+        btn.setAttribute('aria-pressed', 'false');
+        const face = document.createElement('span');
+        face.className = 'token-face ' + faceClass(t);
+        face.textContent = t.glyph;
+        btn.appendChild(face);
+        btn.addEventListener('pointerdown', onTrayPointerDown);
+        btn.addEventListener('click', (e) => {
+          if (e.detail === 0) toggleArm(t.id); // 키보드 Enter/Space
+        });
+        slot.appendChild(ghost);
+        slot.appendChild(btn);
+        trayRow.appendChild(slot);
+        trayEls[t.id] = { slot, btn };
+      }
+
+      function renderTray() {
+        trayRow.innerHTML = '';
+        Object.keys(trayEls).forEach((k) => delete trayEls[k]);
+        const players = ALL_PLAYERS.slice(0, playerCount);
+        players.forEach((t) => buildTrayToken(t));
+        if (playerCount < MAX_PLAYERS) {
           const slot = document.createElement('div');
-          slot.className = 'tray-slot';
-          const ghost = document.createElement('span');
-          ghost.className = 'slot-ghost';
-          ghost.setAttribute('aria-hidden', 'true');
+          slot.className = 'tray-slot tray-add-slot';
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = 'tray-token';
-          btn.dataset.id = t.id;
-          btn.setAttribute('aria-label', t.name + ' 운동장에 놓기');
-          btn.setAttribute('aria-pressed', 'false');
+          btn.className = 'tray-add';
+          btn.id = 'addPlayerBtn';
+          btn.setAttribute('aria-label', '선수 추가 (' + ALL_PLAYERS[playerCount].name + ')');
           const face = document.createElement('span');
-          face.className = 'token-face ' + faceClass(t);
-          face.textContent = t.glyph;
+          face.className = 'add-face';
+          face.textContent = '+';
           btn.appendChild(face);
-          btn.addEventListener('pointerdown', onTrayPointerDown);
-          btn.addEventListener('click', (e) => {
-            if (e.detail === 0) toggleArm(t.id); // 키보드 Enter/Space
-          });
-          slot.appendChild(ghost);
+          btn.addEventListener('click', addPlayer);
           slot.appendChild(btn);
           trayRow.appendChild(slot);
-          trayEls[t.id] = { slot, btn };
-        });
+        }
+        buildTrayToken(BALL_TOKEN);
+      }
+
+      function addPlayer() {
+        if (playerCount >= MAX_PLAYERS) return;
+        if (playing) stopPlayback();
+        if (mode !== 'place') setMode('place');
+        pushUndo(takeSnapshot());
+        playerCount += 1;
+        renderTray();
+        syncUI();
+        drawEdit();
+        const added = ALL_PLAYERS[playerCount - 1];
+        toast(added.name + ' 추가 · 선수 ' + playerCount + '명');
       }
 
       function updateTray() {
         let remaining = 0;
-        ROSTER.forEach((t) => {
+        visibleTokens().forEach((t) => {
           const e = trayEls[t.id];
+          if (!e) return;
           const onPitch = !!placed[t.id];
           e.slot.classList.toggle('empty', onPitch);
           e.btn.classList.toggle('armed', armedId === t.id);
@@ -1117,7 +1551,7 @@
         if (armedId) selectedId = null;
         if (playing) stopPlayback();
         syncUI();
-        draw(1, false);
+        drawEdit();
       }
 
       function showGhost(id) {
@@ -1192,25 +1626,31 @@
 
       // ---------- 스냅샷 · 되돌리기 ----------
       function takeSnapshot() {
-        const p = {};
-        Object.keys(paths).forEach((id) => { p[id] = paths[id].pts.map(([x, y]) => [x, y]); });
-        const pl = {};
-        Object.keys(placed).forEach((id) => { pl[id] = { x: placed[id].x, y: placed[id].y }; });
-        return JSON.stringify({ placed: pl, paths: p });
+        return JSON.stringify({
+          placed: placed,
+          strokes: strokes.map((s) => ({ id: s.id, step: s.step, pts: s.pts.map(([x, y]) => [x, y]) })),
+          activeStep: activeStep,
+          stepCount: stepCount,
+          playerCount: playerCount
+        });
       }
 
       function applySnapshot(str) {
         const snap = JSON.parse(str || '{}');
         placed = snap.placed || {};
-        paths = {};
-        const rawPaths = snap.paths || {};
-        Object.keys(rawPaths).forEach((id) => {
-          if (Array.isArray(rawPaths[id]) && rawPaths[id].length >= 2) {
-            paths[id] = prepStroke({ id: id, pts: rawPaths[id] });
+        playerCount = clamp(snap.playerCount || DEFAULT_PLAYERS, DEFAULT_PLAYERS, MAX_PLAYERS);
+        stepCount = clamp(snap.stepCount || DEFAULT_STEP_COUNT, 1, MAX_STEPS);
+        activeStep = clamp(snap.activeStep || 1, 1, stepCount);
+        strokes = [];
+        (snap.strokes || []).forEach((s) => {
+          if (s && TOKEN_BY_ID[s.id] && Array.isArray(s.pts) && s.pts.length >= 2) {
+            strokes.push(prepStroke({ id: s.id, step: s.step || 1, pts: s.pts }));
           }
         });
+        sortStrokes();
         if (selectedId && !placed[selectedId]) selectedId = null;
         if (armedId && placed[armedId]) armedId = null;
+        renderTray();
       }
 
       function undo() {
@@ -1219,22 +1659,26 @@
         const snap = undoStack.pop();
         applySnapshot(snap);
         syncUI();
-        draw(1, false);
+        drawEdit();
         toast('한 단계 되돌렸어요');
       }
 
       function clearBoard() {
-        if (!Object.keys(placed).length) return;
+        if (!Object.keys(placed).length && !strokes.length) return;
         if (playing) stopPlayback();
         pushUndo(takeSnapshot());
         placed = {};
-        paths = {};
+        strokes = [];
         selectedId = null;
         armedId = null;
         active = null;
         dragShift = null;
+        activeStep = 1;
+        stepCount = DEFAULT_STEP_COUNT;
+        playerCount = DEFAULT_PLAYERS;
+        renderTray();
         syncUI();
-        draw(1, false);
+        drawEdit();
         toast('운동장을 모두 비웠어요');
       }
 
@@ -1272,30 +1716,32 @@
         const pos = clampTokenPos(nx, ny);
         pushUndo(takeSnapshot());
         placed[id] = pos;
-        delete paths[id];
+        removeStrokesOf(id);
         armedId = null;
         selectedId = id;
         syncUI();
-        draw(1, false);
+        drawEdit();
       }
 
       function returnTokenToTray(id) {
         if (!placed[id]) return;
         pushUndo(takeSnapshot());
         delete placed[id];
-        delete paths[id];
+        removeStrokesOf(id);
         if (selectedId === id) selectedId = null;
         syncUI();
-        draw(1, false);
+        drawEdit();
         toast(TOKEN_BY_ID[id].name + '을 운동장 밖으로 옮겼어요');
       }
 
       function findTokenAtPx(px, py, extra) {
         let best = null, bestD = Infinity;
         const hitR = TOKEN_R + (extra || 0);
-        for (let i = ROSTER.length - 1; i >= 0; i--) {
-          const id = ROSTER[i].id;
-          const tp = placed[id];
+        const all = ALL_PLAYERS.concat([BALL_TOKEN]);
+        for (let i = all.length - 1; i >= 0; i--) {
+          const id = all[i].id;
+          if (!placed[id]) continue;
+          const tp = viewPos(id);
           if (!tp) continue;
           const d = Math.hypot(px - toPxX(tp.x), py - toPxY(tp.y));
           if (d <= hitR && d < bestD) { best = id; bestD = d; }
@@ -1344,14 +1790,14 @@
             };
             try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* noop */ }
             syncUI();
-            draw(1, false);
+            drawEdit();
             return;
           }
           // 4) 빈 곳 탭 → 선택 해제
           if (selectedId) {
             selectedId = null;
             syncUI();
-            draw(1, false);
+            drawEdit();
           }
           return;
         }
@@ -1370,24 +1816,25 @@
           else toast('움직일 선수를 먼저 눌러주세요!');
           return;
         }
-        const tp = placed[targetId];
+        const sp = startPosFor(targetId, activeStep);
         active = {
           id: targetId,
+          step: activeStep,
           pointerId: e.pointerId,
-          pts: [[tp.x, tp.y]],
+          pts: [[sp.x, sp.y]],
           moved: false,
           snapshot: takeSnapshot(),
           startCx: e.clientX,
           startCy: e.clientY
         };
         if (!hitId) {
-          // 선택된 선수의 위치에서 이어 그린다 (손가락을 댄 지점부터)
-          const d = Math.hypot(p.x - tp.x, (p.y - tp.y) * Y_SCALE);
+          // 선택된 선수의 현재 단계 시작 위치에서 이어 그린다 (손가락을 댄 지점부터)
+          const d = Math.hypot(p.x - sp.x, (p.y - sp.y) * Y_SCALE);
           if (d >= 0.8) active.pts.push([round2(p.x), round2(p.y)]);
         }
         try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* noop */ }
         syncUI();
-        draw(1, false);
+        drawEdit();
       }
 
       function onCanvasPointerMove(e) {
@@ -1409,7 +1856,7 @@
               dx: placed[canvasDrag.id].x - canvasDrag.startPlaced.x,
               dy: placed[canvasDrag.id].y - canvasDrag.startPlaced.y
             };
-            draw(1, false);
+            drawEdit();
           }
           return;
         }
@@ -1423,7 +1870,7 @@
           const dist = Math.hypot(p.x - last[0], (p.y - last[1]) * Y_SCALE);
           if (dist >= 0.9) {
             active.pts.push([round2(p.x), round2(p.y)]);
-            draw(1, false);
+            drawEdit();
           }
           return;
         }
@@ -1439,30 +1886,27 @@
 
           if (!drag.moved) {
             syncUI();
-            draw(1, false);
+            drawEdit();
             return;
           }
           if (!pointInCanvasClient(e.clientX, e.clientY)) {
             // 운동장 밖으로 끌어냄 → 트레이로 복귀
             pushUndo(drag.snapshot);
             delete placed[drag.id];
-            delete paths[drag.id];
+            removeStrokesOf(drag.id);
             if (selectedId === drag.id) selectedId = null;
             syncUI();
-            draw(1, false);
+            drawEdit();
             toast(TOKEN_BY_ID[drag.id].name + '을 운동장 밖으로 옮겼어요');
             return;
           }
           const dx = shift ? shift.dx : 0, dy = shift ? shift.dy : 0;
           if (Math.abs(dx) > 0.01 || Math.abs(dy) > 0.01) {
             pushUndo(drag.snapshot);
-            if (paths[drag.id]) {
-              const pts = paths[drag.id].pts.map(([x, y]) => [round1(x + dx), round1(y + dy)]);
-              paths[drag.id] = prepStroke({ id: drag.id, pts: pts });
-            }
+            shiftAllStrokesOf(drag.id, dx, dy);
           }
           syncUI();
-          draw(1, false);
+          drawEdit();
           return;
         }
 
@@ -1472,21 +1916,21 @@
           try { canvas.releasePointerCapture(e.pointerId); } catch (err) { /* noop */ }
           if (!a.moved) {
             syncUI();
-            draw(1, false);
+            drawEdit();
             return;
           }
           const pts = simplifyStroke(a.pts);
           if (pts.length >= 2) {
-            const tp = placed[a.id];
-            pts[0] = [round1(tp.x), round1(tp.y)];
-            const st = prepStroke({ id: a.id, pts: pts });
+            const sp = startPosFor(a.id, a.step);
+            if (sp) pts[0] = [round1(sp.x), round1(sp.y)];
+            const st = prepStroke({ id: a.id, step: a.step, pts: pts });
             if (st.total >= MIN_STROKE_LEN) {
               pushUndo(a.snapshot);
-              paths[a.id] = st;
+              setStroke(a.id, a.step, pts);
             }
           }
           syncUI();
-          draw(1, false);
+          drawEdit();
         }
       }
 
@@ -1526,43 +1970,62 @@
         } else {
           if (active) text = '';
           else if (!anyPlaced) text = '먼저 ✋ 배치/이동에서 선수를 운동장에 놓아주세요';
-          else if (selectedId && placed[selectedId]) text = tokenName(selectedId) + '의 동선을 쭉 그려보세요!';
-          else text = '움직일 선수를 누르고, 그 선수에서 이어 쓱 그려보세요!';
+          else if (selectedId && placed[selectedId]) text = activeStep + '단계 · ' + tokenName(selectedId) + '의 동선을 쭉 그려보세요!';
+          else text = activeStep + '단계 · 움직일 선수를 누르고, 그 선수에서 이어 쓱 그려보세요!';
         }
         hintEl.textContent = text;
         hintEl.classList.toggle('show', !!text);
       }
 
-      // 2번이 ⭐ 시원에게 스루패스 → 시원이 대각선 침투 후 마무리! (7번도 오른쪽 대각선 침투, 2번은 제자리)
+      // 예시: 2번 → ⭐ 패스(1단계) → ⭐ 대각선 침투 + 3번 오른쪽 침투 + ⚽ 전진 패스 + 🧤 GK 위치 조정(2단계 동시) → ⚽ 슈팅(3단계)
       const SAMPLE = {
         placed: {
-          p2: { x: 28, y: 78 },
-          p1: { x: 52, y: 64 },
-          p7: { x: 78, y: 60 },
-          ball: { x: 30, y: 76 }
+          p2: { x: 26, y: 76 },
+          p1: { x: 44, y: 60 },
+          p3: { x: 74, y: 56 },
+          gk: { x: 50, y: 11.5 },
+          ball: { x: 28, y: 74.5 }
         },
-        paths: {
-          p7: [[78, 60], [76, 48], [71, 37], [65, 27]],
-          p1: [[52, 64], [52, 53], [51, 42], [49, 31], [47, 23], [45.5, 17.5]],
-          ball: [[30, 76], [32, 67], [34, 57], [36, 47], [38, 37], [40, 27], [40, 13.5]]
-        }
+        strokes: [
+          { id: 'ball', step: 1, pts: [[28, 74.5], [31.5, 71], [36.5, 69], [42.5, 67.2]] },
+          { id: 'p1', step: 2, pts: [[44, 60], [45, 52], [43.5, 44], [39.5, 36], [34, 29], [30, 25.5], [26.5, 24]] },
+          { id: 'p3', step: 2, pts: [[74, 56], [73, 48], [70.5, 41], [67, 34], [63.5, 28], [62, 26]] },
+          { id: 'ball', step: 2, pts: [[42.5, 67.2], [42.5, 59], [41, 51], [39, 43], [36.5, 36], [34, 31]] },
+          { id: 'gk', step: 2, pts: [[50, 11.5], [54, 11.3], [57.5, 11.8]] },
+          { id: 'ball', step: 3, pts: [[34, 31], [35.5, 25], [37.5, 18], [40, 11], [44, 5.8]] }
+        ]
       };
 
       function loadSample() {
         if (playing) stopPlayback();
         pushUndo(takeSnapshot());
         placed = {};
-        paths = {};
+        strokes = [];
+        activeStep = 1;
+        stepCount = DEFAULT_STEP_COUNT;
+        playerCount = DEFAULT_PLAYERS;
+        // 예시가 더 높은 번호의 선수를 쓰면 자동으로 펼침
+        const refIds = Object.keys(SAMPLE.placed).concat(SAMPLE.strokes.map((s) => s.id));
+        refIds.forEach((id) => {
+          const idx = ROSTER_INDEX[id];
+          if (typeof idx === 'number' && idx < ALL_PLAYERS.length && idx + 1 > playerCount) {
+            playerCount = Math.min(MAX_PLAYERS, idx + 1);
+          }
+        });
         Object.keys(SAMPLE.placed).forEach((id) => {
           placed[id] = { x: SAMPLE.placed[id].x, y: SAMPLE.placed[id].y };
         });
-        Object.keys(SAMPLE.paths).forEach((id) => {
-          paths[id] = prepStroke({ id: id, pts: SAMPLE.paths[id].map(([x, y]) => [x, y]) });
+        SAMPLE.strokes.forEach((s) => {
+          strokes.push(prepStroke({ id: s.id, step: s.step, pts: s.pts.map(([x, y]) => [x, y]) }));
         });
+        sortStrokes();
+        const mx = maxStepUsed();
+        if (mx > stepCount) stepCount = Math.min(MAX_STEPS, mx);
         selectedId = null;
         armedId = null;
         active = null;
         dragShift = null;
+        renderTray();
         syncUI();
         startPlayback();
         toast('예시 플레이를 불러왔어요!');
@@ -1570,15 +2033,13 @@
 
       // ---------- 저장 용량 표시 (구글 시트 저장용 압축 JSON) ----------
       function buildCompact() {
-        const tokens = {};
-        ROSTER.forEach((t) => {
-          if (!placed[t.id]) return;
-          const p = placed[t.id];
-          const row = [round1(p.x), round1(p.y)];
-          if (paths[t.id]) row.push(paths[t.id].pts.map(([x, y]) => [round1(x), round1(y)]));
-          tokens[t.id] = row;
+        const t = {};
+        ALL_PLAYERS.concat([BALL_TOKEN]).forEach((tk) => {
+          if (!placed[tk.id]) return;
+          t[tk.id] = [round1(placed[tk.id].x), round1(placed[tk.id].y)];
         });
-        return { v: 1, tokens: tokens };
+        const s = strokes.map((st) => [st.id, st.step, st.pts.map(([x, y]) => [round1(x), round1(y)])]);
+        return { v: 2, t: t, s: s };
       }
 
       function updateSizeInfo() {
@@ -1595,11 +2056,12 @@
 
       function syncUI() {
         const anyPlaced = Object.keys(placed).length > 0;
-        const anyPath = Object.keys(paths).length > 0;
+        const anyStroke = strokes.length > 0;
         undoBtn.disabled = undoStack.length === 0;
         clearBtn.disabled = !anyPlaced;
-        playBtn.disabled = !anyPath;
+        playBtn.disabled = !anyStroke;
         updatePlayButton();
+        renderStepBar();
         updateTray();
         updateHint();
         updateSizeInfo();
@@ -1612,7 +2074,23 @@
         if (playing) stopPlayback();
         setMode(btn.dataset.mode);
         syncUI();
-        draw(1, false);
+        drawEdit();
+      });
+
+      stepPills.addEventListener('click', (e) => {
+        const btn = e.target.closest('.step-pill');
+        if (!btn) return;
+        if (playing) stopPlayback();
+        if (btn.dataset.add) {
+          if (stepCount < MAX_STEPS) {
+            stepCount += 1;
+            activeStep = stepCount;
+          }
+        } else if (btn.dataset.step) {
+          activeStep = clamp(parseInt(btn.dataset.step, 10) || 1, 1, stepCount);
+        }
+        syncUI();
+        drawEdit();
       });
 
       undoBtn.addEventListener('click', undo);
@@ -1624,7 +2102,7 @@
       sampleBtn.addEventListener('click', loadSample);
 
       // ---------- 시작 ----------
-      buildTray();
+      renderTray();
       if (window.ResizeObserver) {
         new ResizeObserver(() => resizeCanvas()).observe(canvas);
       }
