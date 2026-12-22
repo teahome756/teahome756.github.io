@@ -402,6 +402,14 @@
 
     .badge.match { background: var(--accent-soft); color: var(--accent); }
     .badge.train { background: var(--brand-soft); color: var(--brand); }
+    .badge.formation {
+      background: transparent;
+      border: 1px solid var(--brand);
+      color: var(--brand);
+      padding: 2px 7px;
+    }
+
+    #f-formation { margin-top: 8px; }
 
     .entry-stats {
       display: flex;
@@ -648,6 +656,19 @@
             <input type="text" id="f-opponent" placeholder="예: 부평FC, 학교 대표팀">
           </div>
 
+          <div class="field" id="formationField" style="display:none;">
+            <label class="lbl" for="f-formation">포메이션 (8인제)</label>
+            <div class="chip-row cols-3" id="formationChips">
+              <button type="button" class="chip" data-val="3-2-2">3-2-2</button>
+              <button type="button" class="chip" data-val="2-3-2">2-3-2</button>
+              <button type="button" class="chip" data-val="3-3-1">3-3-1</button>
+              <button type="button" class="chip" data-val="3-1-3">3-1-3</button>
+              <button type="button" class="chip" data-val="2-4-1">2-4-1</button>
+              <button type="button" class="chip" data-val="2-2-3">2-2-3</button>
+            </div>
+            <input type="text" id="f-formation" placeholder="예: 3-2-2 (8인제)">
+          </div>
+
           <div class="field">
             <label class="lbl">포지션</label>
             <div class="chip-row cols-4" id="posChips">
@@ -794,6 +815,7 @@
       let state = {
         type: '훈련',
         position: 'MF',
+        formation: '',
         goals: 0,
         assists: 0,
         condition: 3,
@@ -867,6 +889,7 @@
               type: String(r.type || '훈련'),
               opponent: String(r.opponent || ''),
               position: String(r.position || 'MF'),
+              formation: String(r.formation || ''),
               goals: Number(r.goals) || 0,
               assists: Number(r.assists) || 0,
               condition: Number(r.condition) || 3,
@@ -983,20 +1006,30 @@
         });
       }
 
+      function syncFormationChips() {
+        const val = document.getElementById('f-formation').value.trim();
+        document.querySelectorAll('#formationChips .chip').forEach((btn) => {
+          btn.classList.toggle('selected', btn.dataset.val === val);
+        });
+      }
+
       function syncOpponentVisibility() {
         const show = state.type === '연습경기' || state.type === '공식경기';
         document.getElementById('opponentField').style.display = show ? 'block' : 'none';
+        document.getElementById('formationField').style.display = show ? 'block' : 'none';
       }
 
       function resetForm() {
         state.editingId = null;
         state.type = '훈련';
         state.position = 'MF';
+        state.formation = '';
         state.goals = 0;
         state.assists = 0;
         state.condition = 3;
         document.getElementById('f-date').value = todayStr();
         document.getElementById('f-opponent').value = '';
+        document.getElementById('f-formation').value = '';
         document.getElementById('f-good').value = '';
         document.getElementById('f-improve').value = '';
         document.getElementById('f-next').value = '';
@@ -1005,6 +1038,7 @@
         selectChip('typeChips', '훈련');
         selectChip('posChips', 'MF');
         selectChip('condChips', '3');
+        syncFormationChips();
         syncOpponentVisibility();
         document.getElementById('editingBanner').classList.remove('show');
         document.getElementById('submitBtn').textContent = '일지 저장하기';
@@ -1014,11 +1048,13 @@
         state.editingId = rec.id;
         state.type = rec.type || '훈련';
         state.position = rec.position || 'MF';
+        state.formation = rec.formation || '';
         state.goals = Number(rec.goals) || 0;
         state.assists = Number(rec.assists) || 0;
         state.condition = Number(rec.condition) || 3;
         document.getElementById('f-date').value = rec.date || todayStr();
         document.getElementById('f-opponent').value = rec.opponent || '';
+        document.getElementById('f-formation').value = state.formation;
         document.getElementById('f-good').value = rec.good || '';
         document.getElementById('f-improve').value = rec.improve || '';
         document.getElementById('f-next').value = rec.nextGoal || '';
@@ -1027,6 +1063,7 @@
         selectChip('typeChips', state.type);
         selectChip('posChips', state.position);
         selectChip('condChips', state.condition);
+        syncFormationChips();
         syncOpponentVisibility();
         document.getElementById('editingText').textContent = (rec.date || '') + ' 기록 수정 중';
         document.getElementById('editingBanner').classList.add('show');
@@ -1084,6 +1121,7 @@
           const typeBadge = makeEl('span', 'badge ' + (rec.type === '훈련' ? 'train' : 'match'), rec.type || '훈련');
           meta.appendChild(typeBadge);
           if (rec.position) meta.appendChild(makeEl('span', 'badge', rec.position));
+          if (rec.formation) meta.appendChild(makeEl('span', 'badge formation', rec.formation));
           if (rec.opponent) meta.appendChild(makeEl('span', 'badge', 'vs ' + rec.opponent));
 
           head.appendChild(meta);
@@ -1223,6 +1261,21 @@
         selectChip('posChips', state.position);
       });
 
+      document.getElementById('formationChips').addEventListener('click', (e) => {
+        const btn = e.target.closest('.chip');
+        if (!btn) return;
+        const input = document.getElementById('f-formation');
+        const val = btn.dataset.val;
+        input.value = input.value.trim() === val ? '' : val;
+        state.formation = input.value;
+        syncFormationChips();
+      });
+
+      document.getElementById('f-formation').addEventListener('input', (e) => {
+        state.formation = e.target.value.trim();
+        syncFormationChips();
+      });
+
       document.getElementById('condChips').addEventListener('click', (e) => {
         const btn = e.target.closest('.chip');
         if (!btn) return;
@@ -1243,12 +1296,14 @@
 
       document.getElementById('diaryForm').addEventListener('submit', (e) => {
         e.preventDefault();
+        const isMatch = state.type === '연습경기' || state.type === '공식경기';
         const rec = {
           id: state.editingId || genId(),
           date: document.getElementById('f-date').value || todayStr(),
           type: state.type,
-          opponent: (state.type === '연습경기' || state.type === '공식경기') ? document.getElementById('f-opponent').value.trim() : '',
+          opponent: isMatch ? document.getElementById('f-opponent').value.trim() : '',
           position: state.position,
+          formation: isMatch ? document.getElementById('f-formation').value.trim() : '',
           goals: state.goals,
           assists: state.assists,
           condition: state.condition,
