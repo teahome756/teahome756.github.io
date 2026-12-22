@@ -309,7 +309,7 @@
     .counter-box {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       background: var(--bg);
       border: 1px solid var(--line);
       border-radius: 11px;
@@ -332,14 +332,14 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 4px;
+      gap: 3px;
       min-width: 0;
     }
 
     /* 골·어시스트 카운터는 박스는 유지하고 높이만 낮춘 슬림 − / + 버튼 */
     .counter-btn {
-      width: 30px;
-      height: 30px;
+      width: 28px;
+      height: 28px;
       padding: 0;
       flex: 0 0 auto;
       display: inline-flex;
@@ -350,7 +350,7 @@
       background: var(--surface);
       color: var(--text);
       font-family: var(--font-family);
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 700;
       cursor: pointer;
       line-height: 1;
@@ -361,7 +361,7 @@
     .counter-val {
       font-size: 14px;
       font-weight: 800;
-      min-width: 18px;
+      min-width: 16px;
       text-align: center;
       font-variant-numeric: tabular-nums;
     }
@@ -660,9 +660,16 @@
       gap: 8px;
       align-items: start;
     }
+    /* 포메이션+골/어시스트 칼럼이 한 줄에 편하게 들어가도록 미니 운동장 폭을 176px로 맞춘다. */
     #formationField.has-pitch .formation-grid {
-      grid-template-columns: minmax(0, 1fr) 200px;
+      grid-template-columns: minmax(0, 1fr) 176px;
     }
+    /* 운동장 옆 칼럼으로 옮긴 골·어시스트 카운터는 세로로 쌓는다. */
+    #formationField .counter-grid {
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+    #formationField #counterField { margin-bottom: 0; }
     @media (min-width: 480px) {
       #formationField.has-pitch .formation-grid {
         grid-template-columns: minmax(0, 1fr) 240px;
@@ -678,6 +685,7 @@
     /* 예시 3종(3-2-2·3-3-1·2-4-1)만 남겨, 피치 옆에서는 한 줄씩 세로로 쌓는다. */
     #formationField.has-pitch #formationChips { grid-template-columns: 1fr; }
     #f-formation { border-radius: 10px; padding: 8px 9px; }
+    /* 평소에는 숨김. 직접 입력이 잘못됐을 때만(warn) 경고를 보여준다. */
     .formation-hint {
       display: none;
       font-size: var(--fs-label);
@@ -685,8 +693,7 @@
       margin: 0;
       word-break: keep-all;
     }
-    #formationField.has-pitch .formation-hint { display: block; }
-    .formation-hint.warn { color: var(--accent); }
+    .formation-hint.warn { display: block; color: var(--accent); }
 
     #pitchWrap { margin-top: 0; }
 
@@ -1117,32 +1124,31 @@
                   <button type="button" class="chip" data-val="2-4-1">2-4-1</button>
                 </div>
                 <input type="text" id="f-formation" placeholder="직접 입력">
-                <p class="hint formation-hint" id="formationHint">자리를 누르면 포지션이 정해져요</p>
+                <p class="hint formation-hint" id="formationHint"></p>
+                <div id="counterField" style="display:none;">
+                  <div class="counter-grid">
+                    <div class="counter-box">
+                      <span class="counter-label">골</span>
+                      <div class="counter-ctrl">
+                        <button type="button" class="counter-btn" data-target="goals" data-step="-1" aria-label="골 빼기">−</button>
+                        <span class="counter-val" id="val-goals">0</span>
+                        <button type="button" class="counter-btn" data-target="goals" data-step="1" aria-label="골 더하기">+</button>
+                      </div>
+                    </div>
+                    <div class="counter-box">
+                      <span class="counter-label">어시스트</span>
+                      <div class="counter-ctrl">
+                        <button type="button" class="counter-btn" data-target="assists" data-step="-1" aria-label="어시스트 빼기">−</button>
+                        <span class="counter-val" id="val-assists">0</span>
+                        <button type="button" class="counter-btn" data-target="assists" data-step="1" aria-label="어시스트 더하기">+</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </div>
               <div id="pitchWrap" style="display:none;">
                 <div class="pitch" id="pitch" aria-label="8인제 포메이션 자리 선택"></div>
                 <div class="pitch-picked" id="pitchPicked">👆 오늘 내 위치 선택!!</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="field" id="counterField" style="display:none;">
-            <div class="counter-grid">
-              <div class="counter-box">
-                <span class="counter-label">골</span>
-                <div class="counter-ctrl">
-                  <button type="button" class="counter-btn" data-target="goals" data-step="-1" aria-label="골 빼기">−</button>
-                  <span class="counter-val" id="val-goals">0</span>
-                  <button type="button" class="counter-btn" data-target="goals" data-step="1" aria-label="골 더하기">+</button>
-                </div>
-              </div>
-              <div class="counter-box">
-                <span class="counter-label">어시스트</span>
-                <div class="counter-ctrl">
-                  <button type="button" class="counter-btn" data-target="assists" data-step="-1" aria-label="어시스트 빼기">−</button>
-                  <span class="counter-val" id="val-assists">0</span>
-                  <button type="button" class="counter-btn" data-target="assists" data-step="1" aria-label="어시스트 더하기">+</button>
-                </div>
               </div>
             </div>
           </div>
@@ -1584,7 +1590,6 @@
       };
       const ROW_SPANS = { 1: 0, 2: 40, 3: 56, 4: 74, 5: 74 };
 
-      const FORMATION_HINT_DEFAULT = '자리를 누르면 포지션이 정해져요';
       const FORMATION_HINT_INVALID = '합계 7명 입력 · 예: 232, 2-3-2';
 
       // 8인제(필드 플레이어 7 + 골키퍼 1)라서 2~4줄, 각 줄 1~5명, 합계가 정확히 7명일 때만 포메이션으로 인정한다.
@@ -1610,7 +1615,7 @@
       function setFormationHint(warn) {
         const el = document.getElementById('formationHint');
         if (!el) return;
-        el.textContent = warn ? FORMATION_HINT_INVALID : FORMATION_HINT_DEFAULT;
+        el.textContent = warn ? FORMATION_HINT_INVALID : '';
         el.classList.toggle('warn', !!warn);
       }
 
