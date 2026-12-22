@@ -454,6 +454,41 @@
       padding: 2px 7px;
     }
     .badge.spot { background: var(--gold-soft); color: var(--gold); }
+    .badge.rating { background: #fef3c7; color: #b45309; }
+
+    .rating-row {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex-wrap: wrap;
+    }
+    .rating-star {
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      font-size: 34px;
+      line-height: 1;
+      color: #d1d5db;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.08s ease, color 0.12s ease;
+    }
+    .rating-star.on { color: #f59e0b; }
+    .rating-star:active { transform: scale(0.9); }
+    .rating-label {
+      margin-left: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
 
     #f-formation { margin-top: 8px; }
 
@@ -879,6 +914,20 @@
             </div>
           </div>
 
+          <div class="field" id="ratingField" style="display:none;">
+            <label class="lbl">오늘 내 평점</label>
+            <div class="rating-row">
+              <div class="rating-stars" id="ratingStars" role="group" aria-label="오늘 내 평점">
+                <button type="button" class="rating-star" data-val="1" aria-label="1점">☆</button>
+                <button type="button" class="rating-star" data-val="2" aria-label="2점">☆</button>
+                <button type="button" class="rating-star" data-val="3" aria-label="3점">☆</button>
+                <button type="button" class="rating-star" data-val="4" aria-label="4점">☆</button>
+                <button type="button" class="rating-star" data-val="5" aria-label="5점">☆</button>
+              </div>
+              <span class="rating-label" id="ratingLabel">선택 안 함</span>
+            </div>
+          </div>
+
           <div class="field">
             <label class="lbl">오늘 컨디션</label>
             <div class="chip-row cols-4" id="condChips">
@@ -887,6 +936,11 @@
               <button type="button" class="chip" data-val="2">보통</button>
               <button type="button" class="chip" data-val="1">피곤</button>
             </div>
+          </div>
+
+          <div class="field" id="trainingField">
+            <label class="lbl" for="f-training">오늘 훈련 내용</label>
+            <textarea id="f-training" placeholder="예: 드리블 연습, 패스·트래핑, 슈팅, 미니게임 등"></textarea>
           </div>
 
           <div class="field">
@@ -998,6 +1052,7 @@
         goals: 0,
         assists: 0,
         condition: 3,
+        rating: 0,
         editingId: null,
         listFilter: '전체',
         statsRange: 'month',
@@ -1073,6 +1128,8 @@
               goals: Number(r.goals) || 0,
               assists: Number(r.assists) || 0,
               condition: Number(r.condition) || 3,
+              rating: Number(r.rating) || 0,
+              trainingContent: String(r.trainingContent || ''),
               good: String(r.good || ''),
               improve: String(r.improve || ''),
               nextGoal: String(r.nextGoal || ''),
@@ -1312,6 +1369,19 @@
         document.getElementById('opponentField').style.display = show ? 'block' : 'none';
         document.getElementById('formationField').style.display = show ? 'block' : 'none';
         document.getElementById('counterField').style.display = show ? 'block' : 'none';
+        document.getElementById('trainingField').style.display = state.type === '훈련' ? 'block' : 'none';
+        document.getElementById('ratingField').style.display = show ? 'block' : 'none';
+      }
+
+      function syncRatingStars() {
+        const val = Number(state.rating) || 0;
+        document.querySelectorAll('#ratingStars .rating-star').forEach((btn) => {
+          const on = Number(btn.dataset.val) <= val;
+          btn.classList.toggle('on', on);
+          btn.textContent = on ? '★' : '☆';
+          btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        document.getElementById('ratingLabel').textContent = val > 0 ? val + ' / 5' : '선택 안 함';
       }
 
       function setGoalsAssists(goals, assists) {
@@ -1329,9 +1399,11 @@
         state.goals = 0;
         state.assists = 0;
         state.condition = 3;
+        state.rating = 0;
         document.getElementById('f-date').value = todayStr();
         document.getElementById('f-opponent').value = '';
         document.getElementById('f-formation').value = '';
+        document.getElementById('f-training').value = '';
         document.getElementById('f-good').value = '';
         document.getElementById('f-improve').value = '';
         document.getElementById('f-next').value = '';
@@ -1339,6 +1411,7 @@
         document.getElementById('val-assists').textContent = '0';
         selectChip('typeChips', '훈련');
         selectChip('condChips', '3');
+        syncRatingStars();
         syncFormationChips();
         renderPitch();
         syncOpponentVisibility();
@@ -1354,9 +1427,11 @@
         state.goals = Number(rec.goals) || 0;
         state.assists = Number(rec.assists) || 0;
         state.condition = Number(rec.condition) || 3;
+        state.rating = Number(rec.rating) || 0;
         document.getElementById('f-date').value = rec.date || todayStr();
         document.getElementById('f-opponent').value = rec.opponent || '';
         document.getElementById('f-formation').value = state.formation;
+        document.getElementById('f-training').value = rec.trainingContent || '';
         document.getElementById('f-good').value = rec.good || '';
         document.getElementById('f-improve').value = rec.improve || '';
         document.getElementById('f-next').value = rec.nextGoal || '';
@@ -1364,6 +1439,7 @@
         document.getElementById('val-assists').textContent = String(state.assists);
         selectChip('typeChips', state.type);
         selectChip('condChips', state.condition);
+        syncRatingStars();
         syncFormationChips();
         renderPitch();
         syncOpponentVisibility();
@@ -1427,6 +1503,7 @@
           if (rec.formation) meta.appendChild(makeEl('span', 'badge formation', rec.formation));
           if (rec.formationSpot) meta.appendChild(makeEl('span', 'badge spot', '⭐ ' + rec.formationSpot));
           if (rec.opponent) meta.appendChild(makeEl('span', 'badge', 'vs ' + rec.opponent));
+          if (rec.type !== '훈련' && (Number(rec.rating) || 0) > 0) meta.appendChild(makeEl('span', 'badge rating', '★ ' + rec.rating + '/5'));
 
           head.appendChild(meta);
           card.appendChild(head);
@@ -1438,6 +1515,12 @@
           stats.appendChild(makeEl('span', '', `컨디션 ${COND_TEXT[rec.condition] || '보통'}`));
           card.appendChild(stats);
 
+          if (rec.type === '훈련' && rec.trainingContent) {
+            const p = makeEl('p', 'entry-note');
+            p.appendChild(makeEl('strong', '', '훈련 내용'));
+            p.appendChild(document.createTextNode(rec.trainingContent));
+            card.appendChild(p);
+          }
           if (rec.good) {
             const p = makeEl('p', 'entry-note');
             p.appendChild(makeEl('strong', '', '잘한 점'));
@@ -1511,6 +1594,10 @@
         const goals = list.reduce((s, r) => s + (Number(r.goals) || 0), 0);
         const assists = list.reduce((s, r) => s + (Number(r.assists) || 0), 0);
         const avgCond = total ? (list.reduce((s, r) => s + (Number(r.condition) || 0), 0) / total).toFixed(1) : '-';
+        const ratedMatches = list.filter((r) => (r.type === '연습경기' || r.type === '공식경기') && (Number(r.rating) || 0) > 0);
+        const avgRating = ratedMatches.length
+          ? (ratedMatches.reduce((s, r) => s + (Number(r.rating) || 0), 0) / ratedMatches.length).toFixed(1)
+          : null;
 
         const grid = document.getElementById('kpiGrid');
         grid.innerHTML = '';
@@ -1520,6 +1607,9 @@
           { label: '평균 컨디션', val: avgCond, sub: '4점 만점' },
           { label: '득점', val: goals + '골', sub: matchCount ? `경기당 ${(goals / matchCount).toFixed(1)}골` : '경기 기록 전' }
         ];
+        if (avgRating != null) {
+          items.push({ label: '평균 평점', val: '★ ' + avgRating + '점', sub: `경기 ${ratedMatches.length}개` });
+        }
         items.forEach((it) => {
           const card = makeEl('div', 'kpi');
           card.appendChild(makeEl('div', 'kpi-label', it.label));
@@ -1565,8 +1655,10 @@
           // 훈련으로 바꾸면 포메이션·자리(그리고 거기서 나오던 포지션)와 골·어시스트는 의미가 없으니 비운다.
           state.formation = '';
           state.formationSpot = '';
+          state.rating = 0;
           document.getElementById('f-formation').value = '';
           setGoalsAssists(0, 0);
+          syncRatingStars();
           syncFormationChips();
           renderPitch();
         }
@@ -1596,6 +1688,14 @@
         const spot = btn.dataset.spot;
         state.formationSpot = state.formationSpot === spot ? '' : spot;
         renderPitch();
+      });
+
+      document.getElementById('ratingStars').addEventListener('click', (e) => {
+        const btn = e.target.closest('.rating-star');
+        if (!btn) return;
+        const val = Number(btn.dataset.val) || 0;
+        state.rating = state.rating === val ? 0 : val;
+        syncRatingStars();
       });
 
       document.getElementById('condChips').addEventListener('click', (e) => {
@@ -1630,6 +1730,8 @@
           goals: isMatch ? state.goals : 0,
           assists: isMatch ? state.assists : 0,
           condition: state.condition,
+          rating: isMatch ? (Number(state.rating) || 0) : 0,
+          trainingContent: isMatch ? '' : document.getElementById('f-training').value.trim(),
           good: document.getElementById('f-good').value.trim(),
           improve: document.getElementById('f-improve').value.trim(),
           nextGoal: document.getElementById('f-next').value.trim(),
@@ -1760,6 +1862,8 @@
 
       renderList();
       renderStats();
+      syncRatingStars();
+      syncOpponentVisibility();
       if (syncUrl) pullSync(true);
     })();
   </script>

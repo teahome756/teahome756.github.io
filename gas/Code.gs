@@ -29,7 +29,9 @@ const HEADERS = [
   'updatedAt',
   'deleted',
   'formation',
-  'formationSpot'
+  'formationSpot',
+  'trainingContent',
+  'rating'
 ];
 
 function getSheet_() {
@@ -57,7 +59,7 @@ function readAll_() {
       let val = row[idx];
       if (key === 'date' && val instanceof Date) {
         val = Utilities.formatDate(val, 'Asia/Seoul', 'yyyy-MM-dd');
-      } else if (key === 'goals' || key === 'assists' || key === 'condition') {
+      } else if (key === 'goals' || key === 'assists' || key === 'condition' || key === 'rating') {
         val = Number(val) || 0;
       } else if (key === 'deleted') {
         val = val === true || String(val).toLowerCase() === 'true';
@@ -79,7 +81,7 @@ function upsertRow_(item) {
 
   const rowValues = HEADERS.map((h) => {
     if (h === 'deleted') return Boolean(item.deleted);
-    if (h === 'goals' || h === 'assists' || h === 'condition') return Number(item[h]) || 0;
+    if (h === 'goals' || h === 'assists' || h === 'condition' || h === 'rating') return Number(item[h]) || 0;
     return item[h] == null ? '' : String(item[h]);
   });
 
@@ -148,7 +150,9 @@ function doPost(e) {
           updatedAt: new Date().toISOString(),
           deleted: true,
           formation: '',
-          formationSpot: ''
+          formationSpot: '',
+          trainingContent: '',
+          rating: 0
         });
       } finally {
         lock.releaseLock();
