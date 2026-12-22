@@ -2014,6 +2014,11 @@
     .p-cal-day.sun .p-cal-num { color: #C94848; }
     .p-cal-day.sat .p-cal-num { color: #3568C9; }
     .p-cal-day.selected .p-cal-num { color: #FFFFFF; }
+    /* 캘린더 아래 안내 — 모바일 390px 폭에서도 한 줄로 표시 */
+    .p-cal-hint {
+      white-space: nowrap;
+      font-size: clamp(11px, 3.3vw, 13px);
+    }
 
     .p-kind-list-empty {
       font-size: var(--fs-label);
@@ -2402,7 +2407,7 @@
             <div class="p-cal-weekday sat">토</div>
           </div>
           <div class="p-cal-grid" id="pCalGrid" role="group" aria-label="개인운동 캘린더"></div>
-          <p class="hint">날짜를 누르면 그날의 개인운동을 종류·횟수·시간으로 기록할 수 있어요.</p>
+          <p class="hint p-cal-hint">날짜를 누르면 종류·횟수·시간을 기록할 수 있어요.</p>
         </div>
 
         <div class="filter-bar" id="personalRangeBar">
@@ -2461,7 +2466,7 @@
           <p class="hint">동기화 연결 전에도 언제든 파일로 백업하거나 옮길 수 있어요.</p>
         </div>
 
-        <p class="app-version" id="appVersion">시원이의 축구일지 v1.1.1</p>
+        <p class="app-version" id="appVersion">시원이의 축구일지 v1.1.2</p>
       </section>
     </main>
 
