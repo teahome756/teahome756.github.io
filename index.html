@@ -890,6 +890,17 @@
       gap: 10px;
       margin-bottom: 12px;
     }
+    /* 개인운동 KPI 3종(운동한 날·총 기록·총 시간)을 한 줄 3열로 균등 배치 */
+    #pKpiGrid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    #pKpiGrid .kpi {
+      padding: 12px 10px;
+      min-width: 0;
+    }
+    #pKpiGrid .kpi-val {
+      font-size: 21px;
+    }
 
     .kpi {
       background: var(--surface);
@@ -2467,7 +2478,7 @@
           <p class="hint">동기화 연결 전에도 언제든 파일로 백업하거나 옮길 수 있어요.</p>
         </div>
 
-        <p class="app-version" id="appVersion">시원이의 축구일지 v1.1.4</p>
+        <p class="app-version" id="appVersion">시원이의 축구일지 v1.1.5</p>
       </section>
     </main>
 
@@ -3225,12 +3236,10 @@
           ? personal.filter((p) => String(p.date || '').startsWith(currentMonth))
           : personal;
         const days = new Set();
-        let totalCount = 0;
         let totalMinutes = 0;
         const byKind = {};
         list.forEach((p) => {
           if (p.date) days.add(p.date);
-          totalCount += Number(p.count) || 0;
           totalMinutes += Number(p.minutes) || 0;
           const k = p.kind || '운동';
           if (!byKind[k]) byKind[k] = { count: 0, minutes: 0, records: 0, dates: new Set() };
@@ -3244,7 +3253,6 @@
         const items = [
           { label: '운동한 날', val: days.size + '일', sub: state.personalRange === 'month' ? '이번 달' : '전체 기간' },
           { label: '총 기록', val: list.length + '건', sub: '날짜별 기록' },
-          { label: '총 횟수', val: totalCount + '회', sub: '횟수 합계' },
           { label: '총 시간', val: totalMinutes + '분', sub: totalMinutes >= 60 ? Math.floor(totalMinutes / 60) + '시간 ' + (totalMinutes % 60) + '분' : '분 합계' }
         ];
         items.forEach((it) => {
