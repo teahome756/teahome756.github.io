@@ -13,6 +13,7 @@
  */
 
 const SHEET_NAME = 'records';
+const SPREADSHEET_ID = '1fdjV-yOmMHAnROczmrRaIFinbQDA0fa_vxbEfkfwwCM';
 const HEADERS = [
   'id',
   'date',
@@ -30,7 +31,7 @@ const HEADERS = [
 ];
 
 function getSheet_() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = SpreadsheetApp.getActiveSpreadsheet() || SpreadsheetApp.openById(SPREADSHEET_ID);
   let sheet = ss.getSheetByName(SHEET_NAME);
   if (!sheet) {
     sheet = ss.insertSheet(SHEET_NAME);
