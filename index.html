@@ -1490,13 +1490,22 @@
       const ROW_SPANS = { 1: 0, 2: 40, 3: 56, 4: 74, 5: 74 };
 
       const FORMATION_HINT_DEFAULT = '자리를 누르면 포지션이 정해져요';
-      const FORMATION_HINT_INVALID = '합계 7명 입력 · 예: 2-3-2';
+      const FORMATION_HINT_INVALID = '합계 7명 입력 · 예: 232, 2-3-2';
 
       // 8인제(필드 플레이어 7 + 골키퍼 1)라서 2~4줄, 각 줄 1~5명, 합계가 정확히 7명일 때만 포메이션으로 인정한다.
+      // 구분자 없이 숫자만(232 → 2-3-2, 2311 → 2-3-1-1) 또는 -, ., 공백으로 구분해 입력해도 같은 값으로 본다.
       function parseFormation(text) {
-        const s = String(text || '').trim().replace(/\s+/g, '').replace(/[－–—]/g, '-');
-        if (!/^\d+(-\d+){1,3}$/.test(s)) return null;
-        const nums = s.split('-').map(Number);
+        const s = String(text || '').trim().replace(/[－–—−]/g, '-').replace(/[．。]/g, '.');
+        if (!s) return null;
+        let parts;
+        if (/^\d+$/.test(s)) {
+          parts = s.split('');
+        } else {
+          parts = s.split(/[-\s.]+/).filter((p) => p !== '');
+          if (parts.some((p) => !/^\d+$/.test(p))) return null;
+        }
+        if (parts.length < 2 || parts.length > 4) return null;
+        const nums = parts.map(Number);
         if (nums.some((n) => n < 1 || n > 5)) return null;
         const sum = nums.reduce((a, b) => a + b, 0);
         if (sum !== 7) return null;
@@ -2002,8 +2011,10 @@
           setFormationHint(true);
           return;
         }
-        // 합계 7명인 유효한 직접 입력만 피치에 바로 반영하고, 예시 칩 선택은 모두 해제한다.
-        state.formation = nums.join('-');
+        // 합계 7명인 유효한 직접 입력만 피치에 바로 반영한다. 저장·표시는 항상 하이픈 형식(예: 232 → 2-3-2)으로 통일.
+        const normalized = nums.join('-');
+        state.formation = normalized;
+        if (e.target.value !== normalized) e.target.value = normalized;
         syncFormationChips();
         setFormationHint(false);
         renderPitch();
