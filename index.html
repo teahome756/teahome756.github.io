@@ -665,19 +665,13 @@
       line-height: 1.25;
     }
     .pitch-picked.on { color: var(--gold); }
-    /* 화살표 폭은 빼고 글자만 칼럼 가운데에 맞춘다(화살표는 글자 오른쪽 바깥에 붙임). */
+    /* 두 줄 안내 문구: 좌은 왼쪽 칼럼(132px)에 두 줄이 깔끔하게 들어가도록 조금 작게. */
     .pitch-picked-text {
-      position: relative;
       display: inline-block;
+      font-size: 11px;
+      letter-spacing: -0.02em;
+      line-height: 1.4;
       white-space: nowrap;
-    }
-    .pitch-picked-arrow {
-      position: absolute;
-      left: calc(100% + 3px);
-      top: 50%;
-      transform: translateY(-50%);
-      font-size: 12px;
-      line-height: 1;
     }
 
     .formation-grid {
@@ -1145,7 +1139,7 @@
                 </div>
                 <input type="text" id="f-formation" placeholder="직접 입력 (예: 232)" aria-label="포메이션 직접 입력">
                 <p class="hint formation-hint" id="formationHint"></p>
-                <div class="pitch-picked" id="pitchPicked"><span class="pitch-picked-text">오늘 내 위치 선택!!<span class="pitch-picked-arrow" aria-hidden="true">👉</span></span></div>
+                <div class="pitch-picked" id="pitchPicked"><span class="pitch-picked-text">포메이션을 선택하고<br>오늘의 위치를 선택해주세요!</span></div>
               </div>
               <div id="pitchWrap" style="display:none;">
                 <div class="pitch" id="pitch" aria-label="8인제 포메이션 자리 선택"></div>
@@ -1665,7 +1659,7 @@
         return rows;
       }
 
-      const PITCH_PICKED_PROMPT_HTML = '<span class="pitch-picked-text">오늘 내 위치 선택!!<span class="pitch-picked-arrow" aria-hidden="true">👉</span></span>';
+      const PITCH_PICKED_PROMPT_HTML = '<span class="pitch-picked-text">포메이션을 선택하고<br>오늘의 위치를 선택해주세요!</span>';
       function updatePitchPicked() {
         const el = document.getElementById('pitchPicked');
         if (state.formationSpot) {
