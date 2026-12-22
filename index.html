@@ -1186,7 +1186,7 @@
           </div>
 
           <div class="field row" id="ratingField" style="display:none;">
-            <div class="lbl">오늘 내 평점<span class="rating-label" id="ratingLabel">0 / 5</span></div>
+            <div class="lbl">오늘 내 평점<span class="rating-label" id="ratingLabel">(0 / 5)</span></div>
             <div class="rating-stars" id="ratingStars" role="group" aria-label="오늘 내 평점">
               <button type="button" class="rating-star" data-val="1" aria-label="1점">☆</button>
               <button type="button" class="rating-star" data-val="2" aria-label="2점">☆</button>
@@ -1780,7 +1780,7 @@
           btn.textContent = on ? '★' : '☆';
           btn.setAttribute('aria-pressed', on ? 'true' : 'false');
         });
-        document.getElementById('ratingLabel').textContent = val + ' / 5';
+        document.getElementById('ratingLabel').textContent = '(' + val + ' / 5)';
       }
 
       function setGoalsAssists(goals, assists) {
