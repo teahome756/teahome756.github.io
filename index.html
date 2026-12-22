@@ -416,8 +416,8 @@
     }
     select.score-input:focus { border-color: var(--brand); }
     select.score-input::-ms-expand { display: none; }
-    /* 점수만 넣으면 자동으로 바뀌는 읽기 전용 결과 배지 (누를 수 없음).
-       점수 입력 전에는 "점수 입력\n→ 승·무·패" 안내 글자가 두 줄로 보인다. */
+    /* 두 점수를 다 고르면 자동으로 나타나는 읽기 전용 결과 배지 (누를 수 없음).
+       고르기 전에는 비어 있어 :empty 규칙으로 숨겨진다. */
     .result-badge {
       margin-left: auto;
       flex: 0 0 auto;
@@ -443,6 +443,8 @@
     .result-badge.win { padding: 0 10px; background: var(--brand-soft); color: var(--brand); }
     .result-badge.draw { padding: 0 10px; background: var(--surface-2); color: var(--text-muted); }
     .result-badge.loss { padding: 0 10px; background: var(--danger-soft); color: var(--danger); }
+    /* 두 점수가 다 골라지기 전에는 안내 문구도 배지 영역도 보여주지 않는다. */
+    .result-badge:empty { display: none; }
 
     .btn-primary {
       width: 100%;
@@ -1090,8 +1092,7 @@
                   <option value="15">15</option>
                 </select>
               </div>
-              <span class="result-badge" id="resultBadge" role="status" aria-live="polite" aria-label="자동 경기 결과">점수 입력
-→ 승·무·패</span>
+              <span class="result-badge" id="resultBadge" role="status" aria-live="polite" aria-label="자동 경기 결과"></span>
             </div>
           </div>
 
@@ -1138,7 +1139,7 @@
           </div>
 
           <div class="field row" id="ratingField" style="display:none;">
-            <div class="lbl">오늘 내 평점<span class="rating-label" id="ratingLabel">선택 안 함</span></div>
+            <div class="lbl">오늘 내 평점<span class="rating-label" id="ratingLabel">0점</span></div>
             <div class="rating-stars" id="ratingStars" role="group" aria-label="오늘 내 평점">
               <button type="button" class="rating-star" data-val="1" aria-label="1점">☆</button>
               <button type="button" class="rating-star" data-val="2" aria-label="2점">☆</button>
@@ -1499,8 +1500,7 @@
       }
 
       // 점수 두 칸 → 결과 배지(승/무/패)를 자동으로 바꿔 보여준다.
-      // 두 점수가 다 차기 전에는 어떻게 결과가 정해지는지 안내 문구를 보여준다.
-      const RESULT_HINT = '점수 입력\n→ 승·무·패';
+      // 두 점수가 다 골라지기 전에는 배지를 비워 숨긴다(:empty { display: none }).
       function syncResultFromScores() {
         const sf = document.getElementById('f-score-for').value.trim();
         const sa = document.getElementById('f-score-against').value.trim();
@@ -1517,7 +1517,7 @@
           badge.classList.add('loss');
           badge.textContent = '패';
         } else {
-          badge.textContent = RESULT_HINT;
+          badge.textContent = '';
         }
       }
 
@@ -1726,7 +1726,7 @@
           btn.textContent = on ? '★' : '☆';
           btn.setAttribute('aria-pressed', on ? 'true' : 'false');
         });
-        document.getElementById('ratingLabel').textContent = val > 0 ? val + ' / 5' : '선택 안 함';
+        document.getElementById('ratingLabel').textContent = val > 0 ? val + ' / 5' : '0점';
       }
 
       function setGoalsAssists(goals, assists) {
