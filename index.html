@@ -360,11 +360,11 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* 경기 결과: 인유서구 점수 : 상대 점수 + 자동 판정 배지(승/무/패)를 한 줄에 */
+    /* 경기 결과: 인유서구 점수 : 상대팀 점수 + 자동 판정 배지(승/무/패)를 한 줄에 */
     .result-row {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       min-width: 0;
     }
     .score-pair {
@@ -391,32 +391,32 @@
       font-variant-numeric: tabular-nums;
     }
     /* 점수만 넣으면 자동으로 바뀌는 읽기 전용 결과 배지 (누를 수 없음).
-       점수 입력 전에는 "점수 넣으면\n승·무·패" 안내가 두 줄로 보인다. */
+       점수 입력 전에는 "점수 입력\n→ 승·무·패" 안내 글자가 두 줄로 보인다. */
     .result-badge {
       margin-left: auto;
       flex: 0 0 auto;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: 80px;
+      min-width: 52px;
       height: 38px;
-      padding: 0 4px;
-      border: 1px dashed var(--line);
+      padding: 0 2px;
+      border: 1px solid transparent;
       border-radius: 11px;
-      background: var(--bg);
+      background: transparent;
       color: var(--text-muted);
       font-family: var(--font-family);
       font-size: var(--fs-label);
       font-weight: var(--fw-label);
-      line-height: 1.2;
+      line-height: 1.25;
       text-align: center;
       white-space: pre;
       user-select: none;
-      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      transition: background 0.15s ease, color 0.15s ease;
     }
-    .result-badge.win { border: 1px solid transparent; background: var(--brand-soft); color: var(--brand); }
-    .result-badge.draw { border: 1px solid transparent; background: var(--surface-2); color: var(--text-muted); }
-    .result-badge.loss { border: 1px solid transparent; background: var(--danger-soft); color: var(--danger); }
+    .result-badge.win { padding: 0 10px; background: var(--brand-soft); color: var(--brand); }
+    .result-badge.draw { padding: 0 10px; background: var(--surface-2); color: var(--text-muted); }
+    .result-badge.loss { padding: 0 10px; background: var(--danger-soft); color: var(--danger); }
 
     .btn-primary {
       width: 100%;
@@ -1024,11 +1024,11 @@
                 <span class="score-tag">인유서구</span>
                 <input type="text" id="f-score-for" class="score-input" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="0" autocomplete="off" aria-label="인유서구 점수">
                 <span class="score-colon">:</span>
-                <span class="score-tag">상대</span>
-                <input type="text" id="f-score-against" class="score-input" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="0" autocomplete="off" aria-label="상대 점수">
+                <span class="score-tag">상대팀</span>
+                <input type="text" id="f-score-against" class="score-input" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="0" autocomplete="off" aria-label="상대팀 점수">
               </div>
-              <span class="result-badge" id="resultBadge" role="status" aria-live="polite" aria-label="자동 경기 결과">점수 넣으면
-승·무·패</span>
+              <span class="result-badge" id="resultBadge" role="status" aria-live="polite" aria-label="자동 경기 결과">점수 입력
+→ 승·무·패</span>
             </div>
           </div>
 
@@ -1437,7 +1437,7 @@
 
       // 점수 두 칸 → 결과 배지(승/무/패)를 자동으로 바꿔 보여준다.
       // 두 점수가 다 차기 전에는 어떻게 결과가 정해지는지 안내 문구를 보여준다.
-      const RESULT_HINT = '점수 넣으면\n승·무·패';
+      const RESULT_HINT = '점수 입력\n→ 승·무·패';
       function syncResultFromScores() {
         const sf = document.getElementById('f-score-for').value.trim();
         const sa = document.getElementById('f-score-against').value.trim();
