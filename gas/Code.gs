@@ -57,7 +57,7 @@ function readAll_() {
     const obj = {};
     header.forEach((key, idx) => {
       let val = row[idx];
-      if (key === 'date' && val instanceof Date) {
+      if (key === 'date' && val && Object.prototype.toString.call(val) === '[object Date]') {
         val = Utilities.formatDate(val, 'Asia/Seoul', 'yyyy-MM-dd');
       } else if (key === 'goals' || key === 'assists' || key === 'condition' || key === 'rating') {
         val = Number(val) || 0;
