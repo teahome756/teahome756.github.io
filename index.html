@@ -360,11 +360,11 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* 경기 결과: 우리 점수 : 상대 점수 + 승/무/패 토글을 한 줄에 */
+    /* 경기 결과: 우리 점수 : 상대 점수 + 자동 판정 배지(승/무/패)를 한 줄에 */
     .result-row {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       min-width: 0;
     }
     .score-pair {
@@ -383,20 +383,38 @@
       white-space: nowrap;
     }
     input.score-input {
-      flex: 0 0 32px;
-      width: 32px;
+      flex: 0 0 40px;
+      width: 40px;
       min-width: 0;
       padding: 9px 2px;
       text-align: center;
       font-variant-numeric: tabular-nums;
     }
-    #resultChips {
-      flex: 1;
-      min-width: 0;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 4px;
+    /* 점수만 넣으면 자동으로 바뀌는 읽기 전용 결과 배지 (누를 수 없음) */
+    .result-badge {
+      margin-left: auto;
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 52px;
+      height: 38px;
+      padding: 0 10px;
+      border: 1px dashed var(--line);
+      border-radius: 11px;
+      background: var(--bg);
+      color: var(--text-muted);
+      font-family: var(--font-family);
+      font-size: var(--fs-control);
+      font-weight: var(--fw-control);
+      line-height: 1;
+      white-space: nowrap;
+      user-select: none;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
     }
-    #resultChips button.chip { padding: 5px 0; }
+    .result-badge.win { border: 1px solid transparent; background: var(--brand-soft); color: var(--brand); }
+    .result-badge.draw { border: 1px solid transparent; background: var(--surface-2); color: var(--text-muted); }
+    .result-badge.loss { border: 1px solid transparent; background: var(--danger-soft); color: var(--danger); }
 
     .btn-primary {
       width: 100%;
@@ -1007,11 +1025,7 @@
                 <span class="score-tag">상대</span>
                 <input type="text" id="f-score-against" class="score-input" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="0" autocomplete="off" aria-label="상대 점수">
               </div>
-              <div class="chip-row cols-3" id="resultChips">
-                <button type="button" class="chip" data-val="승">승</button>
-                <button type="button" class="chip" data-val="무">무</button>
-                <button type="button" class="chip" data-val="패">패</button>
-              </div>
+              <span class="result-badge" id="resultBadge" role="status" aria-live="polite" aria-label="자동 경기 결과">–</span>
             </div>
           </div>
 
@@ -1194,8 +1208,6 @@
         assists: 0,
         condition: 3,
         rating: 0,
-        wdl: '',
-        wdlAuto: false,
         editingId: null,
         listFilter: '전체',
         statsRange: 'month',
@@ -1407,54 +1419,52 @@
         return a > b ? '승' : a < b ? '패' : '무';
       }
 
-      // 저장된 result 문자열("3:1 승", "승" 등)을 점수칸 + 결과칩 상태로 되돌린다.
+      // 저장된 result 문자열("3:1 승")을 점수칸으로 되돌린다. (점수 없는 값은 무시)
       function parseResult(text) {
-        const out = { scoreFor: '', scoreAgainst: '', wdl: '' };
-        const s = String(text || '').trim();
-        if (!s) return out;
-        const m = s.match(/^(\d{1,2})\s*[:：]\s*(\d{1,2})\s*(승|무|패)?$/);
+        const out = { scoreFor: '', scoreAgainst: '' };
+        const m = String(text || '').trim().match(/^(\d{1,2})\s*[:：]\s*(\d{1,2})(?:\s*(?:승|무|패))?$/);
         if (m) {
           out.scoreFor = m[1];
           out.scoreAgainst = m[2];
-          out.wdl = getDerivedWdl(m[1], m[2]) || m[3] || '';
-          return out;
         }
-        const w = s.match(/(승|무|패)\s*$/);
-        if (w) out.wdl = w[1];
         return out;
       }
 
-      // 점수 입력 → 결과 칩 자동 판정. 점수가 둘 다 차면 자동 판정이 항상 우선한다.
+      // 점수 두 칸 → 결과 배지(승/무/패)를 자동으로 바꿔 보여준다.
       function syncResultFromScores() {
         const sf = document.getElementById('f-score-for').value.trim();
         const sa = document.getElementById('f-score-against').value.trim();
-        const derived = getDerivedWdl(sf, sa);
-        if (derived) {
-          state.wdl = derived;
-          state.wdlAuto = true;
-        } else if (state.wdlAuto) {
-          state.wdl = '';
-          state.wdlAuto = false;
+        const wdl = getDerivedWdl(sf, sa);
+        const badge = document.getElementById('resultBadge');
+        badge.classList.remove('win', 'draw', 'loss');
+        if (wdl === '승') {
+          badge.classList.add('win');
+          badge.textContent = '승';
+        } else if (wdl === '무') {
+          badge.classList.add('draw');
+          badge.textContent = '무';
+        } else if (wdl === '패') {
+          badge.classList.add('loss');
+          badge.textContent = '패';
+        } else {
+          badge.textContent = '–';
         }
-        selectChip('resultChips', state.wdl);
       }
 
-      // 저장용 문자열: "3:1 승" / "승" / ""
+      // 저장용 문자열: 두 점수가 다 차면 "3:1 승", 아니면 ""
       function composeResult() {
         if (!isMatchType(state.type)) return '';
         const sf = document.getElementById('f-score-for').value.trim();
         const sa = document.getElementById('f-score-against').value.trim();
-        const wdl = getDerivedWdl(sf, sa) || state.wdl;
+        const wdl = getDerivedWdl(sf, sa);
         if (sf !== '' && sa !== '' && wdl) return sf + ':' + sa + ' ' + wdl;
-        return wdl || '';
+        return '';
       }
 
       function clearResultFields() {
-        state.wdl = '';
-        state.wdlAuto = false;
         document.getElementById('f-score-for').value = '';
         document.getElementById('f-score-against').value = '';
-        selectChip('resultChips', '');
+        syncResultFromScores();
       }
 
       const LINE_ROLES = {
@@ -1664,15 +1674,13 @@
         document.getElementById('f-improve').value = rec.improve || '';
         document.getElementById('f-next').value = rec.nextGoal || '';
         const parsedResult = parseResult(rec.result || '');
-        state.wdl = parsedResult.wdl;
-        state.wdlAuto = parsedResult.scoreFor !== '' && parsedResult.scoreAgainst !== '';
         document.getElementById('f-score-for').value = parsedResult.scoreFor;
         document.getElementById('f-score-against').value = parsedResult.scoreAgainst;
+        syncResultFromScores();
         document.getElementById('val-goals').textContent = String(state.goals);
         document.getElementById('val-assists').textContent = String(state.assists);
         selectChip('typeChips', state.type);
         selectChip('condChips', state.condition);
-        selectChip('resultChips', state.wdl);
         syncRatingStars();
         syncFormationChips();
         renderPitch();
@@ -1929,33 +1937,13 @@
         syncOpponentVisibility();
       });
 
-      // 점수 입력: 숫자 2자리까지만 받고, 둘 다 채워지면 승/무/패 칩을 자동으로 고른다.
+      // 점수 입력: 숫자 2자리까지만 받고, 두 칸이 다 차면 바로 승/무/패 배지가 바뀐다.
       ['f-score-for', 'f-score-against'].forEach((id) => {
         document.getElementById(id).addEventListener('input', (e) => {
           const el = e.target;
           el.value = el.value.replace(/\D/g, '').slice(0, 2);
           syncResultFromScores();
         });
-      });
-
-      document.getElementById('resultChips').addEventListener('click', (e) => {
-        const btn = e.target.closest('.chip');
-        if (!btn) return;
-        const derived = getDerivedWdl(
-          document.getElementById('f-score-for').value.trim(),
-          document.getElementById('f-score-against').value.trim()
-        );
-        // 두 점수가 모두 채워져 있으면 결과는 점수 판정(승/무/패)으로 고정된다.
-        if (derived) {
-          state.wdl = derived;
-          state.wdlAuto = true;
-          selectChip('resultChips', state.wdl);
-          return;
-        }
-        const val = btn.dataset.val;
-        state.wdl = state.wdl === val ? '' : val;
-        state.wdlAuto = false;
-        selectChip('resultChips', state.wdl);
       });
 
       document.getElementById('formationChips').addEventListener('click', (e) => {
