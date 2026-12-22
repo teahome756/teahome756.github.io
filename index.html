@@ -197,6 +197,8 @@
       align-items: center;
     }
     .field.row > .lbl { margin-bottom: 0; }
+    /* 경기 결과 행은 라벨이 짧아 컬럼 폭을 줄여, 점수 선택 2개 + 결과 배지가 한 줄에 여유롭게 들어가게 한다. */
+    #resultField.field.row { grid-template-columns: auto minmax(0, 1fr); }
     .field.row.top { align-items: start; }
     .field.row.top > .lbl { padding-top: 10px; }
 
@@ -384,17 +386,17 @@
     }
     /* 점수 select: 숫자(0~15)만 고르는 작은 드롭다운. iOS Safari 기본 외형을 끄고 폼 톤에 맞춘다. */
     select.score-input {
-      flex: 0 0 44px;
-      width: 44px;
-      min-width: 44px;
+      flex: 0 0 40px;
+      width: 40px;
+      min-width: 40px;
       min-height: 44px;
-      padding: 9px 10px 9px 6px;
+      padding: 9px 8px 9px 4px;
       border: 1px solid var(--line);
       border-radius: 11px;
       background-color: var(--bg);
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236B7C72' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
       background-repeat: no-repeat;
-      background-position: right 3px center;
+      background-position: right 2px center;
       background-size: 9px 6px;
       -webkit-appearance: none;
       appearance: none;
@@ -1152,7 +1154,7 @@
               <button type="button" class="chip" data-val="4">최고</button>
               <button type="button" class="chip selected" data-val="3">좋음</button>
               <button type="button" class="chip" data-val="2">보통</button>
-              <button type="button" class="chip" data-val="1">피곤</button>
+              <button type="button" class="chip" data-val="1">나쁨</button>
             </div>
           </div>
 
@@ -1259,7 +1261,7 @@
       const DEFAULT_FORMATION = '3-2-2';
       const FORMATION_PRESETS = ['3-2-2', '3-3-1', '2-4-1'];
 
-      const COND_TEXT = { 4: '최고', 3: '좋음', 2: '보통', 1: '피곤' };
+      const COND_TEXT = { 4: '최고', 3: '좋음', 2: '보통', 1: '나쁨' };
 
       let records = loadJson(STORAGE_KEY, []);
       let deletedIds = loadJson(DELETED_KEY, []);
