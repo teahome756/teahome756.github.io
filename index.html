@@ -817,17 +817,7 @@
             </div>
           </div>
 
-          <div class="field">
-            <label class="lbl">포지션</label>
-            <div class="chip-row cols-4" id="posChips">
-              <button type="button" class="chip" data-val="FW">FW</button>
-              <button type="button" class="chip selected" data-val="MF">MF</button>
-              <button type="button" class="chip" data-val="DF">DF</button>
-              <button type="button" class="chip" data-val="GK">GK</button>
-            </div>
-          </div>
-
-          <div class="field">
+          <div class="field" id="counterField" style="display:none;">
             <div class="counter-grid">
               <div class="counter-box">
                 <div class="counter-label">골</div>
@@ -895,7 +885,7 @@
           <button type="button" class="filter-btn" data-range="all">전체</button>
         </div>
         <div class="kpi-grid" id="kpiGrid"></div>
-        <div class="card">
+        <div class="card" id="posCard">
           <div class="section-title">포지션별 기록</div>
           <div id="posBars"></div>
         </div>
@@ -962,7 +952,6 @@
 
       let state = {
         type: '훈련',
-        position: 'MF',
         formation: '',
         formationSpot: '',
         goals: 0,
@@ -1037,7 +1026,7 @@
               date: String(r.date || ''),
               type: String(r.type || '훈련'),
               opponent: String(r.opponent || ''),
-              position: String(r.position || 'MF'),
+              position: String(r.position || ''),
               formation: String(r.formation || ''),
               formationSpot: String(r.formationSpot || ''),
               goals: Number(r.goals) || 0,
@@ -1262,16 +1251,38 @@
         updatePitchPicked();
       }
 
+      // 포지션 선택 칸은 없앴고, 경기에서 고른 8인제 자리(formationSpot)의 라인(FW/MF/DF/GK)에서 자동으로 정해진다.
+      function derivePosition() {
+        const isMatch = state.type === '연습경기' || state.type === '공식경기';
+        const spot = state.formationSpot;
+        if (!isMatch || !spot) return '';
+        const nums = parseFormation(document.getElementById('f-formation').value);
+        const rows = nums ? buildPitchRows(nums) : null;
+        if (!rows) return '';
+        for (const row of rows) {
+          const hit = row.find((d) => d.spot === spot);
+          if (hit) return hit.group || '';
+        }
+        return '';
+      }
+
       function syncOpponentVisibility() {
         const show = state.type === '연습경기' || state.type === '공식경기';
         document.getElementById('opponentField').style.display = show ? 'block' : 'none';
         document.getElementById('formationField').style.display = show ? 'block' : 'none';
+        document.getElementById('counterField').style.display = show ? 'block' : 'none';
+      }
+
+      function setGoalsAssists(goals, assists) {
+        state.goals = goals;
+        state.assists = assists;
+        document.getElementById('val-goals').textContent = String(goals);
+        document.getElementById('val-assists').textContent = String(assists);
       }
 
       function resetForm() {
         state.editingId = null;
         state.type = '훈련';
-        state.position = 'MF';
         state.formation = '';
         state.formationSpot = '';
         state.goals = 0;
@@ -1286,7 +1297,6 @@
         document.getElementById('val-goals').textContent = '0';
         document.getElementById('val-assists').textContent = '0';
         selectChip('typeChips', '훈련');
-        selectChip('posChips', 'MF');
         selectChip('condChips', '3');
         syncFormationChips();
         renderPitch();
@@ -1298,7 +1308,6 @@
       function startEdit(rec) {
         state.editingId = rec.id;
         state.type = rec.type || '훈련';
-        state.position = rec.position || 'MF';
         state.formation = rec.formation || '';
         state.formationSpot = rec.formationSpot || '';
         state.goals = Number(rec.goals) || 0;
@@ -1313,7 +1322,6 @@
         document.getElementById('val-goals').textContent = String(state.goals);
         document.getElementById('val-assists').textContent = String(state.assists);
         selectChip('typeChips', state.type);
-        selectChip('posChips', state.position);
         selectChip('condChips', state.condition);
         syncFormationChips();
         renderPitch();
@@ -1373,7 +1381,8 @@
 
           const typeBadge = makeEl('span', 'badge ' + (rec.type === '훈련' ? 'train' : 'match'), rec.type || '훈련');
           meta.appendChild(typeBadge);
-          if (rec.position) meta.appendChild(makeEl('span', 'badge', rec.position));
+          // 자리(formationSpot) 배지가 있으면 포지션은 배지에 이미 담기므로 자리 없는 예전 기록만 포지션 배지를 보여준다.
+          if (rec.position && !rec.formationSpot) meta.appendChild(makeEl('span', 'badge', rec.position));
           if (rec.formation) meta.appendChild(makeEl('span', 'badge formation', rec.formation));
           if (rec.formationSpot) meta.appendChild(makeEl('span', 'badge spot', '⭐ ' + rec.formationSpot));
           if (rec.opponent) meta.appendChild(makeEl('span', 'badge', 'vs ' + rec.opponent));
@@ -1382,8 +1391,9 @@
           card.appendChild(head);
 
           const stats = makeEl('div', 'entry-stats');
-          stats.appendChild(makeEl('span', '', `골 ${rec.goals || 0}`));
-          stats.appendChild(makeEl('span', '', `어시 ${rec.assists || 0}`));
+          const isMatchRec = rec.type === '연습경기' || rec.type === '공식경기';
+          if (isMatchRec || (Number(rec.goals) || 0) > 0) stats.appendChild(makeEl('span', '', `골 ${rec.goals || 0}`));
+          if (isMatchRec || (Number(rec.assists) || 0) > 0) stats.appendChild(makeEl('span', '', `어시 ${rec.assists || 0}`));
           stats.appendChild(makeEl('span', '', `컨디션 ${COND_TEXT[rec.condition] || '보통'}`));
           card.appendChild(stats);
 
@@ -1477,12 +1487,16 @@
           grid.appendChild(card);
         });
 
+        const posCard = document.getElementById('posCard');
         const posBox = document.getElementById('posBars');
         posBox.innerHTML = '';
         const counts = { FW: 0, MF: 0, DF: 0, GK: 0 };
         list.forEach((r) => {
-          if (counts[r.position] != null) counts[r.position]++;
+          if (r.position && counts[r.position] != null) counts[r.position]++;
         });
+        const positioned = Object.values(counts).reduce((a, b) => a + b, 0);
+        if (posCard) posCard.style.display = positioned ? '' : 'none';
+        if (!positioned) return;
         const maxC = Math.max(1, ...Object.values(counts));
         Object.entries(counts).forEach(([pos, cnt]) => {
           const row = makeEl('div', 'bar-row');
@@ -1505,14 +1519,17 @@
         if (!btn) return;
         state.type = btn.dataset.val;
         selectChip('typeChips', state.type);
+        const isMatch = state.type === '연습경기' || state.type === '공식경기';
+        if (!isMatch) {
+          // 훈련으로 바꾸면 포메이션·자리(그리고 거기서 나오던 포지션)와 골·어시스트는 의미가 없으니 비운다.
+          state.formation = '';
+          state.formationSpot = '';
+          document.getElementById('f-formation').value = '';
+          setGoalsAssists(0, 0);
+          syncFormationChips();
+          renderPitch();
+        }
         syncOpponentVisibility();
-      });
-
-      document.getElementById('posChips').addEventListener('click', (e) => {
-        const btn = e.target.closest('.chip');
-        if (!btn) return;
-        state.position = btn.dataset.val;
-        selectChip('posChips', state.position);
       });
 
       document.getElementById('formationChips').addEventListener('click', (e) => {
@@ -1536,15 +1553,7 @@
         const btn = e.target.closest('.pdot');
         if (!btn) return;
         const spot = btn.dataset.spot;
-        if (state.formationSpot === spot) {
-          state.formationSpot = '';
-        } else {
-          state.formationSpot = spot;
-          if (btn.dataset.group) {
-            state.position = btn.dataset.group;
-            selectChip('posChips', state.position);
-          }
-        }
+        state.formationSpot = state.formationSpot === spot ? '' : spot;
         renderPitch();
       });
 
@@ -1574,11 +1583,11 @@
           date: document.getElementById('f-date').value || todayStr(),
           type: state.type,
           opponent: isMatch ? document.getElementById('f-opponent').value.trim() : '',
-          position: state.position,
+          position: derivePosition(),
           formation: isMatch ? document.getElementById('f-formation').value.trim() : '',
           formationSpot: isMatch ? state.formationSpot : '',
-          goals: state.goals,
-          assists: state.assists,
+          goals: isMatch ? state.goals : 0,
+          assists: isMatch ? state.assists : 0,
           condition: state.condition,
           good: document.getElementById('f-good').value.trim(),
           improve: document.getElementById('f-improve').value.trim(),
