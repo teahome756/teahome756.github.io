@@ -2145,7 +2145,7 @@
           <p class="hint">동기화 연결 전에도 언제든 파일로 백업하거나 옮길 수 있어요.</p>
         </div>
 
-        <p class="app-version" id="appVersion">시원이 축구일지 v1.0.1</p>
+        <p class="app-version" id="appVersion">시원이 축구일지 v1.0.2</p>
       </section>
     </main>
 
@@ -3138,7 +3138,7 @@
             else if (!payload && prev) toast('훈련을 지웠어요');
           }
           if (state.type === '훈련') renderMovementBox();
-        });
+        }, 'train');
       }
 
       // Event bindings
@@ -4181,6 +4181,8 @@
       const sceneRow = document.getElementById('mvSceneRow');
       const pitchStage = document.getElementById('mvPitchStage');
       const pitchWrap = document.getElementById('mvPitchWrap');
+      const editorRoot = document.getElementById('mvEditor');
+      const titleEl = editorRoot.querySelector('.mv-title');
 
       // ---------- 선수 8명 (★ 시원 · GK · 2~7) + 공 ----------
       const ALL_PLAYERS = [
@@ -6073,6 +6075,11 @@
       canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
       // ---------- 장면 전환: 🎯 훈련(콘) / 🆚 경기(상대 선수) ----------
+      const SCENE_LABELS = {
+        train: { title: '훈련 그리기', pitch: '훈련 그리기 운동장' },
+        match: { title: '경기 그리기', pitch: '경기 그리기 운동장' }
+      };
+
       function applySceneButtons() {
         const btns = sceneRow.querySelectorAll('.scene-btn');
         for (let i = 0; i < btns.length; i++) {
@@ -6080,6 +6087,9 @@
           btns[i].classList.toggle('selected', on);
           btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
         }
+        const label = SCENE_LABELS[scene] || SCENE_LABELS.train;
+        if (titleEl) titleEl.textContent = label.title;
+        canvas.setAttribute('aria-label', label.pitch);
       }
 
       function setScene(s) {
@@ -6429,7 +6439,7 @@
         if (!o || typeof o !== 'object' || !o.t || !Array.isArray(o.s)) return false;
         placed = {};
         strokes = [];
-        scene = o.sc === 'match' ? 'match' : 'train';
+        if (o.sc === 'match' || o.sc === 'train') scene = o.sc;
         Object.keys(o.t).forEach((id) => {
           const p = o.t[id];
           if (!ensureDynToken(id)) return;
@@ -6459,7 +6469,7 @@
         return true;
       }
 
-      function resetEditor() {
+      function resetEditor(initialScene) {
         if (playing) stopPlayback();
         if (active) active = null;
         if (canvasDrag) {
@@ -6485,14 +6495,14 @@
         });
         coneSeq = 0;
         oppSeq = 0;
-        scene = 'train';
+        scene = initialScene === 'match' ? 'match' : 'train';   // 기본은 훈련 — 경기에서 열면 'match'
         playerCount = DEFAULT_PLAYERS;
         stepCount = DEFAULT_STEP_COUNT;
         activeStep = 1;
       }
 
-      function openEditor(json, onDone) {
-        resetEditor();
+      function openEditor(json, onDone, initialScene) {
+        resetEditor(initialScene);
         editorDoneCb = typeof onDone === 'function' ? onDone : null;
         if (json) applyCompact(json);
         applySceneButtons();
