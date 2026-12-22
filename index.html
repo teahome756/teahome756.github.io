@@ -2066,7 +2066,7 @@
           </div>
 
           <div class="field row top" id="movementField" style="display:none;">
-            <label class="lbl">움직임</label>
+            <label class="lbl">훈련</label>
             <div id="movementBox"></div>
           </div>
 
@@ -2145,7 +2145,7 @@
           <p class="hint">동기화 연결 전에도 언제든 파일로 백업하거나 옮길 수 있어요.</p>
         </div>
 
-        <p class="app-version" id="appVersion">시원이 축구일지 v1.0</p>
+        <p class="app-version" id="appVersion">시원이 축구일지 v1.0.1</p>
       </section>
     </main>
 
@@ -2166,7 +2166,7 @@
         <button type="button" class="mv-top-btn mv-cancel" id="mvCancel">취소</button>
         <div class="mv-head-mid">
           <span class="mv-brand" aria-hidden="true">⚽</span>
-          <div class="mv-title">움직임 그리기</div>
+          <div class="mv-title">훈련 그리기</div>
         </div>
         <div class="scene-row" id="mvSceneRow" role="group" aria-label="훈련 · 경기 선택">
           <button type="button" class="scene-btn" data-scene="train" aria-pressed="false">훈련</button>
@@ -2192,7 +2192,7 @@
 
           <div class="pitch-stage" id="mvPitchStage">
             <div class="pitch-wrap" id="mvPitchWrap">
-              <canvas id="mvPitchCanvas" aria-label="움직임 그리기 운동장"></canvas>
+              <canvas id="mvPitchCanvas" aria-label="훈련 그리기 운동장"></canvas>
             </div>
           </div>
           <div class="pitch-hint" id="mvPitchHint"><span class="hint-text" id="mvPitchHintText" aria-live="polite"></span><button type="button" class="hint-del" id="mvHintDelBtn" aria-label="이 동선 삭제"></button></div>
@@ -3029,10 +3029,10 @@
 
       function movementMetaText(json) {
         const s = window.SiwonMoveView && window.SiwonMoveView.summarize(json);
-        if (!s) return '움직임';
+        if (!s) return '훈련';
         if (s.strokes > 0) return s.steps + '단계 · 동선 ' + s.strokes + '개';
         if (s.placed > 0) return '선수 ' + s.placed + '명 배치';
-        return '움직임';
+        return '훈련';
       }
 
       function attachMvPlayer(canvas, json, btn) {
@@ -3059,10 +3059,10 @@
         const wrap = makeEl('div', 'entry-move');
         const pitchBox = makeEl('div', 'entry-move-pitch');
         const canvas = document.createElement('canvas');
-        canvas.setAttribute('aria-label', '훈련 움직임 미리보기');
+        canvas.setAttribute('aria-label', '훈련 미리보기');
         pitchBox.appendChild(canvas);
         const side = makeEl('div', 'entry-move-side');
-        side.appendChild(makeEl('div', 'entry-move-title', '움직임'));
+        side.appendChild(makeEl('div', 'entry-move-title', '훈련'));
         side.appendChild(makeEl('div', 'entry-move-meta', movementMetaText(json)));
         const playBtn = makeEl('button', 'mv-mini-btn play', '▶ 재생');
         playBtn.type = 'button';
@@ -3081,7 +3081,7 @@
         box.innerHTML = '';
         const mv = state.movement || '';
         if (!mv) {
-          const addBtn = makeEl('button', 'mv-add-btn', '＋ 움직임 그리기');
+          const addBtn = makeEl('button', 'mv-add-btn', '＋ 훈련 그리기');
           addBtn.type = 'button';
           addBtn.id = 'addMovementBtn';
           addBtn.addEventListener('click', openMovementEditor);
@@ -3097,19 +3097,19 @@
         const wrap = makeEl('div', 'mv-mini');
         const pitchBox = makeEl('div', 'mv-mini-pitch');
         const canvas = document.createElement('canvas');
-        canvas.setAttribute('aria-label', '움직임 미리보기');
+        canvas.setAttribute('aria-label', '훈련 미리보기');
         pitchBox.appendChild(canvas);
         const side = makeEl('div', 'mv-mini-side');
         const head = makeEl('div', 'mv-mini-head');
         head.appendChild(makeEl('span', 'mv-mini-meta', movementMetaText(mv)));
         const xBtn = makeEl('button', 'mv-mini-x', '✕');
         xBtn.type = 'button';
-        xBtn.setAttribute('aria-label', '움직임 삭제');
+        xBtn.setAttribute('aria-label', '훈련 삭제');
         xBtn.addEventListener('click', () => {
           stopMvPlayers();
           state.movement = '';
           renderMovementBox();
-          toast('움직임을 지웠어요');
+          toast('훈련을 지웠어요');
         });
         head.appendChild(xBtn);
         side.appendChild(head);
@@ -3134,8 +3134,8 @@
           if (payload != null) {
             const prev = state.movement || '';
             state.movement = payload;
-            if (payload && payload !== prev) toast('움직임을 저장했어요');
-            else if (!payload && prev) toast('움직임을 지웠어요');
+            if (payload && payload !== prev) toast('훈련을 저장했어요');
+            else if (!payload && prev) toast('훈련을 지웠어요');
           }
           if (state.type === '훈련') renderMovementBox();
         });
