@@ -26,6 +26,8 @@
       --accent-soft: #FDF0E4;
       --danger: #C93A3A;
       --danger-soft: #FDECEC;
+      --gold-soft: #FFEFB8;
+      --gold: #8A5A00;
       --radius: 16px;
       --shadow: 0 2px 10px rgba(16, 42, 30, 0.05);
       --tab-h: 66px;
@@ -46,6 +48,8 @@
         --accent-soft: #362517;
         --danger: #F06A6A;
         --danger-soft: #361C1C;
+        --gold-soft: #40340F;
+        --gold: #FFD86B;
         --shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
       }
     }
@@ -408,8 +412,140 @@
       color: var(--brand);
       padding: 2px 7px;
     }
+    .badge.spot { background: var(--gold-soft); color: var(--gold); }
 
     #f-formation { margin-top: 8px; }
+
+    #pitchWrap { margin-top: 12px; }
+
+    .pitch-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .pitch-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .pitch-picked {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+    .pitch-picked.on { color: var(--gold); }
+
+    .pitch {
+      position: relative;
+      width: 100%;
+      max-width: 280px;
+      aspect-ratio: 4 / 5;
+      margin: 0 auto;
+      background: repeating-linear-gradient(180deg, #1d7440 0 12.5%, #1a6939 12.5% 25%);
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      border-radius: 14px;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22), 0 4px 12px rgba(10, 60, 32, 0.25);
+      overflow: hidden;
+      touch-action: manipulation;
+    }
+    .pline {
+      position: absolute;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      pointer-events: none;
+      z-index: 1;
+    }
+    .pline.half {
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 2px;
+      border: 0;
+      background: rgba(255, 255, 255, 0.85);
+      transform: translateY(-1px);
+    }
+    .pline.circle {
+      left: 50%;
+      top: 50%;
+      width: 30%;
+      aspect-ratio: 1;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+    }
+    .pline.box {
+      left: 50%;
+      transform: translateX(-50%);
+      width: 48%;
+      height: 14%;
+    }
+    .pline.box.top { top: -2px; border-top: 0; }
+    .pline.box.bottom { bottom: -2px; border-bottom: 0; }
+    .pline.goal {
+      left: 50%;
+      transform: translateX(-50%);
+      width: 22%;
+      height: 6px;
+      border: 0;
+      background: rgba(255, 255, 255, 0.9);
+    }
+    .pline.goal.top { top: 0; border-radius: 0 0 4px 4px; }
+    .pline.goal.bottom { bottom: 0; border-radius: 4px 4px 0 0; }
+
+    button.pdot {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 48px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: #FFFFFF;
+      font: inherit;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      z-index: 2;
+    }
+    .pdot-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.94);
+      color: #14532D;
+      border: 2px solid rgba(20, 83, 45, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+    .pdot:active .pdot-circle { transform: scale(0.94); }
+    .pdot-name {
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1.1;
+      color: #FFFFFF;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+      white-space: nowrap;
+    }
+    .pdot.selected { z-index: 3; }
+    .pdot.selected .pdot-circle {
+      background: #FFD23F;
+      border-color: #FFFBEB;
+      transform: scale(1.12);
+      font-size: 18px;
+      box-shadow: 0 0 0 4px rgba(255, 210, 63, 0.45), 0 0 18px 4px rgba(255, 210, 63, 0.85);
+    }
+    .pdot.selected .pdot-name {
+      color: #FFE58A;
+      font-size: 12px;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+    }
 
     .entry-stats {
       display: flex;
@@ -667,6 +803,13 @@
               <button type="button" class="chip" data-val="2-2-3">2-2-3</button>
             </div>
             <input type="text" id="f-formation" placeholder="예: 3-2-2 (8인제)">
+            <div id="pitchWrap" style="display:none;">
+              <div class="pitch-top">
+                <span class="pitch-title">👆 내 자리를 눌러봐!</span>
+                <span class="pitch-picked" id="pitchPicked">아직 안 고름</span>
+              </div>
+              <div class="pitch" id="pitch" aria-label="8인제 포메이션 자리 선택"></div>
+            </div>
           </div>
 
           <div class="field">
@@ -816,6 +959,7 @@
         type: '훈련',
         position: 'MF',
         formation: '',
+        formationSpot: '',
         goals: 0,
         assists: 0,
         condition: 3,
@@ -890,6 +1034,7 @@
               opponent: String(r.opponent || ''),
               position: String(r.position || 'MF'),
               formation: String(r.formation || ''),
+              formationSpot: String(r.formationSpot || ''),
               goals: Number(r.goals) || 0,
               assists: Number(r.assists) || 0,
               condition: Number(r.condition) || 3,
@@ -1013,6 +1158,104 @@
         });
       }
 
+      const LINE_ROLES = {
+        2: [['DF', '수비'], ['FW', '공격']],
+        3: [['DF', '수비'], ['MF', '미드'], ['FW', '공격']],
+        4: [['DF', '수비'], ['MF', '수비 미드'], ['MF', '공격 미드'], ['FW', '공격']]
+      };
+      const SIDE_NAMES = {
+        1: ['중앙'],
+        2: ['왼쪽', '오른쪽'],
+        3: ['왼쪽', '중앙', '오른쪽'],
+        4: ['왼쪽', '왼쪽 안쪽', '오른쪽 안쪽', '오른쪽'],
+        5: ['왼쪽', '왼쪽 안쪽', '중앙', '오른쪽 안쪽', '오른쪽']
+      };
+      const ROW_SPANS = { 1: 0, 2: 40, 3: 56, 4: 68, 5: 74 };
+
+      function parseFormation(text) {
+        const s = String(text || '').trim().replace(/\s+/g, '');
+        if (!/^\d+(-\d+){1,3}$/.test(s)) return null;
+        const nums = s.split('-').map(Number);
+        if (nums.some((n) => n < 1 || n > 5)) return null;
+        const sum = nums.reduce((a, b) => a + b, 0);
+        if (sum < 2 || sum > 10) return null;
+        return nums;
+      }
+
+      function buildPitchRows(nums) {
+        const roles = LINE_ROLES[nums.length];
+        if (!roles) return null;
+        const rows = [];
+        for (let li = nums.length - 1; li >= 0; li--) {
+          const group = roles[li][0];
+          const roleKo = roles[li][1];
+          const sides = SIDE_NAMES[nums[li]];
+          rows.push(sides.map((side) => ({
+            group: group,
+            label: side,
+            spot: nums[li] === 1 ? roleKo : `${side} ${roleKo}`
+          })));
+        }
+        rows.push([{ group: 'GK', label: '골키퍼', spot: '골키퍼' }]);
+        return rows;
+      }
+
+      function updatePitchPicked() {
+        const el = document.getElementById('pitchPicked');
+        if (state.formationSpot) {
+          el.textContent = '⭐ 내 자리: ' + state.formationSpot;
+          el.classList.add('on');
+        } else {
+          el.textContent = '아직 안 고름';
+          el.classList.remove('on');
+        }
+      }
+
+      function renderPitch() {
+        const wrap = document.getElementById('pitchWrap');
+        const pitch = document.getElementById('pitch');
+        const nums = parseFormation(document.getElementById('f-formation').value);
+        const rows = nums ? buildPitchRows(nums) : null;
+        pitch.innerHTML = '';
+        if (!rows) {
+          wrap.style.display = 'none';
+          state.formationSpot = '';
+          updatePitchPicked();
+          return;
+        }
+        wrap.style.display = 'block';
+        if (state.formationSpot && !rows.some((row) => row.some((d) => d.spot === state.formationSpot))) {
+          state.formationSpot = '';
+        }
+        ['half', 'circle', 'box top', 'box bottom', 'goal top', 'goal bottom'].forEach((cls) => {
+          pitch.appendChild(makeEl('div', 'pline ' + cls));
+        });
+        const outRows = rows.length - 1;
+        rows.forEach((rowDots, ri) => {
+          const isGK = ri === outRows;
+          const y = isGK ? 88 : (outRows === 1 ? 36 : 20 + (46 * ri) / (outRows - 1));
+          const n = rowDots.length;
+          const span = ROW_SPANS[n] || 74;
+          rowDots.forEach((d, j) => {
+            const x = n === 1 ? 50 : 50 + (j - (n - 1) / 2) * (span / (n - 1));
+            const picked = d.spot === state.formationSpot;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'pdot' + (picked ? ' selected' : '');
+            btn.dataset.spot = d.spot;
+            btn.dataset.group = d.group;
+            btn.style.left = x + '%';
+            btn.style.top = y + '%';
+            btn.setAttribute('aria-label', d.spot);
+            btn.setAttribute('aria-pressed', picked ? 'true' : 'false');
+            btn.appendChild(makeEl('span', 'pdot-circle', picked ? '⭐' : d.group));
+            btn.appendChild(makeEl('span', 'pdot-name', picked ? '시원' : d.label));
+            pitch.appendChild(btn);
+          });
+        });
+        updatePitchPicked();
+      }
+
       function syncOpponentVisibility() {
         const show = state.type === '연습경기' || state.type === '공식경기';
         document.getElementById('opponentField').style.display = show ? 'block' : 'none';
@@ -1024,6 +1267,7 @@
         state.type = '훈련';
         state.position = 'MF';
         state.formation = '';
+        state.formationSpot = '';
         state.goals = 0;
         state.assists = 0;
         state.condition = 3;
@@ -1039,6 +1283,7 @@
         selectChip('posChips', 'MF');
         selectChip('condChips', '3');
         syncFormationChips();
+        renderPitch();
         syncOpponentVisibility();
         document.getElementById('editingBanner').classList.remove('show');
         document.getElementById('submitBtn').textContent = '일지 저장하기';
@@ -1049,6 +1294,7 @@
         state.type = rec.type || '훈련';
         state.position = rec.position || 'MF';
         state.formation = rec.formation || '';
+        state.formationSpot = rec.formationSpot || '';
         state.goals = Number(rec.goals) || 0;
         state.assists = Number(rec.assists) || 0;
         state.condition = Number(rec.condition) || 3;
@@ -1064,6 +1310,7 @@
         selectChip('posChips', state.position);
         selectChip('condChips', state.condition);
         syncFormationChips();
+        renderPitch();
         syncOpponentVisibility();
         document.getElementById('editingText').textContent = (rec.date || '') + ' 기록 수정 중';
         document.getElementById('editingBanner').classList.add('show');
@@ -1122,6 +1369,7 @@
           meta.appendChild(typeBadge);
           if (rec.position) meta.appendChild(makeEl('span', 'badge', rec.position));
           if (rec.formation) meta.appendChild(makeEl('span', 'badge formation', rec.formation));
+          if (rec.formationSpot) meta.appendChild(makeEl('span', 'badge spot', '⭐ ' + rec.formationSpot));
           if (rec.opponent) meta.appendChild(makeEl('span', 'badge', 'vs ' + rec.opponent));
 
           head.appendChild(meta);
@@ -1269,11 +1517,29 @@
         input.value = input.value.trim() === val ? '' : val;
         state.formation = input.value;
         syncFormationChips();
+        renderPitch();
       });
 
       document.getElementById('f-formation').addEventListener('input', (e) => {
         state.formation = e.target.value.trim();
         syncFormationChips();
+        renderPitch();
+      });
+
+      document.getElementById('pitch').addEventListener('click', (e) => {
+        const btn = e.target.closest('.pdot');
+        if (!btn) return;
+        const spot = btn.dataset.spot;
+        if (state.formationSpot === spot) {
+          state.formationSpot = '';
+        } else {
+          state.formationSpot = spot;
+          if (btn.dataset.group) {
+            state.position = btn.dataset.group;
+            selectChip('posChips', state.position);
+          }
+        }
+        renderPitch();
       });
 
       document.getElementById('condChips').addEventListener('click', (e) => {
@@ -1304,6 +1570,7 @@
           opponent: isMatch ? document.getElementById('f-opponent').value.trim() : '',
           position: state.position,
           formation: isMatch ? document.getElementById('f-formation').value.trim() : '',
+          formationSpot: isMatch ? state.formationSpot : '',
           goals: state.goals,
           assists: state.assists,
           condition: state.condition,

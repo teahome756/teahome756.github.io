@@ -28,7 +28,8 @@ const HEADERS = [
   'nextGoal',
   'updatedAt',
   'deleted',
-  'formation'
+  'formation',
+  'formationSpot'
 ];
 
 function getSheet_() {
@@ -136,7 +137,8 @@ function doPost(e) {
           nextGoal: '',
           updatedAt: new Date().toISOString(),
           deleted: true,
-          formation: ''
+          formation: '',
+          formationSpot: ''
         });
       } finally {
         lock.releaseLock();
