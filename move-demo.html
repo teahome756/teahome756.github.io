@@ -488,6 +488,7 @@
 
     /* 운동장 바로 아래 한 줄 상태 바 — 캔버스를 한 픽셀도 가리지 않는다 (높이를 늘 잡아둬 레이아웃이 튀지 않음) */
     .pitch-hint {
+      position: relative;
       flex: 0 0 auto;
       display: block;
       min-height: 28px;
@@ -510,6 +511,47 @@
       transition: opacity 0.2s ease;
     }
     .pitch-hint.show { opacity: 1; }
+    .hint-text {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    /* 선택한 토큰의 이 단계 동선을 바로 삭제하는 인라인 필 — 힌트 바 높이를 늘리지 않게 절대 배치 */
+    .pitch-hint.has-del {
+      text-align: left;
+      padding-right: 98px;
+    }
+    .pitch-hint.has-del .hint-text { font-size: 10px; letter-spacing: -0.02em; }
+    .pitch-hint.has-del.show { pointer-events: auto; }
+    .hint-del {
+      position: absolute;
+      right: 4px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      height: 20px;
+      padding: 0 8px;
+      border: 1.5px solid #E5484D;
+      border-radius: 999px;
+      background: #FEE9E9;
+      color: #B42318;
+      font-family: var(--font-family);
+      font-size: 10.5px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .hint-del:active { transform: translateY(-50%) scale(0.95); }
+    .pitch-hint.has-del .hint-del { display: inline-flex; }
+    @media (prefers-color-scheme: dark) {
+      .hint-del { background: #3B1818; color: #FFB4B4; }
+    }
 
     /* ---------- 한 줄 3분할 모드 바 (✋ 배치 · 🏃 이동 · ⚡ 드리블) ---------- */
     .mode-row {
@@ -677,6 +719,8 @@
       .step-pill { height: 26px; line-height: 24px; font-size: 12.5px; border-radius: 8px; }
       .step-pill.step-add { width: 32px; }
       .pitch-hint { min-height: 22px; margin-top: 3px; padding: 3px 6px; font-size: 10px; line-height: 14px; border-radius: 8px; }
+      .pitch-hint.has-del { padding-right: 86px; }
+      .hint-del { right: 2px; height: 18px; padding: 0 6px; font-size: 9.5px; }
       .mode-row { gap: 2px; margin-top: 4px; padding: 2px; border-radius: 10px; }
       .mode-btn { min-height: 28px; font-size: 12px; border-radius: 8px; }
       .ctrl-row { gap: 6px; margin-top: 3px; }
@@ -723,7 +767,7 @@
             <canvas id="pitchCanvas" aria-label="움직임 그리기 운동장"></canvas>
           </div>
         </div>
-        <div class="pitch-hint" id="pitchHint" aria-live="polite"></div>
+        <div class="pitch-hint" id="pitchHint"><span class="hint-text" id="pitchHintText" aria-live="polite"></span><button type="button" class="hint-del" id="hintDelBtn" aria-label="이 동선 삭제"></button></div>
 
         <div class="mode-row" id="modeRow" role="group" aria-label="배치 · 이동 · 드리블 선택">
           <button type="button" class="mode-btn selected" data-act="place" aria-pressed="true">✋ 배치</button>
@@ -760,6 +804,8 @@
       const trayRow = document.getElementById('trayRow');
       const traySub = document.getElementById('traySub');
       const hintEl = document.getElementById('pitchHint');
+      const hintTextEl = document.getElementById('pitchHintText');
+      const hintDelBtn = document.getElementById('hintDelBtn');
       const undoBtn = document.getElementById('undoBtn');
       const clearBtn = document.getElementById('clearBtn');
       const playBtn = document.getElementById('playBtn');
@@ -812,6 +858,7 @@
       const Y_SCALE = 6 / 5;      // 캔버스 aspect-ratio 5/6 → 세로/가로 = 6/5
       const TOKEN_R = 15;         // 토큰 원 반지름(px)
       const HIT_R = TOKEN_R + 7;  // 손가락으로 잡기 편한 판정 반경
+      const DELETE_BADGE_HIT_R = 26; // 순서 배지 × 삭제 핸들 터치 판정 반경 (토큰 히트가 항상 우선)
       const MAX_POINTS = 28;      // 동선 하나당 최대 점 수 (JSON을 작게 유지)
       const SIMPLIFY_EPS = 0.9;   // 0~100 좌표 기준 단순화 허용 오차
       const MIN_STROKE_LEN = 2.5; // 너무 짧은 획 무시
@@ -1312,6 +1359,18 @@
         return false;
       }
 
+      // 같은 단계에 ⚽ 공 이동(패스·슛) 동선이 있는지
+      function stepHasBallStroke(step) {
+        for (const s of strokes) if (s.id === 'ball' && s.step === step && tokenVisible(s.id)) return true;
+        return false;
+      }
+
+      // 같은 단계에 선수 ⚡ 드리블 동선이 있는지 (한 단계에 드리블과 공 이동은 함께 못 쓴다)
+      function stepHasDribble(step) {
+        for (const s of strokes) if (s.dribble && s.step === step && tokenVisible(s.id)) return true;
+        return false;
+      }
+
       function maxStepUsed() {
         let m = 0;
         for (const s of strokes) if (s.step > m) m = s.step;
@@ -1322,7 +1381,7 @@
       function startPosFor(id, step) {
         if (id === 'ball') {
           // 공은 이전 단계의 공 동선 끝, 또는 드리블 선수의 발앞에서 이어진다
-          // 같은 단계에 ⚽ 패스와 드리블이 함께 있으면(패스 → 드리블 순서) 드리블 끝 발앞이 그 단계의 최종 공 위치
+          // (같은 단계에 ⚽ 공 이동과 ⚡ 드리블은 함께 그릴 수 없다 — 다음 단계는 이전 단계 끝 위치에서 이어진다)
           let latest = null;
           for (const s of strokes) {
             if (s.step >= step) continue;
@@ -1405,6 +1464,35 @@
 
       function removeStrokesOf(id) {
         strokes = strokes.filter((s) => s.id !== id);
+      }
+
+      // 동선 하나만 삭제 — 뒤 단계에 이어지는 동선(같은 선수·공)의 시작 앵커를 setStroke처럼 부드럽게 다시 맞춘다
+      function deleteStroke(s) {
+        const idx = strokes.indexOf(s);
+        if (idx === -1) return;
+        if (playing) stopPlayback();
+        pushUndo(takeSnapshot());
+        const id = s.id, step = s.step;
+        // 삭제 전: 뒤 단계 동선들의 시작 앵커(앞 단계 끝 · 드리블 발앞 · 패스 도착점)를 기억
+        const tail = strokes.filter((x) => x !== s && x.step > step)
+          .sort((a, b) => (a.step - b.step) || (rosterOrder(a.id) - rosterOrder(b.id)));
+        const oldAnchors = tail.map((x) => startPosFor(x.id, x.step));
+        strokes.splice(idx, 1);
+        // 오름차순으로 새 앵커에 맞춰 밀기 — 앞 동선을 민 결과가 다음 동선의 새 앵커로 이어진다
+        for (let i = 0; i < tail.length; i++) {
+          const x = tail[i], oldA = oldAnchors[i];
+          const newA = startPosFor(x.id, x.step);
+          if (!oldA || !newA) continue;
+          const dx = newA.x - oldA.x, dy = newA.y - oldA.y;
+          if (Math.abs(dx) > 0.01 || Math.abs(dy) > 0.01) {
+            x.pts = x.pts.map(([px, py]) => [round1(px + dx), round1(py + dy)]);
+            prepStroke(x);
+          }
+        }
+        clearDribbleNote();
+        syncUI();
+        drawEdit();
+        toast(step + '단계 ' + tokenName(id) + ' 동선 삭제됨!');
       }
 
       // ---------- 그리기 ----------
@@ -1579,15 +1667,22 @@
       }
 
       // 동선 중간 옆에 붙는 순서 번호 배지 (1, 2, 3 …) — 선에서 살짝 비껴서 토큰을 가리지 않음
-      function drawStepBadge(g, s, alpha, fillColor, ox, oy) {
+      function stepBadgePos(s, ox, oy) {
         const mid = pointAt(s, 0.5);
         const a = pointAt(s, 0.46), b = pointAt(s, 0.54);
         let tx = toPxX(b[0]) - toPxX(a[0]), ty = toPxY(b[1]) - toPxY(a[1]);
         const tl = Math.hypot(tx, ty);
         if (tl > 0.001) { tx /= tl; ty /= tl; } else { tx = 0; ty = -1; }
         const off = 26;
-        const x = clamp(toPxX(mid[0] + (ox || 0)) + (-ty) * off, 14, W - 14);
-        const y = clamp(toPxY(mid[1] + (oy || 0)) + (tx) * off, 14, H - 14);
+        return {
+          x: clamp(toPxX(mid[0] + (ox || 0)) + (-ty) * off, 14, W - 14),
+          y: clamp(toPxY(mid[1] + (oy || 0)) + (tx) * off, 14, H - 14)
+        };
+      }
+
+      function drawStepBadge(g, s, alpha, fillColor, ox, oy) {
+        const bp = stepBadgePos(s, ox, oy);
+        const x = bp.x, y = bp.y;
         const r = 9.5;
         g.save();
         g.globalAlpha = alpha;
@@ -1608,6 +1703,47 @@
         g.textBaseline = 'middle';
         g.fillText(String(s.step), x, y + 0.5);
         g.restore();
+      }
+
+      // 지금 단계 동선 배지 옆에 붙는 작은 × 삭제 핸들 — 탭하면 그 동선 하나만 삭제
+      function drawPathDeleteKnob(g, s, alpha, ox, oy) {
+        const b = stepBadgePos(s, ox, oy);
+        const kx = clamp(b.x + 7.5, 9, W - 9);
+        const ky = clamp(b.y - 7.5, 9, H - 9);
+        const kr = 6.4;
+        g.save();
+        g.globalAlpha = alpha;
+        g.beginPath();
+        g.arc(kx, ky, kr + 1.6, 0, Math.PI * 2);
+        g.fillStyle = 'rgba(7, 36, 19, 0.78)';
+        g.fill();
+        g.beginPath();
+        g.arc(kx, ky, kr, 0, Math.PI * 2);
+        g.fillStyle = '#E5484D';
+        g.fill();
+        g.lineWidth = 1.4;
+        g.strokeStyle = '#FFFFFF';
+        g.stroke();
+        g.lineWidth = 1.8;
+        g.lineCap = 'round';
+        g.strokeStyle = '#FFFFFF';
+        g.beginPath();
+        g.moveTo(kx - 2.5, ky - 2.5); g.lineTo(kx + 2.5, ky + 2.5);
+        g.moveTo(kx + 2.5, ky - 2.5); g.lineTo(kx - 2.5, ky + 2.5);
+        g.stroke();
+        g.restore();
+      }
+
+      // 지금 단계(activeStep)에서 보이는 동선 배지 근처를 탭했는지 (반경 26px, 토큰 히트가 항상 우선)
+      function hitDeleteStrokePx(px, py) {
+        let best = null, bestD = Infinity;
+        for (const s of strokesAtStep(activeStep)) {
+          if (active && s.id === active.id && s.step === activeStep) continue;
+          const b = stepBadgePos(s, 0, 0);
+          const d = Math.hypot(px - b.x, py - b.y);
+          if (d <= DELETE_BADGE_HIT_R && d < bestD) { best = s; bestD = d; }
+        }
+        return best;
       }
 
       function badgePointPx(id) {
@@ -1673,6 +1809,14 @@
           const sh = dragOf(s);
           const st2 = editStrokeStyle(s);
           drawStepBadge(ctx, s, st2.badgeAlpha, st2.badgeColor, sh ? sh.dx : 0, sh ? sh.dy : 0);
+        }
+        // 1-3) 지금 단계 동선의 × 삭제 핸들 (배지 오른쪽 위, 토큰 아래)
+        for (const s of visStrokes) {
+          if (s.step !== activeStep) continue;
+          if (active && s.id === active.id && s.step === activeStep) continue;
+          const sh = dragOf(s);
+          const st2 = editStrokeStyle(s);
+          drawPathDeleteKnob(ctx, s, st2.badgeAlpha, sh ? sh.dx : 0, sh ? sh.dy : 0);
         }
 
         // 2) 토큰 — 그리기 모드에서는 지금 단계가 시작되는 위치에 표시
@@ -2377,7 +2521,13 @@
             drawEdit();
             return;
           }
-          // 4) 빈 곳 탭 → 선택 해제
+          // 4) 토큰이 없는 자리에서 지금 단계 동선의 × 핸들 → 그 동선 하나만 삭제 (토큰 히트가 항상 우선)
+          const delS = hitDeleteStrokePx(p.px, p.py);
+          if (delS) {
+            deleteStroke(delS);
+            return;
+          }
+          // 5) 빈 곳 탭 → 선택 해제
           if (selectedId) {
             selectedId = null;
             syncUI();
@@ -2395,6 +2545,14 @@
           toast('콘은 동선이 없어요! ✋ 배치에서 옮길 수 있어요');
           return;
         }
+        // 토큰을 누른 게 아니면 지금 단계 동선의 × 핸들부터 확인 (토큰 히트가 항상 우선)
+        if (!hitId) {
+          const delS = hitDeleteStrokePx(p.px, p.py);
+          if (delS) {
+            deleteStroke(delS);
+            return;
+          }
+        }
         let targetId = null;
         if (hitId) {
           targetId = hitId;
@@ -2405,6 +2563,16 @@
         if (!targetId) {
           if (!Object.keys(placed).length) toast('먼저 ✋ 배치에서 선수를 운동장에 놓아주세요!');
           else toast('움직일 선수를 먼저 눌러주세요!');
+          return;
+        }
+        // 같은 단계에 드리블이 있으면 ⚽ 공 이동(패스·슛)은 그릴 수 없다 — 다음 순서에서 그리도록 안내
+        if (targetId === 'ball' && stepHasDribble(activeStep)) {
+          updateModeRow();
+          clearDribbleNote();
+          flashDribbleNote('같은 단계에 드리블이 있어요! 다음 순서에서 패스·슛하세요');
+          syncUI();
+          drawEdit();
+          toast('같은 단계에 드리블이 있어요! 다음 순서에서 패스·슛하세요');
           return;
         }
         const sp = startPosFor(targetId, activeStep);
@@ -2573,33 +2741,20 @@
       }
 
       // ---------- 모드 · 예시 ----------
-      // ⚽가 지금 단계 시작 때 선택한 선수 곁(화면 60px ≈ 토큰 지름 2배)에 있거나,
-      // 같은 단계에서 그린 ⚽ 패스·슛 동선이 선수에게 가까이 지나가면(도착점 포함) ⚡ 드리블 선택 가능
+      // ⚽가 지금 단계 시작 때(앞 단계 패스·드리블 끝) 선택한 선수 곁(화면 60px ≈ 토큰 지름 2배)에 있으면 ⚡ 드리블 선택 가능
+      // — 같은 단계에 ⚽ 공 이동(패스·슛) 동선이 있으면 드리블과 함께 쓸 수 없어 불가
       function dribbleCanSelect() {
         const tk = selectedId ? TOKEN_BY_ID[selectedId] : null;
         if (!tk || tk.kind === 'ball' || tk.kind === 'cone' || tk.kind === 'opp') return false;
         if (!placed[selectedId] || !placed.ball || !W || !H) return false;
+        // 같은 단계에 ⚽ 공 이동(패스·슛) 동선이 있으면 드리블 금지 — 다음 순서에서
+        if (stepHasBallStroke(activeStep)) return false;
         const pp = startPosFor(selectedId, activeStep);
         if (!pp) return false;
         const nearPx = (nx, ny) => Math.hypot(((pp.x - nx) / 100) * W, ((pp.y - ny) / 100) * H) <= DRIBBLE_NEAR_PX;
-        // (a) 단계 시작 때의 공 위치 — 앞 단계 공 동선의 끝점(패스 도착) 포함
+        // (a) 단계 시작 때의 공 위치 — 앞 단계 공 동선의 끝점(패스 도착)·드리블 발앞 포함
         const bp = startPosFor('ball', activeStep);
-        if (bp && nearPx(bp.x, bp.y)) return true;
-        // (b) 같은 단계에서 그린 ⚽ 패스·슛 동선(양 끝점 + 그 사이 선분 전체)에서 가장 가까운 거리
-        const ppx = (pp.x / 100) * W, ppy = (pp.y / 100) * H;
-        for (const s of strokesAtStep(activeStep)) {
-          if (s.id !== 'ball') continue;
-          const d = s.dense;
-          for (let i = 1; i < d.length; i++) {
-            const ax = (d[i - 1][0] / 100) * W, ay = (d[i - 1][1] / 100) * H;
-            const bx2 = (d[i][0] / 100) * W, by2 = (d[i][1] / 100) * H;
-            const vx = bx2 - ax, vy = by2 - ay;
-            const l2 = vx * vx + vy * vy;
-            const t = l2 > 0 ? clamp(((ppx - ax) * vx + (ppy - ay) * vy) / l2, 0, 1) : 0;
-            if (Math.hypot(ppx - (ax + vx * t), ppy - (ay + vy * t)) <= DRIBBLE_NEAR_PX) return true;
-          }
-        }
-        return false;
+        return !!(bp && nearPx(bp.x, bp.y));
       }
 
       // draw 모드에서만 드리블 도구로 그릴 수 있다
@@ -2610,7 +2765,9 @@
 
       function dribbleOffMsg() {
         const selKind = selectedId && TOKEN_BY_ID[selectedId] ? TOKEN_BY_ID[selectedId].kind : null;
-        return selKind === 'opp' ? '상대 선수는 🏃 이동 동선만 그릴 수 있어요' : '공이 가까이 올 때만 드리블 가능!';
+        if (selKind === 'opp') return '상대 선수는 🏃 이동 동선만 그릴 수 있어요';
+        if (stepHasBallStroke(activeStep)) return '같은 단계에 공 이동이 있어요! 다음 순서에서 드리블하세요';
+        return '공이 가까이 올 때만 드리블 가능!';
       }
 
       function clearDribbleNote() {
@@ -2695,17 +2852,28 @@
           else text = '선수를 끌어다 놓거나, 운동장 위 선수를 옮겨보세요';
         } else {
           if (!anyPlaced) text = '먼저 ✋ 배치에서 선수를 운동장에 놓아주세요';
-          else if (selectedId === 'ball' && placed.ball) text = activeStep + '단계 · ⚽ 공은 점선 패스·슛으로 그려져요!';
+          else if (selectedId === 'ball' && placed.ball) text = stepHasDribble(activeStep)
+            ? activeStep + '단계 · ⚽ 같은 단계에 드리블이 있어요! 다음 순서에서 패스·슛하세요'
+            : activeStep + '단계 · ⚽ 공은 점선 패스·슛으로 그려져요!';
           else if (selKind === 'opp' && placed[selectedId]) text = '상대 선수는 🏃 이동 동선만 그릴 수 있어요';
-          else if (selIsPlayer && placed[selectedId] && !dribbleEligible()) text = '공이 가까이 올 때만 드리블 가능!';
+          else if (selIsPlayer && placed[selectedId] && !dribbleEligible()) text = stepHasBallStroke(activeStep)
+            ? '같은 단계에 공 이동이 있어요! 다음 순서에서 드리블하세요'
+            : '공이 가까이 올 때만 드리블 가능!';
           else if (drawTool === 'dribble') text = (selectedId && placed[selectedId])
             ? activeStep + '단계 ⚡ 드리블 · ' + tokenName(selectedId) + '의 물결선을 그려보세요!'
             : activeStep + '단계 ⚡ 드리블 · 선수를 누르고 발앞으로 이어 그려보세요!';
           else if (selectedId && placed[selectedId]) text = activeStep + '단계 · ' + tokenName(selectedId) + '의 동선을 쭉 그려보세요!';
           else text = activeStep + '단계 · 움직일 선수를 누르고, 그 선수에서 이어 쓱 그려보세요!';
         }
-        hintEl.textContent = text;
+        hintTextEl.textContent = text;
         hintEl.classList.toggle('show', !!text);
+        // 🏃 이동 / ⚡ 드리블 모드에서 선택한 토큰이 지금 단계에 동선이 있으면 인라인 '이 동선 삭제 ×' 필
+        const selStroke = (!playing && !active && mode === 'draw' && selectedId && placed[selectedId])
+          ? findStroke(selectedId, activeStep) : null;
+        const showDel = !!(text && selStroke && tokenVisible(selStroke.id));
+        hintEl.classList.toggle('has-del', showDel);
+        // 안 보일 때는 버튼 글자도 비워 힌트 바 textContent가 안내 문구만 담도록 유지
+        hintDelBtn.textContent = showDel ? '이 동선 삭제 ×' : '';
       }
 
       // 예시: 2번 → ⭐ 패스(1단계) → ⭐ ⚡ 드리블 돌파(물결 금색선·⚽ 발앞 동행) + 3번 오른쪽 침투(2단계 동시) → ⚽ 골문 왼쪽 구석 슈팅(3단계)
@@ -2879,6 +3047,12 @@
       });
 
       undoBtn.addEventListener('click', undo);
+      hintDelBtn.addEventListener('click', () => {
+        if (playing || active) return;
+        if (!selectedId || !placed[selectedId]) return;
+        const s = findStroke(selectedId, activeStep);
+        if (s && tokenVisible(s.id)) deleteStroke(s);
+      });
       clearBtn.addEventListener('click', clearBoard);
       playBtn.addEventListener('click', () => {
         if (playing) stopPlayback();
