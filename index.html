@@ -500,6 +500,16 @@
       cursor: pointer;
     }
 
+    .app-version {
+      margin: 14px 0 4px;
+      text-align: center;
+      font-family: var(--font-family);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: -0.01em;
+    }
+
     .editing-banner {
       display: none;
       align-items: center;
@@ -660,16 +670,9 @@
       gap: 8px;
       align-items: start;
     }
-    /* 포메이션+골/어시스트 칼럼이 한 줄에 편하게 들어가도록 미니 운동장 폭을 176px로 맞춘다. */
     #formationField.has-pitch .formation-grid {
-      grid-template-columns: minmax(0, 1fr) 176px;
+      grid-template-columns: minmax(0, 1fr) 200px;
     }
-    /* 운동장 옆 칼럼으로 옮긴 골·어시스트 카운터는 세로로 쌓는다. */
-    #formationField .counter-grid {
-      grid-template-columns: 1fr;
-      gap: 6px;
-    }
-    #formationField #counterField { margin-bottom: 0; }
     @media (min-width: 480px) {
       #formationField.has-pitch .formation-grid {
         grid-template-columns: minmax(0, 1fr) 240px;
@@ -1125,30 +1128,31 @@
                 </div>
                 <input type="text" id="f-formation" placeholder="직접 입력">
                 <p class="hint formation-hint" id="formationHint"></p>
-                <div id="counterField" style="display:none;">
-                  <div class="counter-grid">
-                    <div class="counter-box">
-                      <span class="counter-label">골</span>
-                      <div class="counter-ctrl">
-                        <button type="button" class="counter-btn" data-target="goals" data-step="-1" aria-label="골 빼기">−</button>
-                        <span class="counter-val" id="val-goals">0</span>
-                        <button type="button" class="counter-btn" data-target="goals" data-step="1" aria-label="골 더하기">+</button>
-                      </div>
-                    </div>
-                    <div class="counter-box">
-                      <span class="counter-label">어시스트</span>
-                      <div class="counter-ctrl">
-                        <button type="button" class="counter-btn" data-target="assists" data-step="-1" aria-label="어시스트 빼기">−</button>
-                        <span class="counter-val" id="val-assists">0</span>
-                        <button type="button" class="counter-btn" data-target="assists" data-step="1" aria-label="어시스트 더하기">+</button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
               </div>
               <div id="pitchWrap" style="display:none;">
                 <div class="pitch" id="pitch" aria-label="8인제 포메이션 자리 선택"></div>
                 <div class="pitch-picked" id="pitchPicked">👆 오늘 내 위치 선택!!</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="field" id="counterField" style="display:none;">
+            <div class="counter-grid">
+              <div class="counter-box">
+                <span class="counter-label">골</span>
+                <div class="counter-ctrl">
+                  <button type="button" class="counter-btn" data-target="goals" data-step="-1" aria-label="골 빼기">−</button>
+                  <span class="counter-val" id="val-goals">0</span>
+                  <button type="button" class="counter-btn" data-target="goals" data-step="1" aria-label="골 더하기">+</button>
+                </div>
+              </div>
+              <div class="counter-box">
+                <span class="counter-label">어시스트</span>
+                <div class="counter-ctrl">
+                  <button type="button" class="counter-btn" data-target="assists" data-step="-1" aria-label="어시스트 빼기">−</button>
+                  <span class="counter-val" id="val-assists">0</span>
+                  <button type="button" class="counter-btn" data-target="assists" data-step="1" aria-label="어시스트 더하기">+</button>
+                </div>
               </div>
             </div>
           </div>
@@ -1253,6 +1257,8 @@
           <input type="file" id="importFile" class="hidden-input" accept=".json,application/json">
           <p class="hint">동기화 연결 전에도 언제든 파일로 백업하거나 옮길 수 있어요.</p>
         </div>
+
+        <p class="app-version" id="appVersion">시원이 축구일지 v0.9</p>
       </section>
     </main>
 
