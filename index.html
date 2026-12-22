@@ -1041,7 +1041,7 @@
                   <button type="button" class="chip" data-val="3-3-1">3-3-1</button>
                   <button type="button" class="chip" data-val="2-4-1">2-4-1</button>
                 </div>
-                <input type="text" id="f-formation" placeholder="예: 2-3-1-2">
+                <input type="text" id="f-formation" placeholder="직접 입력 (예: 2-3-1-1)">
                 <p class="hint formation-hint">자리를 누르면 포지션이 정해져요</p>
               </div>
               <div id="pitchWrap" style="display:none;">
@@ -1193,6 +1193,7 @@
       const SYNC_URL_KEY = 'siwon_soccer_sync_url_v1';
       const DEFAULT_SYNC_URL = 'https://script.google.com/macros/s/AKfycbwR6iIKqT_5kaZGPE2V42rEJYjKnkvkS4rD6yc9AmVesj-46CGxmXx-SQtpyy5KYybjmw/exec';
       const DEFAULT_FORMATION = '3-2-2';
+      const FORMATION_PRESETS = ['3-2-2', '3-3-1', '2-4-1'];
 
       const COND_TEXT = { 4: '최고', 3: '좋음', 2: '보통', 1: '피곤' };
 
@@ -1399,8 +1400,9 @@
         });
       }
 
+      // 예시 칩 선택 표시는 활성 포메이션(state.formation)만 보고 정한다. 직접 입력 칸의 값과는 별개다.
       function syncFormationChips() {
-        const val = document.getElementById('f-formation').value.trim();
+        const val = state.formation;
         document.querySelectorAll('#formationChips .chip').forEach((btn) => {
           btn.classList.toggle('selected', btn.dataset.val === val);
         });
@@ -1524,7 +1526,7 @@
         const wrap = document.getElementById('pitchWrap');
         const pitch = document.getElementById('pitch');
         const fField = document.getElementById('formationField');
-        const nums = parseFormation(document.getElementById('f-formation').value);
+        const nums = parseFormation(state.formation);
         const rows = nums ? buildPitchRows(nums) : null;
         pitch.innerHTML = '';
         if (!rows) {
@@ -1575,7 +1577,7 @@
         const isMatch = state.type === '연습경기' || state.type === '공식경기';
         const spot = state.formationSpot;
         if (!isMatch || !spot) return '';
-        const nums = parseFormation(document.getElementById('f-formation').value);
+        const nums = parseFormation(state.formation);
         const rows = nums ? buildPitchRows(nums) : null;
         if (!rows) return '';
         for (const row of rows) {
@@ -1668,7 +1670,9 @@
         state.rating = Number(rec.rating) || 0;
         document.getElementById('f-date').value = rec.date || todayStr();
         document.getElementById('f-opponent').value = rec.opponent || '';
-        document.getElementById('f-formation').value = state.formation;
+        // 저장된 포메이션이 예시 3종이면 칩만 강조하고 직접 입력 칸은 비워 둔다. 그 외(직접 입력)만 칸에 채운다.
+        const isPresetFormation = FORMATION_PRESETS.indexOf(state.formation) >= 0;
+        document.getElementById('f-formation').value = isPresetFormation ? '' : state.formation;
         document.getElementById('f-training').value = rec.trainingContent || '';
         document.getElementById('f-good').value = rec.good || '';
         document.getElementById('f-improve').value = rec.improve || '';
@@ -1925,10 +1929,8 @@
           renderPitch();
         } else if (!isMatchType(prevType)) {
           // 훈련 → 경기로 넘어올 때 포메이션이 비어 있으면 기본 포메이션(3-2-2)으로 바로 피치를 띄운다.
-          // (시원이 자리(formationSpot)는 직접 누를 수 있게 비워 둔다.)
-          const input = document.getElementById('f-formation');
-          if (!input.value.trim()) {
-            input.value = DEFAULT_FORMATION;
+          // 예시 칩만 선택하고 직접 입력 칸은 비워 둔다. (시원이 자리도 직접 누를 수 있게 비워 둔다.)
+          if (!state.formation) {
             state.formation = DEFAULT_FORMATION;
             syncFormationChips();
             renderPitch();
@@ -1949,17 +1951,18 @@
       document.getElementById('formationChips').addEventListener('click', (e) => {
         const btn = e.target.closest('.chip');
         if (!btn) return;
-        const input = document.getElementById('f-formation');
-        const val = btn.dataset.val;
-        input.value = input.value.trim() === val ? '' : val;
-        state.formation = input.value;
+        // 예시 칩을 누르면 직접 입력 칸은 비우고, 칩만 활성 포메이션으로 삼는다(다시 누르면 해제).
+        const wasSelected = btn.classList.contains('selected');
+        document.getElementById('f-formation').value = '';
+        state.formation = wasSelected ? '' : btn.dataset.val;
         syncFormationChips();
         renderPitch();
       });
 
       document.getElementById('f-formation').addEventListener('input', (e) => {
         state.formation = e.target.value.trim();
-        syncFormationChips();
+        // 직접 입력 중에는 예시 칩 선택을 모두 해제한다.
+        document.querySelectorAll('#formationChips .chip').forEach((btn) => btn.classList.remove('selected'));
         renderPitch();
       });
 
@@ -2011,7 +2014,7 @@
           type: state.type,
           opponent: isMatch ? document.getElementById('f-opponent').value.trim() : '',
           position: derivePosition(),
-          formation: isMatch ? document.getElementById('f-formation').value.trim() : '',
+          formation: isMatch ? state.formation : '',
           formationSpot: isMatch ? state.formationSpot : '',
           goals: isMatch ? state.goals : 0,
           assists: isMatch ? state.assists : 0,
