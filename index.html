@@ -382,14 +382,38 @@
       line-height: 1.25;
       white-space: nowrap;
     }
-    input.score-input {
-      flex: 0 0 32px;
-      width: 32px;
-      min-width: 0;
-      padding: 9px 2px;
-      text-align: center;
+    /* 점수 select: 숫자(0~15)만 고르는 작은 드롭다운. iOS Safari 기본 외형을 끄고 폼 톤에 맞춘다. */
+    select.score-input {
+      flex: 0 0 44px;
+      width: 44px;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 9px 10px 9px 6px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background-color: var(--bg);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236B7C72' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 3px center;
+      background-size: 9px 6px;
+      -webkit-appearance: none;
+      appearance: none;
+      height: 44px;
+      box-sizing: border-box;
+      color: var(--text);
+      font-family: var(--font-family);
+      font-size: var(--fs-input);
+      font-weight: 400;
       font-variant-numeric: tabular-nums;
+      line-height: 22px;
+      text-align: center;
+      text-align-last: center;
+      outline: none;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
     }
+    select.score-input:focus { border-color: var(--brand); }
+    select.score-input::-ms-expand { display: none; }
     /* 점수만 넣으면 자동으로 바뀌는 읽기 전용 결과 배지 (누를 수 없음).
        점수 입력 전에는 "점수 입력\n→ 승·무·패" 안내 글자가 두 줄로 보인다. */
     .result-badge {
@@ -1023,10 +1047,46 @@
             <div class="result-row">
               <div class="score-pair">
                 <span class="score-tag">인유서구</span>
-                <input type="text" id="f-score-for" class="score-input" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="0" autocomplete="off" aria-label="인유서구 점수">
+                <select id="f-score-for" class="score-input" aria-label="인유서구 점수">
+                  <option value="">-</option>
+                  <option value="0">0</option>
+                  <option value="1">1</option>
+                  <option value="2">2</option>
+                  <option value="3">3</option>
+                  <option value="4">4</option>
+                  <option value="5">5</option>
+                  <option value="6">6</option>
+                  <option value="7">7</option>
+                  <option value="8">8</option>
+                  <option value="9">9</option>
+                  <option value="10">10</option>
+                  <option value="11">11</option>
+                  <option value="12">12</option>
+                  <option value="13">13</option>
+                  <option value="14">14</option>
+                  <option value="15">15</option>
+                </select>
                 <span class="score-colon">:</span>
                 <span class="score-tag">상대팀</span>
-                <input type="text" id="f-score-against" class="score-input" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="0" autocomplete="off" aria-label="상대팀 점수">
+                <select id="f-score-against" class="score-input" aria-label="상대팀 점수">
+                  <option value="">-</option>
+                  <option value="0">0</option>
+                  <option value="1">1</option>
+                  <option value="2">2</option>
+                  <option value="3">3</option>
+                  <option value="4">4</option>
+                  <option value="5">5</option>
+                  <option value="6">6</option>
+                  <option value="7">7</option>
+                  <option value="8">8</option>
+                  <option value="9">9</option>
+                  <option value="10">10</option>
+                  <option value="11">11</option>
+                  <option value="12">12</option>
+                  <option value="13">13</option>
+                  <option value="14">14</option>
+                  <option value="15">15</option>
+                </select>
               </div>
               <span class="result-badge" id="resultBadge" role="status" aria-live="polite" aria-label="자동 경기 결과">점수 입력
 → 승·무·패</span>
@@ -1469,9 +1529,27 @@
         return '';
       }
 
+      // 점수 select(0~15)에 값을 반영한다. 예전 기록 중 15점을 넘는 점수가 있으면 옵션을 덧붙여 깨지지 않게 한다.
+      function setScoreSelectValue(id, value) {
+        const el = document.getElementById(id);
+        el.querySelectorAll('option[data-legacy]').forEach((opt) => opt.remove());
+        const v = String(value == null ? '' : value).trim();
+        if (v !== '' && !Array.from(el.options).some((o) => o.value === v)) {
+          const opt = document.createElement('option');
+          opt.value = v;
+          opt.textContent = v;
+          opt.dataset.legacy = '1';
+          el.appendChild(opt);
+        }
+        el.value = v;
+      }
+
       function clearResultFields() {
-        document.getElementById('f-score-for').value = '';
-        document.getElementById('f-score-against').value = '';
+        ['f-score-for', 'f-score-against'].forEach((id) => {
+          const el = document.getElementById(id);
+          el.querySelectorAll('option[data-legacy]').forEach((opt) => opt.remove());
+          el.value = '';
+        });
         syncResultFromScores();
       }
 
@@ -1709,8 +1787,8 @@
         document.getElementById('f-improve').value = rec.improve || '';
         document.getElementById('f-next').value = rec.nextGoal || '';
         const parsedResult = parseResult(rec.result || '');
-        document.getElementById('f-score-for').value = parsedResult.scoreFor;
-        document.getElementById('f-score-against').value = parsedResult.scoreAgainst;
+        setScoreSelectValue('f-score-for', parsedResult.scoreFor);
+        setScoreSelectValue('f-score-against', parsedResult.scoreAgainst);
         syncResultFromScores();
         document.getElementById('val-goals').textContent = String(state.goals);
         document.getElementById('val-assists').textContent = String(state.assists);
@@ -1973,13 +2051,9 @@
         syncOpponentVisibility();
       });
 
-      // 점수 입력: 숫자 2자리까지만 받고, 두 칸이 다 차면 바로 승/무/패 배지가 바뀐다.
+      // 점수 선택: 두 칸이 다 골라지면 바로 승/무/패 배지가 바뀐다.
       ['f-score-for', 'f-score-against'].forEach((id) => {
-        document.getElementById(id).addEventListener('input', (e) => {
-          const el = e.target;
-          el.value = el.value.replace(/\D/g, '').slice(0, 2);
-          syncResultFromScores();
-        });
+        document.getElementById(id).addEventListener('change', syncResultFromScores);
       });
 
       document.getElementById('formationChips').addEventListener('click', (e) => {
