@@ -1,4 +1,4 @@
-const CACHE_NAME = 'siwon-soccer-v8';
+const CACHE_NAME = 'siwon-soccer-v9';
 const ASSETS = [
   './',
   './index.html',

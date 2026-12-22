@@ -28,9 +28,9 @@
       --danger-soft: #FDECEC;
       --gold-soft: #FFEFB8;
       --gold: #8A5A00;
-      --radius: 16px;
+      --radius: 14px;
       --shadow: 0 2px 10px rgba(16, 42, 30, 0.05);
-      --tab-h: 66px;
+      --tab-h: 56px;
     }
 
     @media (prefers-color-scheme: dark) {
@@ -70,7 +70,7 @@
       max-width: 600px;
       margin: 0 auto;
       min-height: 100dvh;
-      padding-bottom: calc(var(--tab-h) + env(safe-area-inset-bottom) + 20px);
+      padding-bottom: calc(var(--tab-h) + env(safe-area-inset-bottom) + 10px);
     }
 
     header.topbar {
@@ -79,7 +79,7 @@
       z-index: 20;
       background: var(--surface);
       border-bottom: 1px solid var(--line);
-      padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+      padding: calc(7px + env(safe-area-inset-top)) 14px 7px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -89,19 +89,19 @@
     .brand-row {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       min-width: 0;
     }
 
     .brand-logo {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
       flex: 0 0 auto;
     }
 
     .brand-title {
-      font-size: 17px;
+      font-size: 16.5px;
       font-weight: 800;
       letter-spacing: -0.02em;
       white-space: nowrap;
@@ -113,11 +113,11 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 7px 11px;
+      padding: 4px 10px;
       border-radius: 999px;
       background: var(--surface-2);
       color: var(--text-muted);
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
       border: 1px solid transparent;
       cursor: pointer;
@@ -142,7 +142,7 @@
     }
 
     main {
-      padding: 16px;
+      padding: 10px 12px 12px;
     }
 
     .view { display: none; }
@@ -152,28 +152,41 @@
       background: var(--surface);
       border: 1px solid var(--line);
       border-radius: var(--radius);
-      padding: 16px;
+      padding: 12px;
       box-shadow: var(--shadow);
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .section-title {
       font-size: 13px;
       font-weight: 700;
       color: var(--text-muted);
-      margin: 0 0 10px;
+      margin: 0 0 8px;
     }
 
-    .field { margin-bottom: 14px; min-width: 0; }
+    .field { margin-bottom: 9px; min-width: 0; }
     .field:last-child { margin-bottom: 0; }
 
     label.lbl {
       display: block;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
       color: var(--text-muted);
-      margin-bottom: 6px;
+      margin-bottom: 4px;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
     }
+
+    /* 라벨을 왼쪽에 두고 컨트롤과 한 줄로 묶는 컴팩트 행 */
+    .field.row {
+      display: grid;
+      grid-template-columns: 84px minmax(0, 1fr);
+      column-gap: 8px;
+      align-items: center;
+    }
+    .field.row > .lbl { margin-bottom: 0; }
+    .field.row.top { align-items: start; }
+    .field.row.top > .lbl { padding-top: 10px; }
 
     input[type="date"],
     input[type="text"],
@@ -183,16 +196,16 @@
       width: 100%;
       max-width: 100%;
       min-width: 0;
-      min-height: 46px;
+      min-height: 44px;
       box-sizing: border-box;
       border: 1px solid var(--line);
-      border-radius: 12px;
+      border-radius: 11px;
       background: var(--bg);
       color: var(--text);
-      padding: 10px 12px;
+      padding: 9px 11px;
       font: inherit;
-      font-size: 15px;
-      line-height: 24px;
+      font-size: 16px;
+      line-height: 22px;
       text-align: left;
       outline: none;
       transition: border-color 0.15s ease;
@@ -207,9 +220,9 @@
       max-width: 100%;
       min-width: 0;
       box-sizing: border-box;
-      min-height: 46px;
-      line-height: 24px;
-      padding: 10px 12px;
+      min-height: 44px;
+      line-height: 22px;
+      padding: 9px 11px;
       text-align: left;
       overflow: hidden;
     }
@@ -238,29 +251,32 @@
     }
 
     textarea {
-      min-height: 74px;
-      line-height: 1.45;
-      resize: vertical;
+      min-height: 58px;
+      line-height: 21px;
+      padding: 7px 11px;
+      resize: none;
+      overflow: hidden;
     }
 
     .chip-row {
       display: grid;
-      gap: 8px;
+      gap: 6px;
     }
     .chip-row.cols-3 { grid-template-columns: repeat(3, 1fr); }
     .chip-row.cols-4 { grid-template-columns: repeat(4, 1fr); }
 
     button.chip {
-      min-height: 44px;
+      min-height: 38px;
       border: 1px solid var(--line);
-      border-radius: 12px;
+      border-radius: 11px;
       background: var(--bg);
       color: var(--text);
       font: inherit;
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
-      padding: 8px 6px;
+      padding: 5px 4px;
+      white-space: nowrap;
       transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
     }
 
@@ -274,35 +290,43 @@
     .counter-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .counter-box {
-      background: var(--bg);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 10px;
-      text-align: center;
-    }
-
-    .counter-label {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--text-muted);
-      margin-bottom: 6px;
-    }
-
-    .counter-ctrl {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
       gap: 8px;
     }
 
+    .counter-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 5px 7px 5px 9px;
+      min-width: 0;
+    }
+
+    .counter-label {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin: 0;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .counter-ctrl {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2px;
+      min-width: 0;
+    }
+
     .counter-btn {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
+      width: 38px;
+      height: 38px;
+      flex: 0 0 auto;
+      border-radius: 10px;
       border: 1px solid var(--line);
       background: var(--surface);
       color: var(--text);
@@ -315,17 +339,18 @@
     .counter-btn:active { background: var(--surface-2); transform: scale(0.95); }
 
     .counter-val {
-      font-size: 22px;
+      font-size: 17px;
       font-weight: 800;
-      min-width: 28px;
+      min-width: 20px;
+      text-align: center;
       font-variant-numeric: tabular-nums;
     }
 
     .btn-primary {
       width: 100%;
-      min-height: 50px;
+      min-height: 48px;
       border: 0;
-      border-radius: 14px;
+      border-radius: 13px;
       background: var(--brand);
       color: #FFFFFF;
       font: inherit;
@@ -370,11 +395,11 @@
       gap: 8px;
       background: var(--accent-soft);
       color: var(--accent);
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 13px;
+      border-radius: 11px;
+      padding: 6px 10px;
+      font-size: 12.5px;
       font-weight: 700;
-      margin-bottom: 12px;
+      margin-bottom: 8px;
     }
     .editing-banner.show { display: flex; }
 
@@ -456,11 +481,10 @@
     .badge.spot { background: var(--gold-soft); color: var(--gold); }
     .badge.rating { background: #fef3c7; color: #b45309; }
 
-    .rating-row {
+    .rating-stars {
       display: flex;
       align-items: center;
-      gap: 2px;
-      flex-wrap: wrap;
+      gap: 0;
     }
     .rating-star {
       width: 44px;
@@ -470,7 +494,7 @@
       padding: 0;
       border: 0;
       background: transparent;
-      font-size: 34px;
+      font-size: 30px;
       line-height: 1;
       color: #d1d5db;
       cursor: pointer;
@@ -482,46 +506,71 @@
     .rating-star.on { color: #f59e0b; }
     .rating-star:active { transform: scale(0.9); }
     .rating-label {
-      margin-left: 6px;
-      font-size: 13px;
+      display: block;
+      margin: 2px 0 0;
+      font-size: 11.5px;
       font-weight: 700;
       color: var(--text-muted);
-      white-space: nowrap;
+      white-space: normal;
       font-variant-numeric: tabular-nums;
     }
 
-    #f-formation { margin-top: 8px; }
-
-    #pitchWrap { margin-top: 12px; }
-
-    .pitch-top {
+    .formation-head {
       display: flex;
-      align-items: center;
+      align-items: baseline;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
     }
-    .pitch-title {
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--text-muted);
-    }
+    .formation-head .lbl { margin-bottom: 0; }
     .pitch-picked {
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 800;
       color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
     }
     .pitch-picked.on { color: var(--gold); }
+
+    .formation-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
+      align-items: start;
+    }
+    #formationField.has-pitch .formation-grid {
+      grid-template-columns: minmax(0, 1fr) 200px;
+    }
+    .formation-side {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+    #formationChips { grid-template-columns: repeat(3, 1fr); }
+    #formationField.has-pitch #formationChips { grid-template-columns: repeat(2, 1fr); }
+    #f-formation { border-radius: 10px; padding: 8px 9px; }
+    .formation-hint {
+      display: none;
+      font-size: 11.5px;
+      line-height: 1.35;
+      margin: 0;
+      word-break: keep-all;
+    }
+    #formationField.has-pitch .formation-hint { display: block; }
+
+    #pitchWrap { margin-top: 0; }
 
     .pitch {
       position: relative;
       width: 100%;
-      max-width: 280px;
       aspect-ratio: 4 / 5;
-      margin: 0 auto;
+      margin: 0;
       background: repeating-linear-gradient(180deg, #1d7440 0 12.5%, #1a6939 12.5% 25%);
       border: 2px solid rgba(255, 255, 255, 0.9);
-      border-radius: 14px;
+      border-radius: 12px;
       box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22), 0 4px 12px rgba(10, 60, 32, 0.25);
       overflow: hidden;
       touch-action: manipulation;
@@ -569,14 +618,23 @@
     .pline.goal.bottom { bottom: 0; border-radius: 4px 4px 0 0; }
 
     .pitch.dense { aspect-ratio: 4 / 5.8; }
-    .pitch.dense button.pdot { width: 46px; }
-    .pitch.dense .pdot-circle { width: 36px; height: 36px; font-size: 11.5px; }
-    .pitch.dense .pdot-name { font-size: 10.5px; }
+    .pitch.dense button.pdot { width: 44px; }
+    .pitch.dense .pdot-circle { width: 36px; height: 36px; font-size: 11px; }
+    .pitch.dense .pdot-name { display: none; }
+    .pitch.dense .pdot.selected .pdot-name { display: block; }
+    .pitch.row4 .pdot-circle { width: 36px; height: 36px; }
+    .pitch.row4 .pdot-name {
+      white-space: normal;
+      max-width: 46px;
+      font-size: 9.5px;
+      line-height: 1.05;
+      word-break: keep-all;
+    }
 
     button.pdot {
       position: absolute;
       transform: translate(-50%, -50%);
-      width: 48px;
+      width: 44px;
       padding: 0;
       border: 0;
       background: transparent;
@@ -586,12 +644,12 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 2px;
+      gap: 1px;
       z-index: 2;
     }
     .pdot-circle {
-      width: 40px;
-      height: 40px;
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
       background: rgba(255, 255, 255, 0.94);
       color: #14532D;
@@ -599,7 +657,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 12.5px;
+      font-size: 11.5px;
       font-weight: 800;
       letter-spacing: -0.02em;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
@@ -607,7 +665,7 @@
     }
     .pdot:active .pdot-circle { transform: scale(0.94); }
     .pdot-name {
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 800;
       line-height: 1.1;
       color: #FFFFFF;
@@ -619,12 +677,12 @@
       background: #FFD23F;
       border-color: #FFFBEB;
       transform: scale(1.12);
-      font-size: 18px;
+      font-size: 17px;
       box-shadow: 0 0 0 4px rgba(255, 210, 63, 0.45), 0 0 18px 4px rgba(255, 210, 63, 0.85);
     }
     .pdot.selected .pdot-name {
       color: #FFE58A;
-      font-size: 12px;
+      font-size: 11px;
       text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
     }
 
@@ -807,17 +865,17 @@
       background: transparent;
       color: var(--text-muted);
       font: inherit;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 3px;
+      gap: 1px;
       cursor: pointer;
     }
 
-    .tab-btn .ico { font-size: 20px; line-height: 1; }
+    .tab-btn .ico { font-size: 18px; line-height: 1; }
     .tab-btn.active { color: var(--brand); }
 
     .hidden-input { display: none; }
@@ -854,12 +912,12 @@
         </div>
 
         <form id="diaryForm" class="card">
-          <div class="field">
+          <div class="field row">
             <label class="lbl" for="f-date">날짜</label>
             <input type="date" id="f-date" required>
           </div>
 
-          <div class="field">
+          <div class="field row">
             <label class="lbl">구분</label>
             <div class="chip-row cols-3" id="typeChips">
               <button type="button" class="chip selected" data-val="훈련">훈련</button>
@@ -868,67 +926,68 @@
             </div>
           </div>
 
-          <div class="field" id="opponentField" style="display:none;">
+          <div class="field row" id="opponentField" style="display:none;">
             <label class="lbl" for="f-opponent">상대팀</label>
             <input type="text" id="f-opponent" placeholder="예: 부평FC, 학교 대표팀">
           </div>
 
           <div class="field" id="formationField" style="display:none;">
-            <label class="lbl" for="f-formation">포메이션 (8인제)</label>
-            <div class="chip-row cols-3" id="formationChips">
-              <button type="button" class="chip" data-val="3-2-2">3-2-2</button>
-              <button type="button" class="chip" data-val="2-3-2">2-3-2</button>
-              <button type="button" class="chip" data-val="3-3-1">3-3-1</button>
-              <button type="button" class="chip" data-val="3-1-3">3-1-3</button>
-              <button type="button" class="chip" data-val="2-4-1">2-4-1</button>
-              <button type="button" class="chip" data-val="2-2-3">2-2-3</button>
+            <div class="formation-head">
+              <label class="lbl" for="f-formation">포메이션 (8인제)</label>
+              <span class="pitch-picked" id="pitchPicked">👆 자리를 눌러봐</span>
             </div>
-            <input type="text" id="f-formation" placeholder="예: 3-2-2 (8인제)">
-            <div id="pitchWrap" style="display:none;">
-              <div class="pitch-top">
-                <span class="pitch-title">👆 내 자리를 눌러봐!</span>
-                <span class="pitch-picked" id="pitchPicked">아직 안 고름</span>
+            <div class="formation-grid">
+              <div class="formation-side">
+                <div class="chip-row cols-3" id="formationChips">
+                  <button type="button" class="chip" data-val="3-2-2">3-2-2</button>
+                  <button type="button" class="chip" data-val="2-3-2">2-3-2</button>
+                  <button type="button" class="chip" data-val="3-3-1">3-3-1</button>
+                  <button type="button" class="chip" data-val="3-1-3">3-1-3</button>
+                  <button type="button" class="chip" data-val="2-4-1">2-4-1</button>
+                  <button type="button" class="chip" data-val="2-2-3">2-2-3</button>
+                </div>
+                <input type="text" id="f-formation" placeholder="직접 입력 (예: 2-3-1-2)">
+                <p class="hint formation-hint">자리를 누르면 포지션이 정해져요</p>
               </div>
-              <div class="pitch" id="pitch" aria-label="8인제 포메이션 자리 선택"></div>
+              <div id="pitchWrap" style="display:none;">
+                <div class="pitch" id="pitch" aria-label="8인제 포메이션 자리 선택"></div>
+              </div>
             </div>
           </div>
 
           <div class="field" id="counterField" style="display:none;">
             <div class="counter-grid">
               <div class="counter-box">
-                <div class="counter-label">골</div>
+                <span class="counter-label">골</span>
                 <div class="counter-ctrl">
-                  <button type="button" class="counter-btn" data-target="goals" data-step="-1">−</button>
+                  <button type="button" class="counter-btn" data-target="goals" data-step="-1" aria-label="골 빼기">−</button>
                   <span class="counter-val" id="val-goals">0</span>
-                  <button type="button" class="counter-btn" data-target="goals" data-step="1">+</button>
+                  <button type="button" class="counter-btn" data-target="goals" data-step="1" aria-label="골 더하기">+</button>
                 </div>
               </div>
               <div class="counter-box">
-                <div class="counter-label">어시스트</div>
+                <span class="counter-label">어시</span>
                 <div class="counter-ctrl">
-                  <button type="button" class="counter-btn" data-target="assists" data-step="-1">−</button>
+                  <button type="button" class="counter-btn" data-target="assists" data-step="-1" aria-label="어시스트 빼기">−</button>
                   <span class="counter-val" id="val-assists">0</span>
-                  <button type="button" class="counter-btn" data-target="assists" data-step="1">+</button>
+                  <button type="button" class="counter-btn" data-target="assists" data-step="1" aria-label="어시스트 더하기">+</button>
                 </div>
               </div>
             </div>
           </div>
 
-          <div class="field" id="ratingField" style="display:none;">
-            <label class="lbl">오늘 내 평점</label>
-            <div class="rating-row">
-              <div class="rating-stars" id="ratingStars" role="group" aria-label="오늘 내 평점">
-                <button type="button" class="rating-star" data-val="1" aria-label="1점">☆</button>
-                <button type="button" class="rating-star" data-val="2" aria-label="2점">☆</button>
-                <button type="button" class="rating-star" data-val="3" aria-label="3점">☆</button>
-                <button type="button" class="rating-star" data-val="4" aria-label="4점">☆</button>
-                <button type="button" class="rating-star" data-val="5" aria-label="5점">☆</button>
-              </div>
-              <span class="rating-label" id="ratingLabel">선택 안 함</span>
+          <div class="field row" id="ratingField" style="display:none;">
+            <div class="lbl">오늘 내 평점<span class="rating-label" id="ratingLabel">선택 안 함</span></div>
+            <div class="rating-stars" id="ratingStars" role="group" aria-label="오늘 내 평점">
+              <button type="button" class="rating-star" data-val="1" aria-label="1점">☆</button>
+              <button type="button" class="rating-star" data-val="2" aria-label="2점">☆</button>
+              <button type="button" class="rating-star" data-val="3" aria-label="3점">☆</button>
+              <button type="button" class="rating-star" data-val="4" aria-label="4점">☆</button>
+              <button type="button" class="rating-star" data-val="5" aria-label="5점">☆</button>
             </div>
           </div>
 
-          <div class="field">
+          <div class="field row">
             <label class="lbl">오늘 컨디션</label>
             <div class="chip-row cols-4" id="condChips">
               <button type="button" class="chip" data-val="4">최고</button>
@@ -938,24 +997,24 @@
             </div>
           </div>
 
-          <div class="field" id="trainingField">
+          <div class="field row top" id="trainingField">
             <label class="lbl" for="f-training">오늘 훈련 내용</label>
-            <textarea id="f-training" placeholder="예: 드리블 연습, 패스·트래핑, 슈팅, 미니게임 등"></textarea>
+            <textarea id="f-training" rows="2" placeholder="예: 드리블 연습, 패스·트래핑, 슈팅, 미니게임 등"></textarea>
           </div>
 
-          <div class="field">
+          <div class="field row top">
             <label class="lbl" for="f-good">잘한 점</label>
-            <textarea id="f-good" placeholder="오늘 잘된 플레이나 뿌듯했던 순간"></textarea>
+            <textarea id="f-good" rows="2" placeholder="오늘 잘된 플레이나 뿌듯했던 순간"></textarea>
           </div>
 
-          <div class="field">
+          <div class="field row top">
             <label class="lbl" for="f-improve">아쉬운 점</label>
-            <textarea id="f-improve" placeholder="다음엔 더 잘해보고 싶은 부분"></textarea>
+            <textarea id="f-improve" rows="2" placeholder="다음엔 더 잘해보고 싶은 부분"></textarea>
           </div>
 
-          <div class="field">
+          <div class="field row">
             <label class="lbl" for="f-next">다음 목표</label>
-            <input type="text" id="f-next" placeholder="예: 왼발 트래핑 연습, 수비 복귀 빠르게">
+            <input type="text" id="f-next" placeholder="예: 왼발 트래핑 연습">
           </div>
 
           <button type="submit" class="btn-primary" id="submitBtn">일지 저장하기</button>
@@ -1262,7 +1321,7 @@
         4: ['왼쪽', '왼쪽 안쪽', '오른쪽 안쪽', '오른쪽'],
         5: ['왼쪽', '왼쪽 안쪽', '중앙', '오른쪽 안쪽', '오른쪽']
       };
-      const ROW_SPANS = { 1: 0, 2: 40, 3: 56, 4: 68, 5: 74 };
+      const ROW_SPANS = { 1: 0, 2: 40, 3: 56, 4: 74, 5: 74 };
 
       function parseFormation(text) {
         const s = String(text || '').trim().replace(/\s+/g, '');
@@ -1298,7 +1357,7 @@
           el.textContent = '⭐ 내 자리: ' + state.formationSpot;
           el.classList.add('on');
         } else {
-          el.textContent = '아직 안 고름';
+          el.textContent = '👆 자리를 눌러봐';
           el.classList.remove('on');
         }
       }
@@ -1306,27 +1365,31 @@
       function renderPitch() {
         const wrap = document.getElementById('pitchWrap');
         const pitch = document.getElementById('pitch');
+        const fField = document.getElementById('formationField');
         const nums = parseFormation(document.getElementById('f-formation').value);
         const rows = nums ? buildPitchRows(nums) : null;
         pitch.innerHTML = '';
         if (!rows) {
           wrap.style.display = 'none';
+          fField.classList.remove('has-pitch');
           state.formationSpot = '';
           updatePitchPicked();
           return;
         }
         wrap.style.display = 'block';
+        fField.classList.add('has-pitch');
         if (state.formationSpot && !rows.some((row) => row.some((d) => d.spot === state.formationSpot))) {
           state.formationSpot = '';
         }
         pitch.classList.toggle('dense', rows.length - 1 >= 4);
+        pitch.classList.toggle('row4', rows.some((row) => row.length >= 4));
         ['half', 'circle', 'box top', 'box bottom', 'goal top', 'goal bottom'].forEach((cls) => {
           pitch.appendChild(makeEl('div', 'pline ' + cls));
         });
         const outRows = rows.length - 1;
         rows.forEach((rowDots, ri) => {
           const isGK = ri === outRows;
-          const y = isGK ? 88 : (outRows === 1 ? 36 : 20 + (46 * ri) / (outRows - 1));
+          const y = isGK ? 86 : (outRows === 1 ? 36 : 20 + (46 * ri) / (outRows - 1));
           const n = rowDots.length;
           const span = ROW_SPANS[n] || 74;
           rowDots.forEach((d, j) => {
@@ -1366,11 +1429,26 @@
 
       function syncOpponentVisibility() {
         const show = state.type === '연습경기' || state.type === '공식경기';
-        document.getElementById('opponentField').style.display = show ? 'block' : 'none';
+        document.getElementById('opponentField').style.display = show ? 'grid' : 'none';
         document.getElementById('formationField').style.display = show ? 'block' : 'none';
         document.getElementById('counterField').style.display = show ? 'block' : 'none';
-        document.getElementById('trainingField').style.display = state.type === '훈련' ? 'block' : 'none';
-        document.getElementById('ratingField').style.display = show ? 'block' : 'none';
+        document.getElementById('trainingField').style.display = state.type === '훈련' ? 'grid' : 'none';
+        document.getElementById('ratingField').style.display = show ? 'grid' : 'none';
+        autoGrowAll();
+      }
+
+      // textarea가 내용 길이에 맞춰 세로로 자동으로 늘어나게 한다 (기본 2줄 높이).
+      function autoGrow(el) {
+        if (!el) return;
+        const MAX_H = 200;
+        el.style.height = 'auto';
+        const next = el.scrollHeight + 2;
+        el.style.height = Math.min(next, MAX_H) + 'px';
+        el.style.overflowY = next > MAX_H ? 'auto' : 'hidden';
+      }
+
+      function autoGrowAll() {
+        document.querySelectorAll('#diaryForm textarea').forEach(autoGrow);
       }
 
       function syncRatingStars() {
@@ -1713,6 +1791,11 @@
           document.getElementById('val-' + target).textContent = String(state[target]);
         });
       });
+
+      document.querySelectorAll('#diaryForm textarea').forEach((el) => {
+        el.addEventListener('input', () => autoGrow(el));
+      });
+      window.addEventListener('resize', autoGrowAll);
 
       document.getElementById('cancelEditBtn').addEventListener('click', resetForm);
 
