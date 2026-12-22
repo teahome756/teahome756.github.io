@@ -2478,7 +2478,7 @@
           <p class="hint">동기화 연결 전에도 언제든 파일로 백업하거나 옮길 수 있어요.</p>
         </div>
 
-        <p class="app-version" id="appVersion">시원이의 축구일지 v1.1.5</p>
+        <p class="app-version" id="appVersion">시원이의 축구일지 v1.1.6</p>
       </section>
     </main>
 
@@ -3253,7 +3253,7 @@
         const items = [
           { label: '운동한 날', val: days.size + '일', sub: state.personalRange === 'month' ? '이번 달' : '전체 기간' },
           { label: '총 기록', val: list.length + '건', sub: '날짜별 기록' },
-          { label: '총 시간', val: totalMinutes + '분', sub: totalMinutes >= 60 ? Math.floor(totalMinutes / 60) + '시간 ' + (totalMinutes % 60) + '분' : '분 합계' }
+          { label: state.personalRange === 'month' ? '이번 달 시간' : '전체 시간', val: totalMinutes + '분', sub: totalMinutes >= 60 ? Math.floor(totalMinutes / 60) + '시간 ' + (totalMinutes % 60) + '분' : '분 합계' }
         ];
         items.forEach((it) => {
           const card = makeEl('div', 'kpi');
