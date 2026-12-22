@@ -383,32 +383,34 @@
       white-space: nowrap;
     }
     input.score-input {
-      flex: 0 0 40px;
-      width: 40px;
+      flex: 0 0 32px;
+      width: 32px;
       min-width: 0;
       padding: 9px 2px;
       text-align: center;
       font-variant-numeric: tabular-nums;
     }
-    /* 점수만 넣으면 자동으로 바뀌는 읽기 전용 결과 배지 (누를 수 없음) */
+    /* 점수만 넣으면 자동으로 바뀌는 읽기 전용 결과 배지 (누를 수 없음).
+       점수 입력 전에는 "점수 넣으면\n승·무·패" 안내가 두 줄로 보인다. */
     .result-badge {
       margin-left: auto;
       flex: 0 0 auto;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: 52px;
+      min-width: 80px;
       height: 38px;
-      padding: 0 10px;
+      padding: 0 4px;
       border: 1px dashed var(--line);
       border-radius: 11px;
       background: var(--bg);
       color: var(--text-muted);
       font-family: var(--font-family);
-      font-size: var(--fs-control);
-      font-weight: var(--fw-control);
-      line-height: 1;
-      white-space: nowrap;
+      font-size: var(--fs-label);
+      font-weight: var(--fw-label);
+      line-height: 1.2;
+      text-align: center;
+      white-space: pre;
       user-select: none;
       transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
     }
@@ -1025,7 +1027,8 @@
                 <span class="score-tag">상대</span>
                 <input type="text" id="f-score-against" class="score-input" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="0" autocomplete="off" aria-label="상대 점수">
               </div>
-              <span class="result-badge" id="resultBadge" role="status" aria-live="polite" aria-label="자동 경기 결과">–</span>
+              <span class="result-badge" id="resultBadge" role="status" aria-live="polite" aria-label="자동 경기 결과">점수 넣으면
+승·무·패</span>
             </div>
           </div>
 
@@ -1433,6 +1436,8 @@
       }
 
       // 점수 두 칸 → 결과 배지(승/무/패)를 자동으로 바꿔 보여준다.
+      // 두 점수가 다 차기 전에는 어떻게 결과가 정해지는지 안내 문구를 보여준다.
+      const RESULT_HINT = '점수 넣으면\n승·무·패';
       function syncResultFromScores() {
         const sf = document.getElementById('f-score-for').value.trim();
         const sa = document.getElementById('f-score-against').value.trim();
@@ -1449,7 +1454,7 @@
           badge.classList.add('loss');
           badge.textContent = '패';
         } else {
-          badge.textContent = '–';
+          badge.textContent = RESULT_HINT;
         }
       }
 
