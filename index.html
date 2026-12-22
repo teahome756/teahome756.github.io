@@ -196,7 +196,8 @@
       column-gap: 8px;
       align-items: center;
     }
-    .field.row > .lbl { margin-bottom: 0; }
+    /* 항목별 제목(.lbl)은 왼쪽 칼럼 안에서 가운데 정렬 */
+    .field.row > .lbl { margin-bottom: 0; text-align: center; }
     .field.row.top { align-items: start; }
     .field.row.top > .lbl { padding-top: 10px; }
 
@@ -649,11 +650,11 @@
     .formation-head {
       display: flex;
       align-items: baseline;
-      justify-content: space-between;
+      justify-content: center;
       gap: 8px;
       margin-bottom: 4px;
     }
-    .formation-head .lbl { margin-bottom: 0; }
+    .formation-head .lbl { margin-bottom: 0; text-align: center; flex: 1 1 auto; }
     /* 미니 운동장 높이에 맞춘 왼쪽 칼럼에서, 직접 입력 칸과 아래 골 카운터 사이의 남는 공간 정중앙에 온다. */
     .pitch-picked {
       flex: 1 1 auto;
