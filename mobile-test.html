@@ -10,5 +10,17 @@
 </head>
 <body>
   <iframe id="mf" src="/"></iframe>
+  <script>
+    // 휴대폰처럼 오버레이 스크롤바로 보이도록(스크롤바가 레이아웃 폭을 먹지 않게) 프레임 안에 스타일만 주입한다.
+    const f = document.getElementById('mf');
+    f.addEventListener('load', () => {
+      const d = f.contentDocument;
+      if (!d || !d.head) return;
+      const s = d.createElement('style');
+      s.id = 'harness-overlay-scrollbar';
+      s.textContent = '::-webkit-scrollbar{width:0;height:0;display:none}html{scrollbar-width:none}';
+      d.head.appendChild(s);
+    });
+  </script>
 </body>
 </html>

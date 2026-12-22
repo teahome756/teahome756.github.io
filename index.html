@@ -487,9 +487,9 @@
       gap: 0;
     }
     .rating-star {
-      width: 44px;
+      width: 42px;
       height: 44px;
-      min-width: 44px;
+      min-width: 42px;
       min-height: 44px;
       padding: 0;
       border: 0;
@@ -542,6 +542,11 @@
     }
     #formationField.has-pitch .formation-grid {
       grid-template-columns: minmax(0, 1fr) 200px;
+    }
+    @media (min-width: 480px) {
+      #formationField.has-pitch .formation-grid {
+        grid-template-columns: minmax(0, 1fr) 240px;
+      }
     }
     .formation-side {
       display: flex;
