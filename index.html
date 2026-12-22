@@ -738,17 +738,8 @@
 
     .pitch.dense { aspect-ratio: 4 / 5.8; }
     .pitch.dense button.pdot { width: 44px; }
-    .pitch.dense .pdot-circle { width: 36px; height: 36px; font-size: 11px; }
     .pitch.dense .pdot-name { display: none; }
     .pitch.dense .pdot.selected .pdot-name { display: block; }
-    .pitch.row4 .pdot-circle { width: 36px; height: 36px; }
-    .pitch.row4 .pdot-name {
-      white-space: normal;
-      max-width: 46px;
-      font-size: 9.5px;
-      line-height: 1.05;
-      word-break: keep-all;
-    }
 
     button.pdot {
       position: absolute;
@@ -766,9 +757,10 @@
       gap: 1px;
       z-index: 2;
     }
+    /* 포지션 동그라미는 포메이션과 관계없이 2-4-1 때 크기(36×36)로 통일한다. */
     .pdot-circle {
-      width: 38px;
-      height: 38px;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
       background: rgba(255, 255, 255, 0.94);
       color: #14532D;
@@ -784,12 +776,14 @@
     }
     .pdot:active .pdot-circle { transform: scale(0.94); }
     .pdot-name {
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 800;
-      line-height: 1.1;
+      line-height: 1.05;
       color: #FFFFFF;
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
-      white-space: nowrap;
+      white-space: normal;
+      max-width: 46px;
+      word-break: keep-all;
     }
     .pdot.selected { z-index: 3; }
     .pdot.selected .pdot-circle {
@@ -1655,7 +1649,6 @@
           state.formationSpot = '';
         }
         pitch.classList.toggle('dense', rows.length - 1 >= 4);
-        pitch.classList.toggle('row4', rows.some((row) => row.length >= 4));
         ['half', 'circle', 'box top', 'box bottom', 'goal top', 'goal bottom'].forEach((cls) => {
           pitch.appendChild(makeEl('div', 'pline ' + cls));
         });
