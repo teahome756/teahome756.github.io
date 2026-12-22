@@ -317,7 +317,10 @@
       min-width: 0;
     }
 
+    /* 라벨 폭을 같게 고정해 '골'과 '어시스트' 박스의 − 0 + 간격이 완전히 같아지게 한다. */
     .counter-label {
+      flex: 0 0 54px;
+      text-align: center;
       font-family: var(--font-family);
       font-size: var(--fs-label);
       font-weight: var(--fw-label);
