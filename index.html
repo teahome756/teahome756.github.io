@@ -388,6 +388,14 @@
       line-height: 1.25;
       white-space: nowrap;
     }
+    /* 상대팀 이름이 길어도 줄을 밀지 않고 말줄임으로 잘라서 보여준다. */
+    #scoreOpponentTag {
+      flex: 0 1 auto;
+      min-width: 0;
+      max-width: 84px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
     /* 점수 select: 숫자(0~15)만 고르는 작은 드롭다운. iOS Safari 기본 외형을 끄고 폼 톤에 맞춘다. */
     select.score-input {
       flex: 0 0 40px;
@@ -1072,7 +1080,7 @@
                   <option value="15">15</option>
                 </select>
                 <span class="score-colon">:</span>
-                <span class="score-tag">상대팀</span>
+                <span class="score-tag" id="scoreOpponentTag">상대팀</span>
                 <select id="f-score-against" class="score-input" aria-label="상대팀 점수">
                   <option value="">-</option>
                   <option value="0">0</option>
@@ -1500,6 +1508,12 @@
         return out;
       }
 
+      // 상대팀을 입력하면 경기 결과 줄의 '상대팀' 자리에도 그 이름을 보여준다. 비어 있으면 '상대팀'.
+      function syncOpponentScoreTag() {
+        const tag = document.getElementById('scoreOpponentTag');
+        tag.textContent = document.getElementById('f-opponent').value.trim() || '상대팀';
+      }
+
       // 점수 두 칸 → 결과 배지(승/무/패)를 자동으로 바꿔 보여준다.
       // 두 점수가 다 골라지기 전에는 배지를 비워 숨긴다(:empty { display: none }).
       function syncResultFromScores() {
@@ -1747,6 +1761,7 @@
         state.rating = 0;
         document.getElementById('f-date').value = todayStr();
         document.getElementById('f-opponent').value = '';
+        syncOpponentScoreTag();
         document.getElementById('f-formation').value = '';
         document.getElementById('f-training').value = '';
         document.getElementById('f-good').value = '';
@@ -1781,6 +1796,7 @@
         state.rating = Number(rec.rating) || 0;
         document.getElementById('f-date').value = rec.date || todayStr();
         document.getElementById('f-opponent').value = rec.opponent || '';
+        syncOpponentScoreTag();
         // 저장된 포메이션이 예시 3종이면 칩만 강조하고 직접 입력 칸은 비워 둔다. 그 외(직접 입력)만 칸에 채운다.
         const isPresetFormation = FORMATION_PRESETS.indexOf(state.formation) >= 0;
         document.getElementById('f-formation').value = isPresetFormation ? '' : state.formation;
@@ -2057,6 +2073,9 @@
       ['f-score-for', 'f-score-against'].forEach((id) => {
         document.getElementById(id).addEventListener('change', syncResultFromScores);
       });
+
+      // 상대팀 이름을 입력하는 즉시 경기 결과 줄의 상대팀 자리를 바꿔 보여준다.
+      document.getElementById('f-opponent').addEventListener('input', syncOpponentScoreTag);
 
       document.getElementById('formationChips').addEventListener('click', (e) => {
         const btn = e.target.closest('.chip');
