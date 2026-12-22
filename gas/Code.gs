@@ -83,13 +83,23 @@ function upsertRow_(item) {
     return item[h] == null ? '' : String(item[h]);
   });
 
+  // '3-2-2' 같은 포메이션이 시트에서 날짜로 자동 변환되지 않도록 텍스트 서식으로 씁니다.
+  const formCol = HEADERS.indexOf('formation') + 1;
+  const formColCount = HEADERS.length - formCol + 1;
+
+  let targetRow = 0;
   for (let i = 1; i < values.length; i++) {
     if (String(values[i][0]) === idStr) {
-      sheet.getRange(i + 1, 1, 1, HEADERS.length).setValues([rowValues]);
-      return;
+      targetRow = i + 1;
+      break;
     }
   }
-  sheet.appendRow(rowValues);
+  if (!targetRow) targetRow = sheet.getLastRow() + 1;
+
+  if (formCol > 0 && formColCount > 0) {
+    sheet.getRange(targetRow, formCol, 1, formColCount).setNumberFormat('@');
+  }
+  sheet.getRange(targetRow, 1, 1, HEADERS.length).setValues([rowValues]);
 }
 
 function jsonOutput_(data) {
