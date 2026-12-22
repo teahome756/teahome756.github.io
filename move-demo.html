@@ -511,92 +511,53 @@
     }
     .pitch-hint.show { opacity: 1; }
 
+    /* ---------- 한 줄 3분할 모드 바 (✋ 배치 · 🏃 이동 · ⚡ 드리블) ---------- */
     .mode-row {
       flex: 0 0 auto;
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 2px;
       margin-top: 5px;
+      padding: 2px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 12px;
     }
 
     .mode-btn {
-      min-height: 44px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      border: 1.5px solid var(--line);
-      border-radius: 12px;
-      background: var(--bg);
-      color: var(--text);
-      font-size: 14px;
-      font-weight: 800;
-      letter-spacing: -0.01em;
-      padding: 4px 6px;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
-    }
-    .mode-btn:active { transform: scale(0.98); }
-    .mode-btn.selected {
-      background: var(--brand);
-      border-color: var(--brand);
-      color: #FFFFFF;
-    }
-
-    /* ---------- ✏️ 동선 그리기 도구 (🏃 이동 / ⚡ 드리블) ---------- */
-    .tool-row {
-      flex: 0 0 auto;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-top: 5px;
-    }
-    .tool-row[hidden] { display: none; }
-    .tool-pill {
-      flex: 0 0 auto;
-      min-height: 32px;
+      min-height: 30px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 3px;
-      border: 1.5px solid var(--line);
-      border-radius: 999px;
-      background: var(--surface);
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
       color: var(--text-muted);
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 800;
       letter-spacing: -0.01em;
-      padding: 0 11px;
+      padding: 0 4px;
       cursor: pointer;
       white-space: nowrap;
       touch-action: manipulation;
-      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.08s ease, opacity 0.15s ease;
+      transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease, transform 0.08s ease;
     }
-    .tool-pill:active:not(:disabled) { transform: scale(0.97); }
-    .tool-pill:disabled {
+    .mode-btn:active { transform: scale(0.97); }
+    .mode-btn.selected {
+      background: var(--brand);
+      color: #FFFFFF;
+      box-shadow: 0 2px 5px rgba(15, 122, 74, 0.24);
+    }
+    .mode-btn[data-act="dribble"].selected {
+      background: var(--gold-soft);
+      color: var(--gold);
+      box-shadow: inset 0 0 0 1.5px #D9A514;
+    }
+    /* ⚡ 드리블 불가(공이 멀 때) — 흐리고 커서 금지, 탭하면 이유를 힌트 바에 보여준다 */
+    .mode-btn.disabled {
       opacity: 0.42;
       cursor: not-allowed;
-    }
-    .tool-pill.selected {
-      background: var(--brand);
-      border-color: var(--brand);
-      color: #FFFFFF;
-    }
-    .tool-pill[data-dribble="1"].selected {
-      background: var(--gold-soft);
-      border-color: #D9A514;
-      color: var(--gold);
-    }
-    .tool-hint {
-      flex: 1 1 auto;
-      min-width: 0;
-      font-size: 10.5px;
-      line-height: 1.25;
-      font-weight: 700;
-      color: var(--text-muted);
-      letter-spacing: -0.02em;
-      text-align: right;
     }
 
     .ctrl-row {
@@ -716,11 +677,8 @@
       .step-pill { height: 26px; line-height: 24px; font-size: 12.5px; border-radius: 8px; }
       .step-pill.step-add { width: 32px; }
       .pitch-hint { min-height: 22px; margin-top: 3px; padding: 3px 6px; font-size: 10px; line-height: 14px; border-radius: 8px; }
-      .mode-row { gap: 6px; margin-top: 4px; }
-      .mode-btn { min-height: 38px; font-size: 13px; border-radius: 10px; }
-      .tool-row { margin-top: 4px; }
-      .tool-pill { min-height: 28px; font-size: 11.5px; padding: 0 9px; }
-      .tool-hint { font-size: 9.5px; }
+      .mode-row { gap: 2px; margin-top: 4px; padding: 2px; border-radius: 10px; }
+      .mode-btn { min-height: 28px; font-size: 12px; border-radius: 8px; }
       .ctrl-row { gap: 6px; margin-top: 3px; }
       .ctrl-btn { min-height: 40px; font-size: 13px; border-radius: 10px; }
       .foot-row { margin-top: 3px; }
@@ -767,15 +725,10 @@
         </div>
         <div class="pitch-hint" id="pitchHint" aria-live="polite"></div>
 
-        <div class="mode-row" id="modeRow" role="group" aria-label="모드 선택">
-          <button type="button" class="mode-btn selected" data-mode="place" aria-pressed="true">✋ 배치/이동</button>
-          <button type="button" class="mode-btn" data-mode="draw" aria-pressed="false">✏️ 동선 그리기</button>
-        </div>
-
-        <div class="tool-row" id="toolRow" role="group" aria-label="동선 도구" hidden>
-          <button type="button" class="tool-pill selected" data-dribble="0" aria-pressed="true">🏃 이동</button>
-          <button type="button" class="tool-pill" data-dribble="1" aria-pressed="false" disabled>⚡ 드리블</button>
-          <span class="tool-hint" id="toolHint" aria-live="polite"></span>
+        <div class="mode-row" id="modeRow" role="group" aria-label="배치 · 이동 · 드리블 선택">
+          <button type="button" class="mode-btn selected" data-act="place" aria-pressed="true">✋ 배치</button>
+          <button type="button" class="mode-btn" data-act="move" aria-pressed="false">🏃 이동</button>
+          <button type="button" class="mode-btn disabled" data-act="dribble" aria-pressed="false" aria-disabled="true">⚡ 드리블</button>
         </div>
 
         <div class="ctrl-row">
@@ -815,8 +768,7 @@
       const dragGhost = document.getElementById('dragGhost');
       const toastEl = document.getElementById('toast');
       const stepPills = document.getElementById('stepPills');
-      const toolRow = document.getElementById('toolRow');
-      const toolHint = document.getElementById('toolHint');
+      const modeRow = document.getElementById('modeRow');
       const sceneRow = document.getElementById('sceneRow');
       const pitchStage = document.getElementById('pitchStage');
       const pitchWrap = document.getElementById('pitchWrap');
@@ -894,7 +846,9 @@
       let mode = 'place';    // 'place' | 'draw'
       let scene = 'match';   // 'train' | 'match' (훈련: 콘 / 경기: 상대 선수)
       let armedNew = null;   // 'cone' | 'opp' — 새 콘·상대를 놓을 자리 대기
-      let drawTool = 'move'; // 'move' | 'dribble' (✏️ 동선 그리기 도구)
+      let drawTool = 'move'; // 'move' | 'dribble' (그리기 모드에서의 도구 — 🏃 이동 / ⚡ 드리블)
+      let dribbleNote = '';  // ⚡ 드리블이 막혔을 때 힌트 바에 잠깐 보여주는 안내 문구
+      let dribbleNoteTimer = 0;
       let selectedId = null; // 운동장 위에서 선택된 토큰
       let armedId = null;    // 트레이에서 탭해 놓기를 기다리는 토큰
       let active = null;     // 동선 그리는 중인 획
@@ -1745,7 +1699,7 @@
           }
         }
 
-        // 4) × 배지 (배치/이동 모드에서 선택된 토큰)
+        // 4) × 배지 (✋ 배치 모드에서 선택된 토큰)
         if (mode === 'place' && selectedId && placed[selectedId] && !(dragShift && dragShift.id === selectedId)) {
           drawBadge(ctx, selectedId);
         }
@@ -1929,12 +1883,13 @@
 
       function startPlayback() {
         if (!strokes.length) {
-          toast('먼저 ✏️ 동선 그리기에서 동선을 그려보세요!');
+          toast('먼저 🏃 이동에서 동선을 그려보세요!');
           return;
         }
         playTimeline = buildTimeline();
         if (!playTimeline.segs.length) return;
         playing = true;
+        clearDribbleNote();
         playStart = performance.now();
         active = null;
         canvasDrag = null;
@@ -2169,7 +2124,7 @@
         if (!newKind && (!id || placed[id])) return;
         e.preventDefault();
         if (playing) stopPlayback();
-        // 모드와 상관없이 바로 끌어서 놓을 수 있다 (✏️ 동선 그리기 중에도 그대로 배치되고 그리기 흐름 유지)
+        // 모드와 상관없이 바로 끌어서 놓을 수 있다 (🏃 이동 · ⚡ 드리블 중에도 그대로 배치되고 그리기 흐름 유지)
         trayDrag = { id, newKind, pointerId: e.pointerId, sx: e.clientX, sy: e.clientY, moved: false, btn: btn };
         try { btn.setPointerCapture(e.pointerId); } catch (err) { /* noop */ }
         window.addEventListener('pointermove', onTrayPointerMove, { passive: false });
@@ -2297,6 +2252,8 @@
         activeStep = 1;
         stepCount = DEFAULT_STEP_COUNT;
         playerCount = DEFAULT_PLAYERS;
+        drawTool = 'move';
+        clearDribbleNote();
         renderTray();
         syncUI();
         drawEdit();
@@ -2371,13 +2328,14 @@
         return best;
       }
 
-      // ---------- 운동장 터치 (배치/이동 · 동선 그리기) ----------
+      // ---------- 운동장 터치 (✋ 배치 · 🏃 이동 · ⚡ 드리블) ----------
       function onCanvasPointerDown(e) {
         if (canvasDrag || active) return;
         if (e.pointerType === 'mouse' && e.button !== 0) return;
         e.preventDefault();
         if (playing) stopPlayback();
         const p = canvasPxFromEvent(e);
+        clearDribbleNote();
 
         if (mode === 'place') {
           // 1) 탭으로 고른(armed) 토큰 · 새 콘 · 새 상대를 놓기
@@ -2428,13 +2386,13 @@
           return;
         }
 
-        // ---- ✏️ 동선 그리기 모드 ----
+        // ---- 🏃 이동 / ⚡ 드리블 그리기 모드 ----
         const hitId = findTokenAtPx(p.px, p.py, 8);
-        // 콘은 움직이지 않는 장비 — 눌러도 동선을 그리지 않는다 (배치/이동 모드에서 옮길 수 있음)
+        // 콘은 움직이지 않는 장비 — 눌러도 동선을 그리지 않는다 (✋ 배치 모드에서 옮길 수 있음)
         if (hitId && TOKEN_BY_ID[hitId] && TOKEN_BY_ID[hitId].kind === 'cone') {
           selectedId = null;
           syncUI();
-          toast('콘은 동선이 없어요! ✋ 배치/이동에서 옮길 수 있어요');
+          toast('콘은 동선이 없어요! ✋ 배치에서 옮길 수 있어요');
           return;
         }
         let targetId = null;
@@ -2445,13 +2403,13 @@
           targetId = selectedId;
         }
         if (!targetId) {
-          if (!Object.keys(placed).length) toast('먼저 ✋ 배치/이동에서 선수를 운동장에 놓아주세요!');
+          if (!Object.keys(placed).length) toast('먼저 ✋ 배치에서 선수를 운동장에 놓아주세요!');
           else toast('움직일 선수를 먼저 눌러주세요!');
           return;
         }
         const sp = startPosFor(targetId, activeStep);
         // 선택이 바뀌었을 수 있으니 드리블 가능 여부를 먼저 갱신 (불가하면 자동으로 🏃 이동으로 복귀)
-        updateToolRow();
+        updateModeRow();
         active = {
           id: targetId,
           step: activeStep,
@@ -2617,8 +2575,7 @@
       // ---------- 모드 · 예시 ----------
       // ⚽가 지금 단계 시작 때 선택한 선수 곁(화면 60px ≈ 토큰 지름 2배)에 있거나,
       // 같은 단계에서 그린 ⚽ 패스·슛 동선이 선수에게 가까이 지나가면(도착점 포함) ⚡ 드리블 선택 가능
-      function dribbleEligible() {
-        if (mode !== 'draw') return false;
+      function dribbleCanSelect() {
         const tk = selectedId ? TOKEN_BY_ID[selectedId] : null;
         if (!tk || tk.kind === 'ball' || tk.kind === 'cone' || tk.kind === 'opp') return false;
         if (!placed[selectedId] || !placed.ball || !W || !H) return false;
@@ -2645,30 +2602,62 @@
         return false;
       }
 
-      function updateToolRow() {
-        toolRow.hidden = mode !== 'draw';
-        const can = dribbleEligible();
-        // 공이 멀어졌거나 다른 선수·공을 골랐거나 단계가 바뀌면 자동으로 🏃 이동으로 복귀
-        if (!can && drawTool === 'dribble') drawTool = 'move';
+      // draw 모드에서만 드리블 도구로 그릴 수 있다
+      function dribbleEligible() {
+        if (mode !== 'draw') return false;
+        return dribbleCanSelect();
+      }
+
+      function dribbleOffMsg() {
         const selKind = selectedId && TOKEN_BY_ID[selectedId] ? TOKEN_BY_ID[selectedId].kind : null;
-        const offMsg = selKind === 'opp' ? '상대 선수는 🏃 이동 동선만 그릴 수 있어요' : '공이 가까이 올 때만 드리블 가능!';
-        const btns = toolRow.querySelectorAll('.tool-pill');
+        return selKind === 'opp' ? '상대 선수는 🏃 이동 동선만 그릴 수 있어요' : '공이 가까이 올 때만 드리블 가능!';
+      }
+
+      function clearDribbleNote() {
+        clearTimeout(dribbleNoteTimer);
+        dribbleNoteTimer = 0;
+        dribbleNote = '';
+      }
+
+      // ⚡ 드리블이 막혔을 때의 짧은 안내 — 운동장 아래 힌트 바에 잠깐 띄운다
+      function flashDribbleNote(msg) {
+        clearTimeout(dribbleNoteTimer);
+        dribbleNote = msg || dribbleOffMsg();
+        dribbleNoteTimer = setTimeout(() => {
+          dribbleNote = '';
+          dribbleNoteTimer = 0;
+          updateHint();
+        }, 2800);
+        updateHint();
+      }
+
+      // 한 줄 3버튼(✋ 배치 · 🏃 이동 · ⚡ 드리블) 상태를 맞춘다
+      function updateModeRow() {
+        const can = dribbleCanSelect();
+        // ⚡ 드리블 중 공이 멀어졌거나 다른 선수·공을 골랐거나 단계가 바뀌면 자동으로 🏃 이동으로 복귀
+        if (mode === 'draw' && drawTool === 'dribble' && !can) {
+          drawTool = 'move';
+          flashDribbleNote(dribbleOffMsg());
+        }
+        const btns = modeRow.querySelectorAll('.mode-btn');
         for (let i = 0; i < btns.length; i++) {
-          const isDrib = btns[i].dataset.dribble === '1';
-          const on = isDrib ? (drawTool === 'dribble') : (drawTool !== 'dribble');
+          const act = btns[i].dataset.act;
+          const on = (act === 'place' && mode === 'place')
+            || (act === 'move' && mode === 'draw' && drawTool !== 'dribble')
+            || (act === 'dribble' && mode === 'draw' && drawTool === 'dribble');
           btns[i].classList.toggle('selected', on);
           btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
-          if (isDrib) {
-            btns[i].disabled = !can;
-            btns[i].title = can ? '' : offMsg;
+          if (act === 'dribble') {
+            btns[i].classList.toggle('disabled', !can);
+            btns[i].setAttribute('aria-disabled', !can ? 'true' : 'false');
+            btns[i].title = can ? '' : dribbleOffMsg();
           }
         }
-        if (toolHint) toolHint.textContent = (mode === 'draw' && !can) ? offMsg : '';
       }
 
       function setDrawTool(t) {
         drawTool = (t === 'dribble' && dribbleEligible()) ? 'dribble' : 'move';
-        updateToolRow();
+        updateModeRow();
       }
 
       function setMode(m) {
@@ -2676,13 +2665,9 @@
         armedId = null;
         armedNew = null;
         active = null;
+        if (m === 'place') drawTool = 'move';
         if (m === 'draw' && selectedId && TOKEN_BY_ID[selectedId] && TOKEN_BY_ID[selectedId].kind === 'cone') selectedId = null;
-        document.querySelectorAll('#modeRow .mode-btn').forEach((b) => {
-          const on = b.dataset.mode === m;
-          b.classList.toggle('selected', on);
-          b.setAttribute('aria-pressed', on ? 'true' : 'false');
-        });
-        updateToolRow();
+        updateModeRow();
         updateHint();
       }
 
@@ -2693,8 +2678,14 @@
       function updateHint() {
         let text = '';
         const anyPlaced = Object.keys(placed).length > 0;
+        const selKind = selectedId && TOKEN_BY_ID[selectedId] ? TOKEN_BY_ID[selectedId].kind : null;
+        const selIsPlayer = !!selKind && selKind !== 'ball' && selKind !== 'cone' && selKind !== 'opp';
         if (playing) {
           text = '';
+        } else if (active) {
+          text = '';
+        } else if (dribbleNote) {
+          text = dribbleNote;
         } else if (mode === 'place') {
           if (armedNew === 'cone') text = '콘이 놓일 자리를 운동장에서 눌러주세요!';
           else if (armedNew === 'opp') text = '상대 선수가 놓일 자리를 운동장에서 눌러주세요!';
@@ -2703,9 +2694,10 @@
           else if (!anyPlaced) text = '운동장 밖 선수를 끌어다 운동장에 놓아보세요!';
           else text = '선수를 끌어다 놓거나, 운동장 위 선수를 옮겨보세요';
         } else {
-          if (active) text = '';
-          else if (!anyPlaced) text = '먼저 ✋ 배치/이동에서 선수를 운동장에 놓아주세요';
+          if (!anyPlaced) text = '먼저 ✋ 배치에서 선수를 운동장에 놓아주세요';
           else if (selectedId === 'ball' && placed.ball) text = activeStep + '단계 · ⚽ 공은 점선 패스·슛으로 그려져요!';
+          else if (selKind === 'opp' && placed[selectedId]) text = '상대 선수는 🏃 이동 동선만 그릴 수 있어요';
+          else if (selIsPlayer && placed[selectedId] && !dribbleEligible()) text = '공이 가까이 올 때만 드리블 가능!';
           else if (drawTool === 'dribble') text = (selectedId && placed[selectedId])
             ? activeStep + '단계 ⚡ 드리블 · ' + tokenName(selectedId) + '의 물결선을 그려보세요!'
             : activeStep + '단계 ⚡ 드리블 · 선수를 누르고 발앞으로 이어 그려보세요!';
@@ -2832,7 +2824,7 @@
         updatePlayButton();
         renderStepBar();
         updateTray();
-        updateToolRow();
+        updateModeRow();
         updateHint();
         updateSizeInfo();
       }
@@ -2844,20 +2836,27 @@
         setScene(btn.dataset.scene);
       });
 
-      document.getElementById('modeRow').addEventListener('click', (e) => {
+      modeRow.addEventListener('click', (e) => {
         const btn = e.target.closest('.mode-btn');
         if (!btn) return;
+        const act = btn.dataset.act;
+        // 흐린(비활성) ⚡ 드리블도 탭하면 왜 안 되는지 힌트 바에 잠깐 보여준다
+        if (act === 'dribble' && !dribbleCanSelect()) {
+          if (playing) stopPlayback();
+          flashDribbleNote(dribbleOffMsg());
+          return;
+        }
         if (playing) stopPlayback();
-        setMode(btn.dataset.mode);
-        syncUI();
-        drawEdit();
-      });
-
-      toolRow.addEventListener('click', (e) => {
-        const btn = e.target.closest('.tool-pill');
-        if (!btn || btn.disabled) return;
-        if (playing) stopPlayback();
-        setDrawTool(btn.dataset.dribble === '1' ? 'dribble' : 'move');
+        clearDribbleNote();
+        if (act === 'place') {
+          setMode('place');
+        } else if (act === 'dribble') {
+          setMode('draw');
+          setDrawTool('dribble');
+        } else {
+          setMode('draw');
+          setDrawTool('move');
+        }
         syncUI();
         drawEdit();
       });
@@ -2866,6 +2865,7 @@
         const btn = e.target.closest('.step-pill');
         if (!btn) return;
         if (playing) stopPlayback();
+        clearDribbleNote();
         if (btn.dataset.add) {
           if (stepCount < MAX_STEPS) {
             stepCount += 1;
@@ -2897,7 +2897,7 @@
       if (window.visualViewport) window.visualViewport.addEventListener('resize', layoutPitch);
 
       updatePlayButton();
-      updateToolRow();
+      updateModeRow();
       syncUI();
       layoutPitch();
     })();
