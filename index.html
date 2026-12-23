@@ -4533,24 +4533,14 @@
       async function startGoogleSignIn() {
         if (!fb || fb.error) { showAuthMsg('로그인 준비 중이에요. 잠시 후 다시 시도해 주세요.'); return; }
         clearAuthMsg();
-        if (isStandalonePWA()) {
-          // 아이폰 홈 화면 앱 등 팝업이 안 되는 환경에서는 리디렉션으로 로그인한다.
-          try { await fb.signInWithRedirect(fb.auth, fb.googleProvider); }
-          catch (err) { showAuthMsg(mapAuthError(err)); }
-          return;
-        }
+        // 팝업 로그인은 브라우저의 서드파티 저장소 차단(Chrome 등)에서 '요청한 작업이 잘못됨'으로 실패할 수 있어
+        // 어느 환경(데스크톱·아이폰 홈 화면 앱)에서나 동작하는 리디렉션 로그인을 사용한다.
+        // 결과는 페이지로 돌아왔을 때 initFirebase의 getRedirectResult에서 받는다.
         try {
-          await fb.signInWithPopup(fb.auth, fb.googleProvider);
+          showAuthMsg('Google 로그인 화면으로 이동하는 중…', true);
+          await fb.signInWithRedirect(fb.auth, fb.googleProvider);
         } catch (err) {
-          const code = (err && err.code) || '';
-          if (['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment', 'auth/web-storage-unsupported'].indexOf(code) >= 0) {
-            try { await fb.signInWithRedirect(fb.auth, fb.googleProvider); }
-            catch (err2) { showAuthMsg(mapAuthError(err2)); }
-          } else if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
-            // 사용자가 창을 닫은 경우: 조용히 둔다.
-          } else {
-            showAuthMsg(mapAuthError(err));
-          }
+          showAuthMsg(mapAuthError(err));
         }
       }
 
