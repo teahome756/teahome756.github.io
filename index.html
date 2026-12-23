@@ -4809,6 +4809,7 @@
           renderPersonal();
           setAuthLocked(true);
           setSyncPill('local', '로그인 필요');
+          document.getElementById('authEmail').value = '';
           document.getElementById('authPassword').value = '';
           document.getElementById('authPassword2').value = '';
           setAuthMode('login');
