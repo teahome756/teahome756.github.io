@@ -1,7 +1,7 @@
 {
-  "name": "시원이의 축구일지",
-  "short_name": "시원이의 축구일지",
-  "description": "김시원 선수의 훈련·경기 기록과 성장 일지",
+  "name": "축구일지",
+  "short_name": "축구일지",
+  "description": "나만의 훈련·경기·개인운동 기록장",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#F4F7F5",

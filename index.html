@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#0F7A4A">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="시원이의 축구일지">
-  <title>시원이의 축구일지</title>
+  <meta name="apple-mobile-web-app-title" content="축구일지">
+  <title>축구일지</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
@@ -2208,18 +2208,157 @@
     .p-form-btns .btn-primary { flex: 1; min-height: 46px; }
     .p-form-btns .btn-secondary { min-height: 46px; }
 
+
+    /* ===== v2.0: 로그인 · 온보딩 · 계정 ===== */
+    .auth-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));
+      background: var(--bg);
+      overflow-y: auto;
+    }
+    body.auth-locked .app { display: none; }
+    body.auth-locked .auth-screen { display: flex; }
+    .auth-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 22px 18px;
+    }
+    .auth-brand { display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 18px; }
+    .auth-logo { width: 56px; height: 56px; border-radius: 16px; margin-bottom: 10px; }
+    .auth-title { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+    .auth-sub { margin-top: 6px; font-size: 13.5px; color: var(--text-muted); }
+    .auth-google {
+      width: 100%;
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .auth-google svg { width: 18px; height: 18px; flex: 0 0 auto; }
+    .auth-divider { display: flex; align-items: center; gap: 10px; margin: 16px 0; color: var(--text-muted); font-size: 12px; }
+    .auth-divider::before, .auth-divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+    .auth-field { margin-bottom: 10px; }
+    .auth-field input, .onboard-card input {
+      width: 100%;
+      min-height: 46px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 0 12px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 15px;
+    }
+    .auth-submit {
+      width: 100%;
+      min-height: 48px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--brand);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+    .auth-submit:disabled { opacity: 0.6; }
+    .auth-switch {
+      width: 100%;
+      margin-top: 10px;
+      background: none;
+      border: 0;
+      color: var(--brand);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 8px;
+    }
+    .auth-msg { min-height: 18px; margin-top: 10px; font-size: 13px; font-weight: 600; text-align: center; color: var(--danger); }
+    .auth-msg.ok { color: var(--brand); }
+    .auth-note { margin-top: 14px; font-size: 12px; color: var(--text-muted); text-align: center; line-height: 1.5; }
+    .onboard-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 210;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(10, 20, 15, 0.5);
+    }
+    .onboard-modal.open { display: flex; }
+    .onboard-card { width: 100%; max-width: 380px; background: var(--surface); border-radius: 18px; padding: 22px 18px; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25); }
+    .onboard-card h2 { margin: 0 0 6px; font-size: 18px; font-weight: 800; }
+    .onboard-card p { margin: 0 0 14px; font-size: 13.5px; color: var(--text-muted); }
+    .onboard-preview { margin: 10px 0 14px; padding: 10px 12px; border-radius: 10px; background: var(--brand-soft); color: var(--brand-dark); font-size: 13.5px; font-weight: 700; text-align: center; word-break: keep-all; }
+    .account-email { margin: 0 0 4px; font-size: 14px; font-weight: 700; word-break: break-all; }
   </style>
 </head>
-<body>
+<body class="auth-locked">
+  <!-- ===== v2.0 로그인 화면 ===== -->
+  <div class="auth-screen" id="authScreen" aria-hidden="false">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <img src="icon-192.png" alt="" class="auth-logo">
+        <div class="auth-title">축구일지</div>
+        <div class="auth-sub">나만의 훈련·경기·개인운동 기록장</div>
+      </div>
+      <button type="button" id="googleSignInBtn" class="auth-google">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.4 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 18.9 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.4 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
+        Google로 계속하기
+      </button>
+      <div class="auth-divider"><span>또는 이메일로</span></div>
+      <form id="emailAuthForm" novalidate>
+        <div class="auth-field"><input type="email" id="authEmail" placeholder="이메일" autocomplete="email" inputmode="email" aria-label="이메일"></div>
+        <div class="auth-field"><input type="password" id="authPassword" placeholder="비밀번호" autocomplete="current-password" aria-label="비밀번호"></div>
+        <div class="auth-field" id="authPassword2Wrap" style="display:none;"><input type="password" id="authPassword2" placeholder="비밀번호 확인" autocomplete="new-password" aria-label="비밀번호 확인"></div>
+        <button type="submit" id="emailAuthSubmit" class="auth-submit">로그인</button>
+      </form>
+      <button type="button" id="authModeSwitch" class="auth-switch">처음이신가요? 이메일로 회원가입</button>
+      <div class="auth-msg" id="authMsg" role="alert" aria-live="polite"></div>
+    </div>
+    <p class="auth-note">기록은 내 계정에만 안전하게 저장되고<br>다른 사람은 볼 수 없어요.</p>
+  </div>
+
+  <!-- ===== v2.0 첫 로그인 온보딩 (아이 이름) ===== -->
+  <div class="onboard-modal" id="onboardModal" role="dialog" aria-modal="true" aria-labelledby="onboardTitle">
+    <div class="onboard-card">
+      <h2 id="onboardTitle">아이 이름(또는 별명)을 입력해 주세요</h2>
+      <p>앱 제목이 “{이름}의 축구일지”로 바뀌어요. 설정에서 언제든 바꿀 수 있어요.</p>
+      <input type="text" id="onboardName" placeholder="예: 시원, 민수" maxlength="12" autocomplete="off" aria-label="아이 이름 또는 별명">
+      <div class="onboard-preview" id="onboardPreview">앱 제목: 축구일지</div>
+      <button type="button" id="onboardSaveBtn" class="auth-submit">시작하기</button>
+      <div class="auth-msg" id="onboardMsg" role="alert"></div>
+      <button type="button" id="onboardLogoutBtn" class="auth-switch">다른 계정으로 로그인</button>
+    </div>
+  </div>
+
   <div class="app">
     <header class="topbar">
       <div class="brand-row">
         <img src="icon-192.png" alt="아이콘" class="brand-logo">
-        <div class="brand-title">시원이의 축구일지</div>
+        <div class="brand-title" id="brandTitle">축구일지</div>
       </div>
       <button type="button" id="syncBtn" class="sync-pill" aria-label="동기화 상태">
         <span class="dot"></span>
-        <span id="syncText">로컬 저장</span>
+        <span id="syncText">로그인 필요</span>
       </button>
     </header>
 
@@ -2455,17 +2594,18 @@
         </div>
 
         <div class="card">
-          <div class="section-title">구글 시트 자동 동기화</div>
-          <div class="field">
-            <label class="lbl" for="syncUrlInput">Apps Script 웹 앱 URL</label>
-            <input type="url" id="syncUrlInput" placeholder="https://script.google.com/macros/s/.../exec">
-            <p class="hint">같은 URL을 시원이 폰과 아빠 폰에 한 번씩 넣어 두면, 기록이 자동으로 양쪽에 동기화돼요.</p>
+          <div class="section-title">내 계정</div>
+          <p class="account-email" id="accountEmail">-</p>
+          <p class="hint">기록은 이 계정에만 저장되고, 다른 사람은 볼 수 없어요. 로그아웃하면 이 폰에서도 바로 감춰져요.</p>
+          <div class="field" style="margin-top:10px;">
+            <label class="lbl" for="childNameInput">아이 이름 (앱 제목)</label>
+            <input type="text" id="childNameInput" placeholder="예: 시원, 민수" maxlength="12" autocomplete="off">
+            <p class="hint" id="childNamePreview">제목: 축구일지</p>
           </div>
           <div class="btn-row">
-            <button type="button" class="btn-primary" id="saveSyncUrlBtn" style="flex:1;min-height:44px;font-size:14px;">연결 &amp; 동기화</button>
-            <button type="button" class="btn-secondary" id="clearSyncUrlBtn">해제</button>
+            <button type="button" class="btn-primary" id="saveChildNameBtn" style="flex:1;min-height:44px;font-size:14px;">이름 저장</button>
+            <button type="button" class="btn-secondary" id="logoutBtn">로그아웃</button>
           </div>
-          <p class="hint" id="syncDetailHint"></p>
         </div>
 
         <div class="card">
@@ -2475,10 +2615,10 @@
             <button type="button" class="btn-secondary" id="importBtn">백업 불러오기</button>
           </div>
           <input type="file" id="importFile" class="hidden-input" accept=".json,application/json">
-          <p class="hint">동기화 연결 전에도 언제든 파일로 백업하거나 옮길 수 있어요.</p>
+          <p class="hint">내 기록을 파일로 백업하거나 다른 계정으로 옮길 수 있어요.</p>
         </div>
 
-        <p class="app-version" id="appVersion">시원이의 축구일지 v1.1.6</p>
+        <p class="app-version" id="appVersion">축구일지 v2.0</p>
       </section>
     </main>
 
@@ -2604,24 +2744,80 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+  <!-- ===== v2.0: Firebase Auth + Cloud Firestore (ES module) ===== -->
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult,
+      browserLocalPersistence,
+      setPersistence,
+      onAuthStateChanged,
+      signOut,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword
+    } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      deleteDoc,
+      onSnapshot
+    } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
+
+    // 공개용 웹 앱 설정값(비밀 키 아님). 실제 접근 제어는 Firestore 보안 규칙이 한다.
+    const firebaseConfig = {
+      apiKey: 'AIzaSyATVvT7Ej2TEJM8UdJAaE2pAULWj_JBE3c',
+      authDomain: 'my-soccer-diary-756.firebaseapp.com',
+      projectId: 'my-soccer-diary-756',
+      storageBucket: 'my-soccer-diary-756.firebasestorage.app',
+      messagingSenderId: '909892666562',
+      appId: '1:909892666562:web:7c9e7b0714cdcc5b19275b'
+    };
+
+    try {
+      const app = initializeApp(firebaseConfig);
+      const auth = getAuth(app);
+      setPersistence(auth, browserLocalPersistence).catch(() => {});
+      const db = getFirestore(app);
+      const googleProvider = new GoogleAuthProvider();
+      googleProvider.setCustomParameters({ prompt: 'select_account' });
+      window.SiwonFirebase = {
+        app, auth, db, googleProvider,
+        signInWithPopup, signInWithRedirect, getRedirectResult,
+        onAuthStateChanged, signOut,
+        createUserWithEmailAndPassword, signInWithEmailAndPassword,
+        collection, doc, setDoc, deleteDoc, onSnapshot
+      };
+    } catch (err) {
+      window.SiwonFirebase = { error: err };
+    }
+    window.dispatchEvent(new Event('siwon-firebase-ready'));
+  </script>
+
   <script>
     (function () {
-      const STORAGE_KEY = 'siwon_soccer_records_v1';
-      const DELETED_KEY = 'siwon_soccer_deleted_v1';
-      const PERSONAL_KEY = 'siwon_personal_v1';
-      const PERSONAL_DELETED_KEY = 'siwon_personal_deleted_v1';
-      const SYNC_URL_KEY = 'siwon_soccer_sync_url_v1';
-      const DEFAULT_SYNC_URL = 'https://script.google.com/macros/s/AKfycbwR6iIKqT_5kaZGPE2V42rEJYjKnkvkS4rD6yc9AmVesj-46CGxmXx-SQtpyy5KYybjmw/exec';
       const DEFAULT_FORMATION = '3-2-2';
       const FORMATION_PRESETS = ['3-2-2', '3-3-1', '2-4-1'];
 
       const COND_TEXT = { 4: '최고', 3: '좋음', 2: '보통', 1: '나쁨' };
 
-      let records = loadJson(STORAGE_KEY, []);
-      let deletedIds = loadJson(DELETED_KEY, []);
-      let personal = loadJson(PERSONAL_KEY, []);
-      let personalDeletedIds = loadJson(PERSONAL_DELETED_KEY, []);
-      let syncUrl = localStorage.getItem(SYNC_URL_KEY) || DEFAULT_SYNC_URL;
+      // ===== v2.0: Firebase 계정별 저장 (users/{uid}/... 만 읽고 쓸 수 있다) =====
+      let fb = null;                 // 모듈 스크립트가 넘겨주는 Firebase SDK 묶음
+      let currentUser = null;        // 로그인한 사용자
+      let userProfile = null;        // /users/{uid} 문서 { childName, email }
+      let dataUnsubscribers = [];
+      let profileUnsubscriber = null;
+      let childNameSaving = false;
+      let authMode = 'login';        // 'login' | 'signup'
+      let onboardingActive = false;
+
+      let records = [];
+      let personal = [];
 
       let state = {
         type: '훈련',
@@ -2658,9 +2854,17 @@
         }
       }
 
+      function uidCacheKey(kind) {
+        return 'soccer_diary_v2_' + (currentUser ? currentUser.uid : 'anon') + '_' + kind;
+      }
+
+      // 캐시는 계정(uid)별로 따로 저장한다. 계정이 바뀌면 새 uid의 키만 읽으므로 두 계정이 섞이지 않는다.
       function saveLocal() {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
-        localStorage.setItem(DELETED_KEY, JSON.stringify(deletedIds));
+        if (!currentUser) return;
+        try {
+          localStorage.setItem(uidCacheKey('records'), JSON.stringify(records));
+          localStorage.setItem(uidCacheKey('personal'), JSON.stringify(personal));
+        } catch (e) { /* 저장 공간 부족·사생활 보호 모드에서는 넘어간다 */ }
       }
 
       function todayStr() {
@@ -2693,156 +2897,127 @@
         label.textContent = text;
       }
 
-      function mergeRecords(remoteList) {
-        const map = new Map();
-        const delSet = new Set(deletedIds);
+      function normalizeRecord(r) {
+        return {
+          id: String(r.id || ''),
+          date: String(r.date || ''),
+          type: String(r.type || '훈련'),
+          opponent: String(r.opponent || ''),
+          position: String(r.position || ''),
+          formation: String(r.formation || ''),
+          formationSpot: String(r.formationSpot || ''),
+          goals: Number(r.goals) || 0,
+          assists: Number(r.assists) || 0,
+          condition: Number(r.condition) || 3,
+          rating: Number(r.rating) || 0,
+          trainingContent: String(r.trainingContent || ''),
+          good: String(r.good || ''),
+          improve: String(r.improve || ''),
+          nextGoal: String(r.nextGoal || ''),
+          result: String(r.result || ''),
+          movement: String(r.movement || ''),
+          updatedAt: String(r.updatedAt || new Date().toISOString())
+        };
+      }
 
-        records.forEach((r) => {
-          if (r && r.id && !delSet.has(r.id)) map.set(r.id, r);
-        });
-
-        remoteList.forEach((r) => {
-          if (!r || !r.id || delSet.has(r.id)) return;
-          const prev = map.get(r.id);
-          if (!prev || String(r.updatedAt || '') >= String(prev.updatedAt || '')) {
-            map.set(r.id, {
-              id: String(r.id),
-              date: String(r.date || ''),
-              type: String(r.type || '훈련'),
-              opponent: String(r.opponent || ''),
-              position: String(r.position || ''),
-              formation: String(r.formation || ''),
-              formationSpot: String(r.formationSpot || ''),
-              goals: Number(r.goals) || 0,
-              assists: Number(r.assists) || 0,
-              condition: Number(r.condition) || 3,
-              rating: Number(r.rating) || 0,
-              trainingContent: String(r.trainingContent || ''),
-              good: String(r.good || ''),
-              improve: String(r.improve || ''),
-              nextGoal: String(r.nextGoal || ''),
-              result: String(r.result || ''),
-              movement: String(r.movement || ''),
-              updatedAt: String(r.updatedAt || new Date().toISOString())
-            });
-          }
-        });
-
-        records = Array.from(map.values()).sort((a, b) => {
+      function sortRecords() {
+        records.sort((a, b) => {
           if (a.date !== b.date) return a.date < b.date ? 1 : -1;
           return (a.updatedAt || '') < (b.updatedAt || '') ? 1 : -1;
         });
-        saveLocal();
       }
 
-      async function pullSync(silent) {
-        if (!syncUrl) {
-          setSyncPill('local', '로컬 저장');
-          return;
+      function markSynced() {
+        setSyncPill('connected', '동기화됨');
+      }
+
+      function syncErrorText(err) {
+        const code = (err && err.code) || '';
+        if (code === 'permission-denied' || code === 'unauthenticated') {
+          return '내 계정 권한으로 저장하지 못했어요. 다시 로그인해 주세요.';
         }
-        setSyncPill('connected', '동기화 중…');
-        try {
-          const res = await fetch(syncUrl, { method: 'GET', cache: 'no-store' });
-          const data = await res.json();
-          if (data && data.ok && Array.isArray(data.records)) {
-            mergeRecords(data.records);
-            if (Array.isArray(data.personal) || Array.isArray(data.personalDeletedIds)) {
-              const remotePersonal = Array.isArray(data.personal) ? data.personal : [];
-              const remoteDeleted = new Set((data.personalDeletedIds || []).map(String));
-              const remoteMap = new Map();
-              remotePersonal.forEach((p) => { if (p && p.id) remoteMap.set(String(p.id), p); });
-              const needUpsert = personal.filter((p) => {
-                const r = remoteMap.get(String(p.id));
-                return !r || String(p.updatedAt || '') > String(r.updatedAt || '');
-              });
-              const needDelete = personalDeletedIds.filter((id) => !remoteDeleted.has(String(id)));
-              mergePersonal(remotePersonal, data.personalDeletedIds || []);
-              if (needUpsert.length || needDelete.length) pushPersonalSync(needUpsert, needDelete);
-            }
-            renderList();
-            renderStats();
-            renderPersonal();
-            setSyncPill('connected', '자동 동기화');
-            document.getElementById('syncDetailHint').textContent = '마지막 동기화: ' + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
-            if (!silent) toast('최신 일지를 불러왔어요');
+        if (code === 'unavailable') return '인터넷이 끊겨 폰에만 저장했어요. 연결되면 자동으로 올라가요.';
+        return '저장에 실패했어요. 잠시 후 다시 시도해 주세요.';
+      }
+
+      function handleSyncError(err, showToast) {
+        const code = (err && err.code) || '';
+        if (code === 'permission-denied' || code === 'unauthenticated') {
+          setSyncPill('error', '권한 확인');
+        } else {
+          setSyncPill('error', '오프라인 저장');
+        }
+        if (showToast) toast(syncErrorText(err));
+      }
+
+      function recordsRef() { return fb.collection(fb.db, 'users', currentUser.uid, 'records'); }
+      function recordDoc(id) { return fb.doc(fb.db, 'users', currentUser.uid, 'records', id); }
+      function personalRef() { return fb.collection(fb.db, 'users', currentUser.uid, 'personal'); }
+      function personalDoc(id) { return fb.doc(fb.db, 'users', currentUser.uid, 'personal', id); }
+      function userDocRef() { return fb.doc(fb.db, 'users', currentUser.uid); }
+
+      function unsubscribeData() {
+        dataUnsubscribers.forEach((unsub) => { try { unsub(); } catch (e) {} });
+        dataUnsubscribers = [];
+        if (profileUnsubscriber) { try { profileUnsubscriber(); } catch (e) {} profileUnsubscriber = null; }
+      }
+
+      function subscribeProfile() {
+        if (profileUnsubscriber) { try { profileUnsubscriber(); } catch (e) {} profileUnsubscriber = null; }
+        profileUnsubscriber = fb.onSnapshot(userDocRef(), (snap) => {
+          if (!snap.exists()) {
+            userProfile = {};
+            // 계정 문서가 없으면 빈 프로필만 만들어 둔다(이름은 온보딩에서 입력).
+            fb.setDoc(userDocRef(), { email: (currentUser && currentUser.email) || '', updatedAt: new Date().toISOString(), createdAt: new Date().toISOString() }, { merge: true }).catch(() => {});
           } else {
-            throw new Error('invalid');
+            userProfile = snap.data() || {};
           }
-        } catch (err) {
-          setSyncPill('error', '동기화 확인');
-          document.getElementById('syncDetailHint').textContent = '연결에 실패했어요. URL과 배포 권한(모든 사용자)을 확인해 주세요.';
-          if (!silent) toast('동기화 연결을 확인해 주세요');
-        }
+          applyProfile();
+        }, (err) => handleSyncError(err, false));
+      }
+
+      function subscribeData() {
+        unsubscribeData();
+        dataUnsubscribers.push(fb.onSnapshot(recordsRef(), (snap) => {
+          records = snap.docs
+            .map((d) => normalizeRecord(Object.assign({ id: d.id }, d.data())))
+            .filter((r) => r.id);
+          sortRecords();
+          saveLocal();
+          renderList();
+          renderStats();
+          markSynced();
+        }, (err) => handleSyncError(err, false)));
+
+        dataUnsubscribers.push(fb.onSnapshot(personalRef(), (snap) => {
+          personal = snap.docs
+            .map((d) => normalizePersonal(Object.assign({ id: d.id }, d.data())))
+            .filter((p) => p.id);
+          sortPersonal();
+          saveLocal();
+          renderPersonal();
+          markSynced();
+        }, (err) => handleSyncError(err, false)));
       }
 
       async function pushRecord(record) {
-        if (!syncUrl) return;
+        if (!fb || !currentUser) return;
         setSyncPill('connected', '저장 중…');
         try {
-          const res = await fetch(syncUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'upsert', record })
-          });
-          const data = await res.json();
-          if (data && data.ok) {
-            if (Array.isArray(data.records)) {
-              mergeRecords(data.records);
-              renderList();
-              renderStats();
-            }
-            if (Array.isArray(data.personal)) {
-              mergePersonal(data.personal, data.personalDeletedIds || []);
-              renderPersonal();
-            }
-            setSyncPill('connected', '자동 동기화');
-            document.getElementById('syncDetailHint').textContent = '마지막 동기화: ' + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
-          } else {
-            throw new Error('save_failed');
-          }
+          await fb.setDoc(recordDoc(record.id), normalizeRecord(record));
+          markSynced();
         } catch (err) {
-          setSyncPill('error', '오프라인 저장');
-          toast('폰에 먼저 저장했어요 (나중에 동기화)');
-        }
-      }
-
-      async function pushFullSync() {
-        if (!syncUrl) return;
-        try {
-          const res = await fetch(syncUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'sync', records, personal, personalDeletedIds })
-          });
-          const data = await res.json();
-          if (data && data.ok && Array.isArray(data.records)) {
-            mergeRecords(data.records);
-            if (Array.isArray(data.personal)) mergePersonal(data.personal, data.personalDeletedIds || []);
-            renderList();
-            renderStats();
-            renderPersonal();
-            setSyncPill('connected', '자동 동기화');
-            document.getElementById('syncDetailHint').textContent = '마지막 동기화: ' + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
-            toast('구글 시트와 동기화 완료!');
-          } else {
-            throw new Error('sync_failed');
-          }
-        } catch (err) {
-          await pullSync(false);
+          handleSyncError(err, true);
         }
       }
 
       async function pushDelete(id) {
-        if (!syncUrl) return;
+        if (!fb || !currentUser) return;
         try {
-          await fetch(syncUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'delete', id })
-          });
-          setSyncPill('connected', '자동 동기화');
+          await fb.deleteDoc(recordDoc(id));
+          markSynced();
         } catch (err) {
-          setSyncPill('error', '오프라인 저장');
+          handleSyncError(err, true);
         }
       }
 
@@ -2851,8 +3026,7 @@
       const WEEKDAY_KO = ['일', '월', '화', '수', '목', '금', '토'];
 
       function savePersonalLocal() {
-        localStorage.setItem(PERSONAL_KEY, JSON.stringify(personal));
-        localStorage.setItem(PERSONAL_DELETED_KEY, JSON.stringify(personalDeletedIds));
+        saveLocal();
       }
 
       function genPersonalId() {
@@ -2877,90 +3051,25 @@
         });
       }
 
-      function mergePersonal(remoteList, remoteDeletedIds) {
-        const delSet = new Set(personalDeletedIds.map(String));
-        if (Array.isArray(remoteDeletedIds)) {
-          remoteDeletedIds.forEach((id) => {
-            const s = String(id || '');
-            if (!s) return;
-            delSet.add(s);
-            if (personalDeletedIds.indexOf(s) < 0) personalDeletedIds.push(s);
-          });
-        }
-        const map = new Map();
-        personal.forEach((r) => {
-          if (r && r.id && !delSet.has(String(r.id))) map.set(String(r.id), normalizePersonal(r));
-        });
-        if (Array.isArray(remoteList)) {
-          remoteList.forEach((r) => {
-            if (!r || !r.id || delSet.has(String(r.id))) return;
-            const prev = map.get(String(r.id));
-            if (!prev || String(r.updatedAt || '') >= String(prev.updatedAt || '')) {
-              map.set(String(r.id), normalizePersonal(r));
-            }
-          });
-        }
-        personal = Array.from(map.values());
-        sortPersonal();
-        savePersonalLocal();
-      }
-
       async function pushPersonalUpsert(rec) {
-        if (!syncUrl) return;
+        if (!fb || !currentUser) return;
         setSyncPill('connected', '저장 중…');
         try {
-          const res = await fetch(syncUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'personalUpsert', record: rec })
-          });
-          const data = await res.json();
-          if (data && data.ok) {
-            if (Array.isArray(data.personal)) mergePersonal(data.personal, data.personalDeletedIds || []);
-            renderPersonal();
-            setSyncPill('connected', '자동 동기화');
-            document.getElementById('syncDetailHint').textContent = '마지막 동기화: ' + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
-          } else {
-            throw new Error('save_failed');
-          }
+          await fb.setDoc(personalDoc(rec.id), normalizePersonal(rec));
+          markSynced();
         } catch (err) {
-          setSyncPill('error', '오프라인 저장');
-          toast('폰에 먼저 저장했어요 (나중에 동기화)');
+          handleSyncError(err, true);
         }
       }
 
       async function pushPersonalDelete(id) {
-        if (!syncUrl) return;
+        if (!fb || !currentUser) return;
         try {
-          const res = await fetch(syncUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'personalDelete', id })
-          });
-          const data = await res.json();
-          if (data && data.ok && Array.isArray(data.personal)) mergePersonal(data.personal, data.personalDeletedIds || []);
-          renderPersonal();
-          setSyncPill('connected', '자동 동기화');
+          await fb.deleteDoc(personalDoc(id));
+          markSynced();
         } catch (err) {
-          setSyncPill('error', '오프라인 저장');
+          handleSyncError(err, true);
         }
-      }
-
-      async function pushPersonalSync(list, delIds) {
-        if (!syncUrl) return;
-        if ((!list || !list.length) && (!delIds || !delIds.length)) return;
-        try {
-          const res = await fetch(syncUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'personalSync', personal: list || [], personalDeletedIds: delIds || [] })
-          });
-          const data = await res.json();
-          if (data && data.ok && Array.isArray(data.personal)) {
-            mergePersonal(data.personal, data.personalDeletedIds || []);
-            renderPersonal();
-          }
-        } catch (err) { /* 오프라인이면 다음 동기화 때 다시 시도 */ }
       }
 
       function renderPersonal() {
@@ -3220,7 +3329,6 @@
 
       function deletePersonalEntry(id) {
         personal = personal.filter((p) => p.id !== id);
-        if (personalDeletedIds.indexOf(id) < 0) personalDeletedIds.push(id);
         pState.confirmDeleteId = null;
         if (pState.editingId === id) resetPersonalForm();
         savePersonalLocal();
@@ -3771,7 +3879,6 @@
             delConfirmBtn.type = 'button';
             delConfirmBtn.addEventListener('click', () => {
               records = records.filter((x) => x.id !== rec.id);
-              deletedIds.push(rec.id);
               state.confirmDeleteId = null;
               saveLocal();
               renderList();
@@ -4253,38 +4360,41 @@
       });
 
       document.getElementById('syncBtn').addEventListener('click', () => {
-        if (!syncUrl) switchTab('settings');
-        else pullSync(false);
+        if (!currentUser) { switchTab('settings'); return; }
+        toast('기록은 내 계정에 자동으로 동기화돼요');
       });
 
-      const syncInput = document.getElementById('syncUrlInput');
-      syncInput.value = syncUrl;
-
-      document.getElementById('saveSyncUrlBtn').addEventListener('click', () => {
-        const val = syncInput.value.trim();
-        if (!val || !val.startsWith('https://')) {
-          toast('올바른 https:// 웹 앱 URL을 넣어 주세요');
-          return;
+      document.getElementById('logoutBtn').addEventListener('click', async () => {
+        if (!fb || !fb.auth) return;
+        try {
+          await fb.signOut(fb.auth);
+          toast('로그아웃했어요');
+        } catch (err) {
+          toast('로그아웃에 실패했어요. 다시 시도해 주세요.');
         }
-        syncUrl = val;
-        localStorage.setItem(SYNC_URL_KEY, val);
-        pushFullSync();
       });
 
-      document.getElementById('clearSyncUrlBtn').addEventListener('click', () => {
-        syncUrl = '';
-        syncInput.value = '';
-        localStorage.removeItem(SYNC_URL_KEY);
-        setSyncPill('local', '로컬 저장');
-        document.getElementById('syncDetailHint').textContent = '동기화가 해제됐어요. 현재 폰에만 저장됩니다.';
-        toast('동기화를 해제했어요');
+      const childNameInput = document.getElementById('childNameInput');
+      const childNamePreview = document.getElementById('childNamePreview');
+      function refreshSettingsPreview() {
+        const v = childNameInput.value.trim();
+        childNamePreview.textContent = v ? '제목: ' + formatAppTitle(v) : '제목: 축구일지';
+      }
+      childNameInput.addEventListener('input', refreshSettingsPreview);
+      document.getElementById('saveChildNameBtn').addEventListener('click', async () => {
+        const name = childNameInput.value.trim();
+        if (!name) { toast('아이 이름을 입력해 주세요'); childNameInput.focus(); return; }
+        if (!fb || !currentUser) return;
+        const ok = await saveChildName(name, false);
+        if (ok) toast('아이 이름을 저장했어요');
       });
 
       document.getElementById('exportBtn').addEventListener('click', () => {
+        const title = (document.getElementById('brandTitle').textContent || '축구일지').trim();
         const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), records, personal }, null, 2)], { type: 'application/json' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = `시원이_축구일지_${todayStr()}.json`;
+        a.download = `${title.replace(/\s+/g, '')}_${todayStr()}.json`;
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -4305,13 +4415,36 @@
             const parsed = JSON.parse(String(reader.result || '{}'));
             const list = Array.isArray(parsed) ? parsed : parsed.records;
             if (!Array.isArray(list)) throw new Error('bad');
-            mergeRecords(list);
-            if (parsed && Array.isArray(parsed.personal)) mergePersonal(parsed.personal, []);
+            let added = 0;
+            list.forEach((raw) => {
+              if (!raw || typeof raw !== 'object') return;
+              const rec = normalizeRecord(raw);
+              if (!rec.id) rec.id = genId();
+              if (!rec.date) return;
+              const idx = records.findIndex((x) => x.id === rec.id);
+              if (idx >= 0) records[idx] = rec; else records.unshift(rec);
+              pushRecord(rec);
+              added++;
+            });
+            if (parsed && Array.isArray(parsed.personal)) {
+              parsed.personal.forEach((raw) => {
+                if (!raw || typeof raw !== 'object') return;
+                const p = normalizePersonal(raw);
+                if (!p.id) p.id = genPersonalId();
+                if (!p.date) return;
+                const idx = personal.findIndex((x) => x.id === p.id);
+                if (idx >= 0) personal[idx] = p; else personal.unshift(p);
+                pushPersonalUpsert(p);
+                added++;
+              });
+            }
+            sortRecords();
+            sortPersonal();
+            saveLocal();
             renderList();
             renderStats();
             renderPersonal();
-            toast(`${list.length}개 기록을 불러왔어요`);
-            if (syncUrl) pushFullSync();
+            toast(`${added}개 기록을 불러왔어요`);
           } catch (err) {
             toast('백업 파일 형식을 확인해 주세요');
           }
@@ -4334,19 +4467,326 @@
         document.getElementById('installCard').style.display = 'none';
       });
 
+      // ===== v2.0 로그인 화면 · 첫 로그인 온보딩 · 계정 설정 =====
+      function formatAppTitle(name) {
+        const n = String(name || '').trim();
+        if (!n) return '축구일지';
+        const last = n.charAt(n.length - 1);
+        const code = last.charCodeAt(0);
+        let hasBatchim = false;
+        if (code >= 0xAC00 && code <= 0xD7A3) hasBatchim = ((code - 0xAC00) % 28) !== 0;
+        if (last === '이') hasBatchim = false; // '시원이'처럼 이미 '이'로 끝나면 그대로 '의'
+        return n + (hasBatchim ? '이의 축구일지' : '의 축구일지');
+      }
+
+      function applyAppTitle(name) {
+        const title = formatAppTitle(name);
+        const brand = document.getElementById('brandTitle');
+        if (brand) brand.textContent = title;
+        document.title = title;
+      }
+
+      function setAuthLocked(locked) {
+        document.body.classList.toggle('auth-locked', !!locked);
+        const scr = document.getElementById('authScreen');
+        if (scr) scr.setAttribute('aria-hidden', locked ? 'false' : 'true');
+      }
+
+      function showAuthMsg(msg, ok) {
+        const el = document.getElementById('authMsg');
+        if (!el) return;
+        el.textContent = msg || '';
+        el.classList.toggle('ok', !!ok);
+      }
+      function clearAuthMsg() { showAuthMsg(''); }
+
+      function mapAuthError(err) {
+        const code = (err && err.code) || '';
+        const map = {
+          'auth/invalid-email': '이메일 형식이 올바르지 않아요.',
+          'auth/missing-email': '이메일을 입력해 주세요.',
+          'auth/missing-password': '비밀번호를 입력해 주세요.',
+          'auth/user-not-found': '가입된 계정이 없어요. 회원가입으로 시작해 주세요.',
+          'auth/wrong-password': '비밀번호가 맞지 않아요.',
+          'auth/invalid-credential': '이메일 또는 비밀번호가 맞지 않아요.',
+          'auth/invalid-login-credentials': '이메일 또는 비밀번호가 맞지 않아요.',
+          'auth/email-already-in-use': '이미 가입된 이메일이에요. 로그인해 주세요.',
+          'auth/weak-password': '비밀번호는 6자 이상으로 정해 주세요.',
+          'auth/too-many-requests': '시도가 많아 잠시 막혔어요. 잠시 후 다시 시도해 주세요.',
+          'auth/network-request-failed': '인터넷 연결을 확인해 주세요.',
+          'auth/operation-not-allowed': '이 로그인 방법이 아직 켜지지 않았어요.',
+          'auth/unauthorized-domain': '이 주소는 로그인 허용 도메인에 없어요.',
+          'auth/account-exists-with-different-credential': '같은 이메일의 다른 로그인 방법으로 이미 가입되어 있어요.',
+          'auth/credential-already-in-use': '이미 다른 계정에 연결된 로그인이에요.',
+          'auth/popup-blocked': '팝업이 막혀 있어요. 다시 한 번 눌러 주세요.',
+          'auth/cancelled-popup-request': '로그인 창이 취소됐어요.',
+          'auth/popup-closed-by-user': '로그인 창이 닫혔어요. 다시 시도해 주세요.',
+          'auth/web-storage-unsupported': '이 브라우저에서는 팝업 로그인이 제한돼요.'
+        };
+        return map[code] || '로그인에 실패했어요. 잠시 후 다시 시도해 주세요.';
+      }
+
+      function isStandalonePWA() {
+        return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+      }
+
+      async function startGoogleSignIn() {
+        if (!fb || fb.error) { showAuthMsg('로그인 준비 중이에요. 잠시 후 다시 시도해 주세요.'); return; }
+        clearAuthMsg();
+        if (isStandalonePWA()) {
+          // 아이폰 홈 화면 앱 등 팝업이 안 되는 환경에서는 리디렉션으로 로그인한다.
+          try { await fb.signInWithRedirect(fb.auth, fb.googleProvider); }
+          catch (err) { showAuthMsg(mapAuthError(err)); }
+          return;
+        }
+        try {
+          await fb.signInWithPopup(fb.auth, fb.googleProvider);
+        } catch (err) {
+          const code = (err && err.code) || '';
+          if (['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment', 'auth/web-storage-unsupported'].indexOf(code) >= 0) {
+            try { await fb.signInWithRedirect(fb.auth, fb.googleProvider); }
+            catch (err2) { showAuthMsg(mapAuthError(err2)); }
+          } else if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+            // 사용자가 창을 닫은 경우: 조용히 둔다.
+          } else {
+            showAuthMsg(mapAuthError(err));
+          }
+        }
+      }
+
+      function setAuthMode(mode) {
+        authMode = mode === 'signup' ? 'signup' : 'login';
+        const isSignup = authMode === 'signup';
+        document.getElementById('authPassword2Wrap').style.display = isSignup ? '' : 'none';
+        document.getElementById('emailAuthSubmit').textContent = isSignup ? '회원가입' : '로그인';
+        document.getElementById('authModeSwitch').textContent = isSignup ? '이미 계정이 있나요? 로그인' : '처음이신가요? 이메일로 회원가입';
+        document.getElementById('authPassword').setAttribute('autocomplete', isSignup ? 'new-password' : 'current-password');
+        document.getElementById('authPassword').placeholder = isSignup ? '비밀번호 (6자 이상)' : '비밀번호';
+        clearAuthMsg();
+      }
+
+      async function submitEmailAuth(e) {
+        if (e) e.preventDefault();
+        if (!fb || fb.error) { showAuthMsg('로그인 준비 중이에요. 잠시 후 다시 시도해 주세요.'); return; }
+        const email = document.getElementById('authEmail').value.trim();
+        const password = document.getElementById('authPassword').value;
+        const password2 = document.getElementById('authPassword2').value;
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          showAuthMsg('이메일을 올바르게 입력해 주세요.');
+          document.getElementById('authEmail').focus();
+          return;
+        }
+        if (!password || password.length < 6) {
+          showAuthMsg('비밀번호는 6자 이상으로 입력해 주세요.');
+          document.getElementById('authPassword').focus();
+          return;
+        }
+        if (authMode === 'signup' && password !== password2) {
+          showAuthMsg('비밀번호 확인이 일치하지 않아요.');
+          document.getElementById('authPassword2').focus();
+          return;
+        }
+        clearAuthMsg();
+        const btn = document.getElementById('emailAuthSubmit');
+        if (btn.disabled) return;
+        btn.disabled = true;
+        try {
+          if (authMode === 'signup') {
+            await fb.createUserWithEmailAndPassword(fb.auth, email, password);
+          } else {
+            await fb.signInWithEmailAndPassword(fb.auth, email, password);
+          }
+        } catch (err) {
+          showAuthMsg(mapAuthError(err));
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      function refreshOnboardPreview() {
+        const v = document.getElementById('onboardName').value.trim();
+        document.getElementById('onboardPreview').textContent = v ? '앱 제목: ' + formatAppTitle(v) : '앱 제목: 축구일지';
+      }
+
+      function showOnboarding() {
+        const modal = document.getElementById('onboardModal');
+        const nameEl = document.getElementById('onboardName');
+        if (nameEl.value.trim() === '' && userProfile && userProfile.childName) nameEl.value = userProfile.childName;
+        onboardingActive = true;
+        document.getElementById('onboardMsg').textContent = '';
+        refreshOnboardPreview();
+        modal.classList.add('open');
+        setTimeout(() => { try { nameEl.focus(); } catch (e) {} }, 60);
+      }
+
+      function hideOnboarding() {
+        onboardingActive = false;
+        document.getElementById('onboardModal').classList.remove('open');
+      }
+
+      async function saveChildName(name, fromOnboard) {
+        if (childNameSaving) return false;
+        if (!fb || !currentUser) return false;
+        childNameSaving = true;
+        try {
+          await fb.setDoc(userDocRef(), {
+            childName: name,
+            email: currentUser.email || '',
+            updatedAt: new Date().toISOString()
+          }, { merge: true });
+          userProfile = Object.assign({}, userProfile || {}, { childName: name });
+          applyAppTitle(name);
+          document.getElementById('onboardMsg').textContent = '';
+          if (fromOnboard) hideOnboarding();
+          return true;
+        } catch (err) {
+          handleSyncError(err, false);
+          if (fromOnboard) document.getElementById('onboardMsg').textContent = '저장하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.';
+          else toast('이름을 저장하지 못했어요. 다시 시도해 주세요.');
+          return false;
+        } finally {
+          childNameSaving = false;
+        }
+      }
+
+      function applyProfile() {
+        const raw = (userProfile && userProfile.childName) ? String(userProfile.childName).trim() : '';
+        const emailEl = document.getElementById('accountEmail');
+        if (emailEl) emailEl.textContent = (currentUser && currentUser.email) || '(이메일 없음)';
+        if (raw) {
+          applyAppTitle(raw);
+          hideOnboarding();
+          const input = document.getElementById('childNameInput');
+          if (input && document.activeElement !== input) input.value = raw;
+          refreshSettingsPreview();
+        } else {
+          applyAppTitle('');
+          showOnboarding();
+        }
+      }
+
+      function onAuthChanged(user) {
+        if (user) {
+          currentUser = user;
+          // 이전 계정의 화면 데이터를 먼저 비운 뒤, 이 계정(uid)의 캐시만 읽는다.
+          records = [];
+          personal = [];
+          try { records = loadJson(uidCacheKey('records'), []).map(normalizeRecord).filter((r) => r.id); } catch (e) {}
+          try { personal = loadJson(uidCacheKey('personal'), []).map(normalizePersonal).filter((p) => p.id); } catch (e) {}
+          sortRecords();
+          sortPersonal();
+          userProfile = null;
+          state.editingId = null;
+          state.confirmDeleteId = null;
+          pState.editingId = null;
+          pState.confirmDeleteId = null;
+          resetForm();
+          resetPersonalForm();
+          closePersonalModal();
+          switchTab('write');
+          setAuthLocked(false);
+          document.getElementById('accountEmail').textContent = user.email || '(이메일 없음)';
+          document.getElementById('onboardName').value = '';
+          childNameInput.value = '';
+          refreshSettingsPreview();
+          applyAppTitle('');
+          setSyncPill('connected', '연결 중…');
+          renderList();
+          renderStats();
+          renderPersonal();
+          subscribeData();
+          subscribeProfile();
+        } else {
+          unsubscribeData();
+          currentUser = null;
+          userProfile = null;
+          records = [];
+          personal = [];
+          hideOnboarding();
+          state.editingId = null;
+          state.confirmDeleteId = null;
+          pState.editingId = null;
+          pState.confirmDeleteId = null;
+          resetForm();
+          resetPersonalForm();
+          closePersonalModal();
+          document.getElementById('onboardName').value = '';
+          childNameInput.value = '';
+          refreshSettingsPreview();
+          applyAppTitle('');
+          renderList();
+          renderStats();
+          renderPersonal();
+          setAuthLocked(true);
+          setSyncPill('local', '로그인 필요');
+          document.getElementById('authPassword').value = '';
+          document.getElementById('authPassword2').value = '';
+          setAuthMode('login');
+          showAuthMsg('');
+        }
+      }
+
+      let fbInitStarted = false;
+      function initFirebase() {
+        if (fbInitStarted) return;
+        fbInitStarted = true;
+        fb = window.SiwonFirebase;
+        if (!fb || fb.error) {
+          showAuthMsg('앱 연결에 실패했어요. 인터넷 연결을 확인한 뒤 새로고침해 주세요.');
+          return;
+        }
+        fb.getRedirectResult(fb.auth).then((res) => {
+          if (res && res.user) clearAuthMsg();
+        }).catch((err) => {
+          const code = (err && err.code) || '';
+          if (code && code !== 'auth/no-auth-event') showAuthMsg(mapAuthError(err));
+        });
+        fb.onAuthStateChanged(fb.auth, onAuthChanged);
+      }
+
+      document.getElementById('googleSignInBtn').addEventListener('click', startGoogleSignIn);
+      document.getElementById('emailAuthForm').addEventListener('submit', submitEmailAuth);
+      document.getElementById('authModeSwitch').addEventListener('click', () => setAuthMode(authMode === 'login' ? 'signup' : 'login'));
+      document.getElementById('onboardName').addEventListener('input', refreshOnboardPreview);
+      document.getElementById('onboardSaveBtn').addEventListener('click', () => {
+        const name = document.getElementById('onboardName').value.trim();
+        if (!name) {
+          document.getElementById('onboardMsg').textContent = '아이 이름(또는 별명)을 입력해 주세요.';
+          document.getElementById('onboardName').focus();
+          return;
+        }
+        saveChildName(name, true);
+      });
+      document.getElementById('onboardName').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); document.getElementById('onboardSaveBtn').click(); }
+      });
+      document.getElementById('onboardLogoutBtn').addEventListener('click', () => {
+        if (fb && fb.auth) fb.signOut(fb.auth).catch(() => {});
+      });
+
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
           navigator.serviceWorker.register('./sw.js').catch(() => {});
         });
       }
 
+      applyAppTitle('');
       renderList();
       renderStats();
       renderPersonal();
       syncRatingStars();
       syncOpponentVisibility();
-      if (syncUrl) pullSync(true);
+      setAuthLocked(true);
+      setSyncPill('local', '로그인 필요');
+      refreshSettingsPreview();
+
+      if (window.SiwonFirebase) initFirebase();
+      else window.addEventListener('siwon-firebase-ready', initFirebase);
+      setTimeout(() => {
+        if (!fbInitStarted) showAuthMsg('앱 연결 준비가 늦어지고 있어요. 인터넷 연결을 확인해 주세요.');
+      }, 12000);
     })();
+
   </script>
   <script>
   // =====================================================================
