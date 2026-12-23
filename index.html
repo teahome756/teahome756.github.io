@@ -2309,6 +2309,60 @@
     .onboard-card p { margin: 0 0 14px; font-size: 13.5px; color: var(--text-muted); }
     .onboard-preview { margin: 10px 0 14px; padding: 10px 12px; border-radius: 10px; background: var(--brand-soft); color: var(--brand-dark); font-size: 13.5px; font-weight: 700; text-align: center; word-break: keep-all; }
     .account-email { margin: 0 0 4px; font-size: 14px; font-weight: 700; word-break: break-all; }
+
+    /* ===== v2.1: 연결된 로그인 방법 · 비밀번호 설정/변경 · Google 계정 연결 ===== */
+    .login-methods { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0 2px; }
+    .login-methods-label { font-size: 12px; font-weight: 700; color: var(--text-muted); }
+    .method-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+    .method-chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--text-muted); flex: 0 0 auto; }
+    .method-chip.google::before { background: #4285F4; }
+    .method-chip.email::before { background: var(--accent); }
+    .link-section { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+    .link-section-title { font-size: var(--fs-label); font-weight: var(--fw-label); color: var(--text); margin: 0 0 4px; }
+    .link-desc { margin: 0 0 9px; font-size: 12.5px; line-height: 1.5; color: var(--text-muted); word-break: keep-all; }
+    .link-btn { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .link-btn:disabled { opacity: 0.6; }
+    .link-btn svg { width: 17px; height: 17px; flex: 0 0 auto; }
+    .link-panel { margin-top: 2px; padding: 12px; border-radius: 12px; background: var(--surface-2); }
+    .link-panel input[type="password"] {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+      min-height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: var(--surface);
+      color: var(--text);
+      padding: 9px 11px;
+      font-family: var(--font-family);
+      font-size: var(--fs-input);
+      font-weight: 400;
+      line-height: 22px;
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .link-panel input[type="password"]:focus { border-color: var(--brand); }
+    .link-msg { margin-top: 6px; font-size: 12.5px; font-weight: 700; line-height: 1.5; color: var(--danger); word-break: keep-all; }
+    .link-msg:empty { display: none; }
+    .link-msg.ok { color: var(--brand); }
+    .relogin-box { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: var(--danger-soft); }
+    .relogin-box p { margin: 0 0 8px; font-size: 12.5px; font-weight: 700; line-height: 1.5; color: var(--danger); word-break: keep-all; }
+    .relogin-box .btn-secondary { width: 100%; min-height: 40px; }
   </style>
 </head>
 <body class="auth-locked">
@@ -2596,6 +2650,7 @@
         <div class="card">
           <div class="section-title">내 계정</div>
           <p class="account-email" id="accountEmail">-</p>
+          <div class="login-methods" id="loginMethods" aria-label="연결된 로그인 방법"></div>
           <p class="hint">기록은 이 계정에만 저장되고, 다른 사람은 볼 수 없어요. 로그아웃하면 이 폰에서도 바로 감춰져요.</p>
           <div class="field" style="margin-top:10px;">
             <label class="lbl" for="childNameInput">아이 이름 (앱 제목)</label>
@@ -2605,6 +2660,44 @@
           <div class="btn-row">
             <button type="button" class="btn-primary" id="saveChildNameBtn" style="flex:1;min-height:44px;font-size:14px;">이름 저장</button>
             <button type="button" class="btn-secondary" id="logoutBtn">로그아웃</button>
+          </div>
+
+          <!-- v2.1: 비밀번호 설정/변경 -->
+          <div class="link-section" id="passwordSection">
+            <div class="link-section-title">비밀번호 로그인</div>
+            <p class="link-desc" id="passwordDesc"></p>
+            <button type="button" class="btn-secondary link-btn" id="pwToggleBtn">비밀번호 설정</button>
+            <div class="link-panel" id="pwPanel" style="display:none;">
+              <div class="field">
+                <label class="lbl" for="newPwInput">새 비밀번호 (6자 이상)</label>
+                <input type="password" id="newPwInput" placeholder="6자 이상 입력" autocomplete="new-password" maxlength="64" aria-label="새 비밀번호">
+              </div>
+              <div class="field">
+                <label class="lbl" for="newPwInput2">비밀번호 확인</label>
+                <input type="password" id="newPwInput2" placeholder="한 번 더 입력" autocomplete="new-password" maxlength="64" aria-label="비밀번호 확인">
+              </div>
+              <div class="link-msg" id="pwMsg" role="alert" aria-live="polite"></div>
+              <div class="btn-row">
+                <button type="button" class="btn-primary" id="pwSubmitBtn" style="flex:1;min-height:44px;font-size:14px;">저장</button>
+                <button type="button" class="btn-secondary" id="pwCancelBtn">취소</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- v2.1: Google 계정 연결 -->
+          <div class="link-section" id="googleSection">
+            <div class="link-section-title">Google 로그인</div>
+            <p class="link-desc" id="googleDesc"></p>
+            <button type="button" class="btn-secondary link-btn" id="googleLinkBtn">
+              <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.4 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 18.9 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.4 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
+              <span>Google 계정 연결</span>
+            </button>
+            <div class="link-msg" id="googleLinkMsg" role="alert" aria-live="polite"></div>
+          </div>
+
+          <div class="relogin-box" id="reloginBox" style="display:none;">
+            <p id="reloginText">보안을 위해 다시 로그인한 뒤 시도해 주세요.</p>
+            <button type="button" class="btn-secondary" id="reloginBtn">다시 로그인하기</button>
           </div>
         </div>
 
@@ -2618,7 +2711,7 @@
           <p class="hint">내 기록을 파일로 백업하거나 다른 계정으로 옮길 수 있어요.</p>
         </div>
 
-        <p class="app-version" id="appVersion">축구일지 v2.0</p>
+        <p class="app-version" id="appVersion">축구일지 v2.1</p>
       </section>
     </main>
 
@@ -2750,6 +2843,7 @@
     import {
       getAuth,
       GoogleAuthProvider,
+      EmailAuthProvider,
       signInWithPopup,
       signInWithRedirect,
       getRedirectResult,
@@ -2759,7 +2853,9 @@
       signOut,
       createUserWithEmailAndPassword,
       signInWithEmailAndPassword,
-      signInWithCredential
+      signInWithCredential,
+      linkWithCredential,
+      updatePassword
     } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
     import {
       getFirestore,
@@ -2792,6 +2888,7 @@
         signInWithPopup, signInWithRedirect, getRedirectResult,
         onAuthStateChanged, signOut,
         createUserWithEmailAndPassword, signInWithEmailAndPassword, signInWithCredential,
+        EmailAuthProvider, linkWithCredential, updatePassword,
         GoogleAuthProvider,
         collection, doc, setDoc, deleteDoc, onSnapshot
       };
@@ -4537,7 +4634,10 @@
 
       let gisLoadPromise = null;
       let gisInitialized = false;
+      let gisCallbackMode = '';       // 'login' | 'link' — GSI 원탭 콜백을 어느 쪽으로 보낼지
       let googleTokenClient = null;
+      let googleLinkTokenClient = null;
+      let googleLinkPending = false;
 
       function loadGoogleIdentity() {
         if (window.google && window.google.accounts && window.google.accounts.id) return Promise.resolve(window.google);
@@ -4575,12 +4675,31 @@
         }
       }
 
-      async function initGoogleIdentity() {
-        if (gisInitialized) return;
+      // v2.1: Google 계정 연결 전용 콜백 — 로그인 콜백과 섞이지 않도록 따로 둔다(항상 linkWithCredential만 수행).
+      function handleGoogleLinkCredential(response) {
+        const idToken = response && response.credential;
+        if (!idToken) {
+          cancelGoogleLink('Google 계정 정보를 받지 못했어요. 다시 시도해 주세요.');
+          return;
+        }
+        completeGoogleLink(idToken, null);
+      }
+
+      function handleGoogleLinkTokenResponse(tokenResponse) {
+        if (!tokenResponse || tokenResponse.error || !tokenResponse.access_token) {
+          cancelGoogleLink('Google 계정 연결이 취소됐어요. 다시 시도해 주세요.');
+          return;
+        }
+        completeGoogleLink(null, tokenResponse.access_token);
+      }
+
+      async function initGoogleIdentity(mode) {
+        const m = mode === 'link' ? 'link' : 'login';
+        if (gisInitialized && gisCallbackMode === m) return;
         const g = await loadGoogleIdentity();
         g.accounts.id.initialize({
           client_id: GOOGLE_CLIENT_ID,
-          callback: handleGoogleCredential,
+          callback: m === 'link' ? handleGoogleLinkCredential : handleGoogleCredential,
           auto_select: false,
           cancel_on_tap_outside: true,
           context: 'signin',
@@ -4588,6 +4707,7 @@
           use_fedcm_for_prompt: true
         });
         gisInitialized = true;
+        gisCallbackMode = m;
       }
 
       function handleGoogleTokenResponse(tokenResponse) {
@@ -4628,7 +4748,7 @@
         // 실패할 수 있어, Google Identity Services의 Sign in with Google(FedCM/원탭)로 ID 토큰을 받아
         // Firebase 자격 증명으로 로그인한다. (authDomain 핸들러를 거치지 않음)
         try {
-          await initGoogleIdentity();
+          await initGoogleIdentity('login');
           window.google.accounts.id.prompt((notification) => {
             if (!notification) return;
             if (notification.isNotDisplayed && notification.isNotDisplayed()) {
@@ -4641,6 +4761,312 @@
           // GSI를 못 불러오면 마지막 수단으로 리디렉션 로그인을 시도한다.
           try { await fb.signInWithRedirect(fb.auth, fb.googleProvider); }
           catch (err2) { showAuthMsg(mapAuthError(err2)); }
+        }
+      }
+
+      // ===== v2.1: 설정 탭 계정 카드 — 연결된 로그인 방법 · 비밀번호 설정/변경 · Google 계정 연결 =====
+      function setLinkMsg(which, text, ok) {
+        const el = document.getElementById(which === 'google' ? 'googleLinkMsg' : 'pwMsg');
+        if (!el) return;
+        el.textContent = text || '';
+        el.classList.toggle('ok', !!ok);
+      }
+
+      function showReloginBox(text) {
+        const box = document.getElementById('reloginBox');
+        if (!box) return;
+        const p = document.getElementById('reloginText');
+        if (p) p.textContent = text || '보안을 위해 다시 로그인한 뒤 시도해 주세요. 로그아웃했다가 다시 로그인하면 해결돼요.';
+        box.style.display = '';
+      }
+
+      function hideReloginBox() {
+        const box = document.getElementById('reloginBox');
+        if (box) box.style.display = 'none';
+      }
+
+      function closePwPanel() {
+        const panel = document.getElementById('pwPanel');
+        const toggle = document.getElementById('pwToggleBtn');
+        if (panel) panel.style.display = 'none';
+        const pw1 = document.getElementById('newPwInput');
+        const pw2 = document.getElementById('newPwInput2');
+        if (pw1) pw1.value = '';
+        if (pw2) pw2.value = '';
+        setLinkMsg('pw', '');
+        hideReloginBox();
+        if (toggle && currentUser && currentUser.email) toggle.style.display = '';
+      }
+
+      function openPwPanel() {
+        const panel = document.getElementById('pwPanel');
+        const toggle = document.getElementById('pwToggleBtn');
+        const pw1 = document.getElementById('newPwInput');
+        const pw2 = document.getElementById('newPwInput2');
+        if (pw1) pw1.value = '';
+        if (pw2) pw2.value = '';
+        setLinkMsg('pw', '');
+        hideReloginBox();
+        panel.style.display = '';
+        toggle.style.display = 'none';
+        setTimeout(() => { try { pw1.focus(); } catch (e) {} }, 60);
+      }
+
+      function resetLoginLinkUi() {
+        const panel = document.getElementById('pwPanel');
+        const toggle = document.getElementById('pwToggleBtn');
+        const pw1 = document.getElementById('newPwInput');
+        const pw2 = document.getElementById('newPwInput2');
+        if (panel) panel.style.display = 'none';
+        if (toggle) toggle.style.display = '';
+        if (pw1) pw1.value = '';
+        if (pw2) pw2.value = '';
+        setLinkMsg('pw', '');
+        setLinkMsg('google', '');
+        hideReloginBox();
+        setGoogleLinkPending(false);
+      }
+
+      function hasProvider(user, providerId) {
+        const pd = (user && user.providerData) || [];
+        return pd.some((p) => p && p.providerId === providerId);
+      }
+      function isGoogleLinked(user) { return hasProvider(user || currentUser, 'google.com'); }
+      function isPasswordLinked(user) { return hasProvider(user || currentUser, 'password'); }
+
+      // user.providerData에서 연결된 로그인 방법 칩을 그리고, 비밀번호·Google 영역을 현재 상태에 맞춘다.
+      function renderLoginMethods(user) {
+        const wrap = document.getElementById('loginMethods');
+        if (!wrap) return;
+        const u = user || currentUser;
+        wrap.textContent = '';
+        const label = document.createElement('span');
+        label.className = 'login-methods-label';
+        label.textContent = '연결된 로그인';
+        wrap.appendChild(label);
+        const hasGoogle = isGoogleLinked(u);
+        const hasPassword = isPasswordLinked(u);
+        function addChip(text, cls) {
+          const chip = document.createElement('span');
+          chip.className = 'method-chip ' + cls;
+          chip.textContent = text;
+          wrap.appendChild(chip);
+        }
+        if (hasGoogle) addChip('Google', 'google');
+        if (hasPassword) addChip('이메일/비밀번호', 'email');
+        if (!hasGoogle && !hasPassword) addChip('로그인 방법 없음', 'none');
+
+        const hasEmail = !!(u && u.email);
+        const pwToggle = document.getElementById('pwToggleBtn');
+        const pwDesc = document.getElementById('passwordDesc');
+        const pwPanel = document.getElementById('pwPanel');
+        const googleBtn = document.getElementById('googleLinkBtn');
+        const googleDesc = document.getElementById('googleDesc');
+
+        if (hasEmail) {
+          const panelOpen = pwPanel && pwPanel.style.display !== 'none';
+          pwToggle.style.display = panelOpen ? 'none' : '';
+          pwToggle.textContent = hasPassword ? '비밀번호 변경' : '비밀번호 설정';
+          pwDesc.textContent = hasPassword
+            ? '이 이메일 주소와 비밀번호로도 로그인할 수 있어요. 비밀번호를 아는 사람은 누구나 이 계정으로 로그인할 수 있으니 잘 관리해 주세요.'
+            : '비밀번호를 설정하면 이 이메일 주소(' + u.email + ')와 비밀번호로도 로그인할 수 있어요. 구글 로그인이 어려운 폰에서도 편해요.';
+        } else {
+          pwToggle.style.display = 'none';
+          if (pwPanel) pwPanel.style.display = 'none';
+          pwDesc.textContent = '이 계정에는 이메일 주소가 없어 비밀번호를 설정할 수 없어요.';
+        }
+
+        if (hasGoogle) {
+          googleBtn.style.display = 'none';
+          googleDesc.textContent = 'Google 계정이 연결되어 있어요. 로그인 화면의 ‘Google로 계속하기’로도 로그인할 수 있어요.';
+        } else {
+          googleBtn.style.display = '';
+          googleBtn.disabled = !!googleLinkPending;
+          googleDesc.textContent = 'Google 계정을 연결하면 ‘Google로 계속하기’로도 같은 기록에 로그인할 수 있어요. 이 계정과 이메일이 같은 Google 계정을 골라 주세요.';
+        }
+      }
+
+      function mapLinkError(err) {
+        const code = (err && err.code) || '';
+        const map = {
+          'auth/weak-password': '비밀번호는 6자 이상으로 입력해 주세요.',
+          'auth/requires-recent-login': '보안을 위해 다시 로그인한 뒤 시도해 주세요.',
+          'auth/provider-already-linked': '이미 이메일/비밀번호 로그인이 연결되어 있어요.',
+          'auth/credential-already-in-use': '이미 다른 계정에서 사용 중인 로그인 방식이에요.',
+          'auth/email-already-in-use': '이미 다른 계정에서 사용 중인 이메일이에요.',
+          'auth/missing-email': '이 계정에는 이메일 주소가 없어 비밀번호를 설정할 수 없어요.',
+          'auth/network-request-failed': '인터넷 연결을 확인해 주세요.',
+          'auth/too-many-requests': '시도가 많아 잠시 막혔어요. 잠시 후 다시 시도해 주세요.',
+          'auth/user-disabled': '이 계정은 사용할 수 없어요.',
+          'auth/user-token-expired': '보안을 위해 다시 로그인한 뒤 시도해 주세요.',
+          'auth/user-mismatch': '로그인된 계정이 바뀌었어요. 다시 로그인한 뒤 시도해 주세요.',
+          'auth/operation-not-allowed': '이 로그인 방법이 아직 켜지지 않았어요.'
+        };
+        return map[code] || '처리하지 못했어요. 잠시 후 다시 시도해 주세요.';
+      }
+
+      function mapGoogleLinkError(err) {
+        const code = (err && err.code) || '';
+        if (code === 'auth/credential-already-in-use') return '이 Google 계정은 이미 다른 계정에 연결되어 있어요.';
+        if (code === 'auth/provider-already-linked') return '이미 Google 계정이 연결되어 있어요.';
+        return mapLinkError(err);
+      }
+
+      function needsRelogin(code) {
+        return code === 'auth/requires-recent-login' || code === 'auth/user-token-expired';
+      }
+
+      async function submitPasswordLink() {
+        if (!fb || fb.error || !fb.auth || !currentUser) return;
+        const pw1El = document.getElementById('newPwInput');
+        const pw2El = document.getElementById('newPwInput2');
+        const pw = pw1El.value;
+        const pw2 = pw2El.value;
+        if (!pw || pw.length < 6) {
+          setLinkMsg('pw', '비밀번호는 6자 이상으로 입력해 주세요.');
+          pw1El.focus();
+          return;
+        }
+        if (pw !== pw2) {
+          setLinkMsg('pw', '비밀번호 확인이 일치하지 않아요.');
+          pw2El.focus();
+          return;
+        }
+        const btn = document.getElementById('pwSubmitBtn');
+        if (btn.disabled) return;
+        btn.disabled = true;
+        hideReloginBox();
+        setLinkMsg('pw', '');
+        const mode = isPasswordLinked() ? 'change' : 'set';
+        const userRef = currentUser;
+        try {
+          let res = null;
+          if (mode === 'set') {
+            if (!userRef.email) throw { code: 'auth/missing-email' };
+            const cred = fb.EmailAuthProvider.credential(userRef.email, pw);
+            res = await fb.linkWithCredential(userRef, cred);
+          } else {
+            await fb.updatePassword(userRef, pw);
+          }
+          // 성공 즉시 입력칸을 비운다. 비밀번호는 어디에도 저장·기록하지 않는다.
+          pw1El.value = '';
+          pw2El.value = '';
+          const latest = (res && res.user) || userRef;
+          currentUser = latest;
+          closePwPanel();
+          renderLoginMethods(latest);
+          toast(mode === 'set' ? '비밀번호를 설정했어요!' : '비밀번호를 변경했어요!');
+          setLinkMsg('pw', mode === 'set'
+            ? '비밀번호를 설정했어요. 이제 이 이메일과 비밀번호로도 로그인할 수 있어요.'
+            : '비밀번호를 변경했어요.', true);
+        } catch (err) {
+          pw1El.value = '';
+          pw2El.value = '';
+          const code = (err && err.code) || '';
+          setLinkMsg('pw', mapLinkError(err));
+          if (needsRelogin(code)) showReloginBox();
+          if (code === 'auth/provider-already-linked') {
+            closePwPanel();
+            renderLoginMethods(currentUser);
+            setLinkMsg('pw', '이미 이메일/비밀번호 로그인이 연결되어 있어요.', true);
+          }
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      function setGoogleLinkPending(pending) {
+        googleLinkPending = !!pending;
+        const btn = document.getElementById('googleLinkBtn');
+        if (btn) btn.disabled = !!pending;
+      }
+
+      function restoreGoogleLoginCallback() {
+        if (gisInitialized && gisCallbackMode === 'link') {
+          initGoogleIdentity('login').catch(() => {});
+        }
+      }
+
+      function cancelGoogleLink(msg) {
+        setGoogleLinkPending(false);
+        setLinkMsg('google', msg || 'Google 계정 연결이 취소됐어요.');
+        restoreGoogleLoginCallback();
+      }
+
+      async function completeGoogleLink(idToken, accessToken) {
+        setGoogleLinkPending(false);
+        restoreGoogleLoginCallback();
+        const userRef = currentUser;
+        if (!userRef) return;
+        let credential;
+        try {
+          credential = idToken
+            ? fb.GoogleAuthProvider.credential(idToken)
+            : fb.GoogleAuthProvider.credential(null, accessToken);
+        } catch (e) {
+          setLinkMsg('google', 'Google 계정 정보를 확인하지 못했어요. 다시 시도해 주세요.');
+          return;
+        }
+        try {
+          const res = await fb.linkWithCredential(userRef, credential);
+          const latest = (res && res.user) || userRef;
+          currentUser = latest;
+          renderLoginMethods(latest);
+          setLinkMsg('google', 'Google 계정이 연결되었어요!', true);
+          toast('Google 계정이 연결되었어요!');
+        } catch (err) {
+          const code = (err && err.code) || '';
+          if (code === 'auth/provider-already-linked') {
+            renderLoginMethods(currentUser);
+            setLinkMsg('google', '이미 Google 계정이 연결되어 있어요.', true);
+            return;
+          }
+          setLinkMsg('google', mapGoogleLinkError(err));
+          if (needsRelogin(code)) showReloginBox();
+        }
+      }
+
+      // 원탭(FedCM)이 뜨지 않을 때 Google OAuth 토큰 팝업으로 연결용 자격 증명을 받는다.
+      function startGoogleLinkTokenPopup() {
+        try {
+          if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) {
+            cancelGoogleLink('Google 계정 연결을 시작하지 못했어요. 다시 시도해 주세요.');
+            return;
+          }
+          if (!googleLinkTokenClient) {
+            googleLinkTokenClient = window.google.accounts.oauth2.initTokenClient({
+              client_id: GOOGLE_CLIENT_ID,
+              scope: 'openid email profile',
+              callback: handleGoogleLinkTokenResponse
+            });
+          }
+          googleLinkTokenClient.requestAccessToken({ prompt: 'select_account' });
+        } catch (e) {
+          cancelGoogleLink('Google 계정 연결을 시작하지 못했어요. 다시 시도해 주세요.');
+        }
+      }
+
+      async function startGoogleLink() {
+        if (!fb || fb.error || !fb.auth) { setLinkMsg('google', '로그인 준비 중이에요. 잠시 후 다시 시도해 주세요.'); return; }
+        if (!currentUser || googleLinkPending) return;
+        if (isGoogleLinked()) { renderLoginMethods(currentUser); return; }
+        setLinkMsg('google', '');
+        hideReloginBox();
+        setGoogleLinkPending(true);
+        try {
+          await initGoogleIdentity('link');
+          window.google.accounts.id.prompt((notification) => {
+            if (!notification) return;
+            if (notification.isNotDisplayed && notification.isNotDisplayed()) {
+              startGoogleLinkTokenPopup();
+            } else if (notification.isSkippedMoment && notification.isSkippedMoment()) {
+              cancelGoogleLink('Google 계정 선택이 닫혔어요. 다시 시도해 주세요.');
+            } else if (notification.isDismissedMoment && notification.isDismissedMoment()) {
+              cancelGoogleLink('Google 계정 선택이 닫혔어요. 다시 시도해 주세요.');
+            }
+          });
+        } catch (err) {
+          cancelGoogleLink('Google 계정 연결을 시작하지 못했어요. 다시 시도해 주세요.');
         }
       }
 
@@ -4755,9 +5181,21 @@
         }
       }
 
+      let activeAuthUid = null;
       function onAuthChanged(user) {
         if (user) {
+          // v2.1: 같은 계정에서 로그인 방식 변경·토큰 갱신(linkWithCredential, updatePassword 등)으로
+          // 콜백이 다시 올 때는 보던 화면(설정 탭)과 입력 상태를 유지하고 계정 표시만 갱신한다.
+          if (currentUser && activeAuthUid === user.uid) {
+            currentUser = user;
+            const emailEl = document.getElementById('accountEmail');
+            if (emailEl) emailEl.textContent = user.email || '(이메일 없음)';
+            renderLoginMethods(user);
+            return;
+          }
+          activeAuthUid = user.uid;
           currentUser = user;
+          resetLoginLinkUi();
           // 이전 계정의 화면 데이터를 먼저 비운 뒤, 이 계정(uid)의 캐시만 읽는다.
           records = [];
           personal = [];
@@ -4776,6 +5214,7 @@
           switchTab('write');
           setAuthLocked(false);
           document.getElementById('accountEmail').textContent = user.email || '(이메일 없음)';
+          renderLoginMethods(user);
           document.getElementById('onboardName').value = '';
           childNameInput.value = '';
           refreshSettingsPreview();
@@ -4788,7 +5227,10 @@
           subscribeProfile();
         } else {
           unsubscribeData();
+          activeAuthUid = null;
           currentUser = null;
+          resetLoginLinkUi();
+          renderLoginMethods(null);
           userProfile = null;
           records = [];
           personal = [];
@@ -4836,6 +5278,27 @@
       }
 
       document.getElementById('googleSignInBtn').addEventListener('click', startGoogleSignIn);
+      document.getElementById('pwToggleBtn').addEventListener('click', () => {
+        const panel = document.getElementById('pwPanel');
+        if (panel.style.display === 'none') openPwPanel(); else closePwPanel();
+      });
+      document.getElementById('pwCancelBtn').addEventListener('click', closePwPanel);
+      document.getElementById('pwSubmitBtn').addEventListener('click', submitPasswordLink);
+      document.getElementById('googleLinkBtn').addEventListener('click', startGoogleLink);
+      document.getElementById('reloginBtn').addEventListener('click', async () => {
+        if (!fb || !fb.auth) return;
+        try {
+          await fb.signOut(fb.auth);
+          toast('다시 로그인한 뒤 시도해 주세요');
+        } catch (err) {
+          toast('로그아웃하지 못했어요. 다시 시도해 주세요.');
+        }
+      });
+      ['newPwInput', 'newPwInput2'].forEach((id) => {
+        document.getElementById(id).addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') { e.preventDefault(); submitPasswordLink(); }
+        });
+      });
       document.getElementById('emailAuthForm').addEventListener('submit', submitEmailAuth);
       document.getElementById('authModeSwitch').addEventListener('click', () => setAuthMode(authMode === 'login' ? 'signup' : 'login'));
       document.getElementById('onboardName').addEventListener('input', refreshOnboardPreview);
