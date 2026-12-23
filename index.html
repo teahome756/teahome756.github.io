@@ -2758,7 +2758,8 @@
       onAuthStateChanged,
       signOut,
       createUserWithEmailAndPassword,
-      signInWithEmailAndPassword
+      signInWithEmailAndPassword,
+      signInWithCredential
     } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
     import {
       getFirestore,
@@ -2790,7 +2791,8 @@
         app, auth, db, googleProvider,
         signInWithPopup, signInWithRedirect, getRedirectResult,
         onAuthStateChanged, signOut,
-        createUserWithEmailAndPassword, signInWithEmailAndPassword,
+        createUserWithEmailAndPassword, signInWithEmailAndPassword, signInWithCredential,
+        GoogleAuthProvider,
         collection, doc, setDoc, deleteDoc, onSnapshot
       };
     } catch (err) {
@@ -2805,6 +2807,9 @@
       const FORMATION_PRESETS = ['3-2-2', '3-3-1', '2-4-1'];
 
       const COND_TEXT = { 4: '최고', 3: '좋음', 2: '보통', 1: '나쁨' };
+
+      // Google Identity Services(Sign in with Google)에서 쓰는 공개 웹 클라이언트 ID
+      const GOOGLE_CLIENT_ID = '909892666562-rhpj3qhdgg9db8g02ipt1ha55fqj02qf.apps.googleusercontent.com';
 
       // ===== v2.0: Firebase 계정별 저장 (users/{uid}/... 만 읽고 쓸 수 있다) =====
       let fb = null;                 // 모듈 스크립트가 넘겨주는 Firebase SDK 묶음
@@ -4530,17 +4535,112 @@
         return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
       }
 
+      let gisLoadPromise = null;
+      let gisInitialized = false;
+      let googleTokenClient = null;
+
+      function loadGoogleIdentity() {
+        if (window.google && window.google.accounts && window.google.accounts.id) return Promise.resolve(window.google);
+        if (gisLoadPromise) return gisLoadPromise;
+        gisLoadPromise = new Promise((resolve, reject) => {
+          const sc = document.createElement('script');
+          sc.src = 'https://accounts.google.com/gsi/client';
+          sc.async = true;
+          sc.defer = true;
+          sc.onload = () => (window.google && window.google.accounts && window.google.accounts.id)
+            ? resolve(window.google)
+            : reject(new Error('gis-unavailable'));
+          sc.onerror = () => reject(new Error('gis-load-failed'));
+          document.head.appendChild(sc);
+        });
+        return gisLoadPromise;
+      }
+
+      async function handleGoogleCredential(response) {
+        const idToken = response && response.credential;
+        if (!idToken) {
+          showAuthMsg('Google 로그인 정보를 받지 못했어요. 다시 시도해 주세요.');
+          return;
+        }
+        try {
+          const credential = fb.GoogleAuthProvider.credential(idToken);
+          await fb.signInWithCredential(fb.auth, credential);
+        } catch (err) {
+          const code = (err && err.code) || '';
+          if (code === 'auth/account-exists-with-different-credential') {
+            showAuthMsg('같은 이메일로 이메일·비밀번호 가입이 되어 있어요. 이메일로 로그인해 주세요.');
+          } else {
+            showAuthMsg(mapAuthError(err));
+          }
+        }
+      }
+
+      async function initGoogleIdentity() {
+        if (gisInitialized) return;
+        const g = await loadGoogleIdentity();
+        g.accounts.id.initialize({
+          client_id: GOOGLE_CLIENT_ID,
+          callback: handleGoogleCredential,
+          auto_select: false,
+          cancel_on_tap_outside: true,
+          context: 'signin',
+          ux_mode: 'popup',
+          use_fedcm_for_prompt: true
+        });
+        gisInitialized = true;
+      }
+
+      function handleGoogleTokenResponse(tokenResponse) {
+        if (!tokenResponse || tokenResponse.error || !tokenResponse.access_token) {
+          showAuthMsg('Google 로그인이 취소되었거나 실패했어요. 다시 시도해 주세요.');
+          return;
+        }
+        const credential = fb.GoogleAuthProvider.credential(null, tokenResponse.access_token);
+        fb.signInWithCredential(fb.auth, credential).catch((err) => {
+          showAuthMsg(mapAuthError(err));
+        });
+      }
+
+      // 원탭(FedCM)이 뜨지 않는 브라우저에서는 Google OAuth 토큰 팝업으로 시도한다.
+      function startGoogleTokenSignIn() {
+        try {
+          if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) {
+            showAuthMsg('Google 로그인을 시작하지 못했어요. 다시 시도해 주세요.');
+            return;
+          }
+          if (!googleTokenClient) {
+            googleTokenClient = window.google.accounts.oauth2.initTokenClient({
+              client_id: GOOGLE_CLIENT_ID,
+              scope: 'openid email profile',
+              callback: handleGoogleTokenResponse
+            });
+          }
+          googleTokenClient.requestAccessToken({ prompt: 'select_account' });
+        } catch (e) {
+          showAuthMsg('Google 로그인을 시작하지 못했어요. 다시 시도해 주세요.');
+        }
+      }
+
       async function startGoogleSignIn() {
         if (!fb || fb.error) { showAuthMsg('로그인 준비 중이에요. 잠시 후 다시 시도해 주세요.'); return; }
         clearAuthMsg();
-        // 팝업 로그인은 브라우저의 서드파티 저장소 차단(Chrome 등)에서 '요청한 작업이 잘못됨'으로 실패할 수 있어
-        // 어느 환경(데스크톱·아이폰 홈 화면 앱)에서나 동작하는 리디렉션 로그인을 사용한다.
-        // 결과는 페이지로 돌아왔을 때 initFirebase의 getRedirectResult에서 받는다.
+        // Firebase 내부 핸들러(firebaseapp.com) 팝업·리디렉션은 브라우저의 서드파티 저장소 차단 환경에서
+        // 실패할 수 있어, Google Identity Services의 Sign in with Google(FedCM/원탭)로 ID 토큰을 받아
+        // Firebase 자격 증명으로 로그인한다. (authDomain 핸들러를 거치지 않음)
         try {
-          showAuthMsg('Google 로그인 화면으로 이동하는 중…', true);
-          await fb.signInWithRedirect(fb.auth, fb.googleProvider);
+          await initGoogleIdentity();
+          window.google.accounts.id.prompt((notification) => {
+            if (!notification) return;
+            if (notification.isNotDisplayed && notification.isNotDisplayed()) {
+              startGoogleTokenSignIn();
+            } else if (notification.isSkippedMoment && notification.isSkippedMoment()) {
+              // 사용자가 원탭 창을 닫은 경우: 조용히 둔다.
+            }
+          });
         } catch (err) {
-          showAuthMsg(mapAuthError(err));
+          // GSI를 못 불러오면 마지막 수단으로 리디렉션 로그인을 시도한다.
+          try { await fb.signInWithRedirect(fb.auth, fb.googleProvider); }
+          catch (err2) { showAuthMsg(mapAuthError(err2)); }
         }
       }
 
